@@ -1,159 +1,140 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="obsidian" data-font="sf">
+<html lang="en" data-theme="aurora" data-font="sf">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hero Vision" />
-  <meta name="theme-color" content="#06060A" id="metaThemeColor" />
+  <meta name="theme-color" content="#0A0614" id="metaThemeColor" />
   <title>Hero Vision</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="1024x1024" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./icon-512.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-      --bg-primary: #06060A;
-      --bg-card: rgba(18, 18, 26, 0.78);
-      --bg-card-elevated: rgba(28, 28, 40, 0.85);
-      --bg-input: rgba(12, 12, 18, 0.9);
-      --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-      --text-muted: #64748B;
-      --accent: #A855F7;
+      --bg-primary: #0A0614;
+      --bg-card: rgba(19, 12, 34, 0.88);
+      --bg-card-elevated: rgba(28, 18, 48, 0.94);
+      --bg-input: rgba(12, 8, 22, 0.92);
+      --text-primary: #FFFFFF;
+      --text-secondary: #CBD5E1;
+      --text-muted: #8B7FA8;
+      --accent: #E879F9;
       --accent-2: #38BDF8;
-      --accent-rgb: 168, 85, 247;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-glow: rgba(168, 85, 247, 0.35);
-      --glass-blur: blur(22px) saturate(160%);
-      --card-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
-      --sphere-core-1: #F8FAFC;
-      --sphere-core-2: #94A3B8;
-      --sphere-ring: rgba(168, 85, 247, 0.65);
+      --accent-warm: #FDE047;
+      --accent-rgb: 232, 121, 249;
+      --border-subtle: rgba(232, 121, 249, 0.22);
+      --border-glow: rgba(56, 189, 248, 0.55);
+      --glass-blur: blur(22px) saturate(165%);
+      --card-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
     }
 
-    /* 6 Curated Themes */
+    [data-theme="aurora"] {
+      --bg-primary: #0A0614;
+      --bg-card: rgba(19, 12, 34, 0.88);
+      --bg-card-elevated: rgba(28, 18, 48, 0.94);
+      --bg-input: rgba(12, 8, 22, 0.92);
+      --text-primary: #FFFFFF;
+      --text-secondary: #CBD5E1;
+      --text-muted: #8B7FA8;
+      --accent: #E879F9;
+      --accent-2: #38BDF8;
+      --accent-warm: #FDE047;
+      --accent-rgb: 232, 121, 249;
+      --border-subtle: rgba(232, 121, 249, 0.22);
+      --border-glow: rgba(56, 189, 248, 0.55);
+    }
+
     [data-theme="obsidian"] {
       --bg-primary: #050507;
-      --bg-card: rgba(16, 16, 22, 0.82);
-      --bg-card-elevated: rgba(26, 26, 35, 0.9);
-      --bg-input: rgba(10, 10, 14, 0.92);
+      --bg-card: rgba(15, 15, 20, 0.88);
+      --bg-card-elevated: rgba(24, 24, 32, 0.95);
+      --bg-input: rgba(9, 9, 12, 0.95);
       --text-primary: #FFFFFF;
       --text-secondary: #A1A1AA;
       --text-muted: #71717A;
-      --accent: #E4E4E7;
+      --accent: #F4F4F5;
       --accent-2: #A1A1AA;
-      --accent-rgb: 228, 228, 231;
-      --border-subtle: rgba(255, 255, 255, 0.09);
-      --border-glow: rgba(255, 255, 255, 0.32);
-      --sphere-core-1: #FFFFFF;
-      --sphere-core-2: #71717A;
-      --sphere-ring: rgba(255, 255, 255, 0.45);
+      --accent-warm: #E4E4E7;
+      --accent-rgb: 244, 244, 245;
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-glow: rgba(255, 255, 255, 0.42);
     }
 
     [data-theme="daylight"] {
-      --bg-primary: #F2F4F8;
-      --bg-card: rgba(255, 255, 255, 0.84);
-      --bg-card-elevated: rgba(248, 250, 252, 0.95);
-      --bg-input: rgba(241, 245, 249, 0.95);
+      --bg-primary: #F1F5F9;
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-card-elevated: rgba(248, 250, 252, 0.96);
+      --bg-input: rgba(241, 245, 249, 0.96);
       --text-primary: #0F172A;
       --text-secondary: #475569;
       --text-muted: #64748B;
       --accent: #2563EB;
-      --accent-2: #0EA5E9;
+      --accent-2: #06B6D4;
+      --accent-warm: #F59E0B;
       --accent-rgb: 37, 99, 235;
-      --border-subtle: rgba(15, 23, 42, 0.08);
-      --border-glow: rgba(37, 99, 235, 0.32);
-      --card-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
-      --sphere-core-1: #FFFFFF;
-      --sphere-core-2: #94A3B8;
-      --sphere-ring: rgba(37, 99, 235, 0.45);
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-glow: rgba(37, 99, 235, 0.4);
+      --card-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
     }
 
-    [data-theme="aurora"] {
-      --bg-primary: #070510;
-      --bg-card: rgba(19, 14, 36, 0.8);
-      --bg-card-elevated: rgba(30, 22, 54, 0.88);
-      --bg-input: rgba(12, 9, 24, 0.92);
-      --text-primary: #F8FAFC;
-      --text-secondary: #CBD5E1;
-      --text-muted: #94A3B8;
-      --accent: #C084FC;
-      --accent-2: #38BDF8;
-      --accent-rgb: 192, 132, 252;
-      --border-subtle: rgba(192, 132, 252, 0.14);
-      --border-glow: rgba(192, 132, 252, 0.42);
-      --sphere-core-1: #F5D0FE;
-      --sphere-core-2: #7E22CE;
-      --sphere-ring: rgba(56, 189, 248, 0.6);
-    }
-
-    /* Theme 4: Neon Edge (Custom User-Tunable Glowing Outlines) */
     [data-theme="neon-edge"] {
       --bg-primary: #030305;
-      --bg-card: rgba(8, 8, 12, 0.9);
-      --bg-card-elevated: rgba(14, 14, 20, 0.95);
+      --bg-card: rgba(8, 8, 12, 0.92);
+      --bg-card-elevated: rgba(14, 14, 20, 0.96);
       --bg-input: rgba(5, 5, 8, 0.98);
       --text-primary: #FFFFFF;
       --text-secondary: #CBD5E1;
       --text-muted: #64748B;
       --accent: var(--custom-neon, #00F5D4);
       --accent-2: var(--custom-neon, #00F5D4);
+      --accent-warm: var(--custom-neon, #00F5D4);
       --accent-rgb: var(--custom-neon-rgb, 0, 245, 212);
-      --border-subtle: rgba(var(--custom-neon-rgb, 0, 245, 212), 0.42);
-      --border-glow: rgba(var(--custom-neon-rgb, 0, 245, 212), 0.85);
-      --card-shadow: 0 0 28px rgba(var(--custom-neon-rgb, 0, 245, 212), 0.16);
-      --sphere-core-1: #FFFFFF;
-      --sphere-core-2: #1E293B;
-      --sphere-ring: rgba(var(--custom-neon-rgb, 0, 245, 212), 0.8);
+      --border-subtle: rgba(var(--custom-neon-rgb, 0, 245, 212), 0.55);
+      --border-glow: rgba(var(--custom-neon-rgb, 0, 245, 212), 0.9);
+      --card-shadow: 0 0 26px rgba(var(--custom-neon-rgb, 0, 245, 212), 0.2);
     }
 
-    /* Theme 5: Solar Gold / Titanium Dusk (Artistic Pick) */
     [data-theme="solar-dusk"] {
       --bg-primary: #0B0806;
-      --bg-card: rgba(24, 18, 14, 0.82);
-      --bg-card-elevated: rgba(36, 27, 21, 0.9);
-      --bg-input: rgba(16, 12, 9, 0.92);
+      --bg-card: rgba(24, 17, 13, 0.88);
+      --bg-card-elevated: rgba(34, 25, 19, 0.95);
+      --bg-input: rgba(15, 11, 8, 0.95);
       --text-primary: #FEF3C7;
       --text-secondary: #D6C5B3;
       --text-muted: #9C8978;
       --accent: #F59E0B;
       --accent-2: #FB7185;
+      --accent-warm: #FDE047;
       --accent-rgb: 245, 158, 11;
-      --border-subtle: rgba(245, 158, 11, 0.16);
-      --border-glow: rgba(245, 158, 11, 0.45);
-      --sphere-core-1: #FEF3C7;
-      --sphere-core-2: #B45309;
-      --sphere-ring: rgba(251, 113, 133, 0.55);
+      --border-subtle: rgba(245, 158, 11, 0.22);
+      --border-glow: rgba(251, 113, 133, 0.5);
     }
 
-    /* Theme 6: iOS Liquid Glass (iOS 26 Translucent Specular Refraction) */
     [data-theme="ios-liquid"] {
-      --bg-primary: #0B1120;
+      --bg-primary: #090F1E;
       --bg-card: rgba(255, 255, 255, 0.11);
       --bg-card-elevated: rgba(255, 255, 255, 0.18);
       --bg-input: rgba(15, 23, 42, 0.45);
       --text-primary: #FFFFFF;
-      --text-secondary: rgba(255, 255, 255, 0.82);
-      --text-muted: rgba(255, 255, 255, 0.58);
+      --text-secondary: rgba(255, 255, 255, 0.85);
+      --text-muted: rgba(255, 255, 255, 0.6);
       --accent: #38BDF8;
-      --accent-2: #818CF8;
+      --accent-2: #C084FC;
+      --accent-warm: #FDE047;
       --accent-rgb: 56, 189, 248;
-      --border-subtle: rgba(255, 255, 255, 0.26);
-      --border-glow: rgba(255, 255, 255, 0.55);
+      --border-subtle: rgba(255, 255, 255, 0.28);
+      --border-glow: rgba(255, 255, 255, 0.6);
       --glass-blur: blur(36px) saturate(210%) brightness(1.08);
-      --card-shadow: inset 0 1px 1px rgba(255,255,255,0.45), inset 0 -1px 1px rgba(255,255,255,0.12), 0 20px 45px rgba(2, 6, 23, 0.55);
-      --sphere-core-1: #FFFFFF;
-      --sphere-core-2: #BAE6FD;
-      --sphere-ring: rgba(255, 255, 255, 0.65);
+      --card-shadow: inset 0 1px 1px rgba(255,255,255,0.45), 0 18px 42px rgba(2, 6, 23, 0.55);
     }
 
-    /* 6 Custom Fonts (3 Primary + 3 Extra Curated Picks) */
     [data-font="sf"] { --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; }
     [data-font="jakarta"] { --font-main: "Plus Jakarta Sans", sans-serif; }
     [data-font="space"] { --font-main: "Space Grotesk", sans-serif; }
@@ -174,11 +155,10 @@
       color: var(--text-primary);
       min-height: 100dvh;
       overflow-x: hidden;
-      transition: background-color 0.45s ease, color 0.35s ease;
-      padding: env(safe-area-inset-top, 16px) 18px calc(env(safe-area-inset-bottom, 20px) + 28px);
+      transition: background-color 0.4s ease, color 0.3s ease;
+      padding: env(safe-area-inset-top, 14px) 16px calc(env(safe-area-inset-bottom, 18px) + 24px);
     }
 
-    /* Liquid Glass Ambient Orbs Background */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -189,42 +169,26 @@
     .ambient-orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(85px);
-      opacity: 0.26;
-      transition: background 0.6s ease, opacity 0.6s ease;
+      filter: blur(90px);
+      opacity: 0.24;
     }
-    [data-theme="ios-liquid"] .ambient-orb { opacity: 0.52; }
-    [data-theme="daylight"] .ambient-orb { opacity: 0.16; }
-
+    [data-theme="ios-liquid"] .ambient-orb { opacity: 0.5; }
+    [data-theme="daylight"] .ambient-orb { opacity: 0.14; }
     .orb-1 {
-      width: 300px;
-      height: 300px;
-      top: -80px;
-      left: -60px;
+      width: 280px; height: 280px; top: -70px; left: -60px;
       background: radial-gradient(circle, var(--accent), transparent 70%);
-      animation: floatOrb 14s ease-in-out infinite alternate;
     }
     .orb-2 {
-      width: 280px;
-      height: 280px;
-      bottom: 8%;
-      right: -70px;
+      width: 260px; height: 260px; bottom: 10%; right: -60px;
       background: radial-gradient(circle, var(--accent-2), transparent 70%);
-      animation: floatOrb 18s ease-in-out infinite alternate-reverse;
     }
 
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(24px, 32px) scale(1.12); }
-    }
-
-    /* App Container — Spacious iOS Layout */
     .app-shell {
-      max-width: 440px;
+      max-width: 430px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
     }
 
     /* Header */
@@ -232,52 +196,30 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 2px;
-    }
-
-    .brand-lockup {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-
-    .brand-badge {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: #050507;
-      border: 1px solid rgba(255,255,255,0.16);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
-    }
-
-    .brand-mini-sphere {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #CBD5E1 48%, #334155 100%);
-      box-shadow: 0 0 8px rgba(255,255,255,0.35);
+      padding: 4px 2px;
     }
 
     .brand-title {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      background: linear-gradient(135deg, var(--text-primary) 20%, var(--accent) 100%);
+      background: linear-gradient(90deg, var(--accent-warm) 0%, var(--accent) 52%, var(--accent-2) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    /* Interactive Glow Micro-Animations on ALL Buttons & Inputs */
+    [data-theme="obsidian"] .brand-title {
+      background: linear-gradient(90deg, #FFFFFF 0%, #A1A1AA 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Theme-Colored Tap Glow Animation */
     .glow-control {
-      position: relative;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.28s ease,
-                  border-color 0.28s ease,
-                  background-color 0.28s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.25s ease,
+                  border-color 0.25s ease;
     }
 
     .glow-control:active,
@@ -285,16 +227,16 @@
     input:focus,
     select:focus {
       outline: none;
-      transform: scale(0.985);
+      transform: scale(0.98);
       border-color: var(--accent) !important;
-      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22),
-                  0 0 22px rgba(var(--accent-rgb), 0.55) !important;
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.24),
+                  0 0 22px rgba(var(--accent-rgb), 0.65) !important;
     }
 
     .icon-btn {
       width: 42px;
       height: 42px;
-      border-radius: 14px;
+      border-radius: 13px;
       background: var(--bg-card);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
@@ -304,37 +246,35 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: var(--card-shadow);
     }
 
-    /* Glass Cards */
+    /* Cards */
     .glass-card {
       background: var(--bg-card);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
       border: 1px solid var(--border-subtle);
-      border-radius: 26px;
-      padding: 20px;
+      border-radius: 24px;
+      padding: 18px;
       box-shadow: var(--card-shadow);
-      transition: border-color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
     }
 
     [data-theme="neon-edge"] .glass-card {
       border-width: 1.5px;
-      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.18), inset 0 0 14px rgba(var(--accent-rgb), 0.08);
+      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.22), inset 0 0 12px rgba(var(--accent-rgb), 0.08);
     }
 
     [data-theme="ios-liquid"] .glass-card {
-      border-top: 1.5px solid rgba(255, 255, 255, 0.48);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.5);
       border-left: 1px solid rgba(255, 255, 255, 0.32);
     }
 
-    /* Compact Vision Core Hero Card */
+    /* Vision Core Card (Exact V7 Aesthetic, Sized Cleanly) */
     .vision-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
+      align-items: flex-start;
+      margin-bottom: 10px;
     }
 
     .meta-tag {
@@ -346,171 +286,122 @@
     }
 
     .meta-value {
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 800;
       letter-spacing: 0.06em;
       color: var(--text-primary);
       margin-top: 2px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-      animation: pulseDot 2s infinite;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
-    }
-
-    /* Compact 3D Sphere Stage (Sized cleanly — never overwhelming) */
     .sphere-stage {
       position: relative;
-      height: 156px;
-      border-radius: 20px;
-      background: radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), 0.14), transparent 72%);
+      height: 190px;
+      border-radius: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       overflow: hidden;
     }
 
     canvas#heroSphereCanvas {
-      width: 148px;
-      height: 148px;
+      width: 184px;
+      height: 184px;
       display: block;
     }
 
-    .version-pill {
+    .version-tag {
       position: absolute;
-      bottom: 10px;
-      right: 12px;
-      font-family: var(--font-mono);
+      bottom: 8px;
+      right: 10px;
       font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
+      font-weight: 700;
+      letter-spacing: 0.12em;
       color: var(--text-muted);
-      background: rgba(0, 0, 0, 0.25);
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
     }
 
-    /* Primary Scan CTA */
+    /* Clean Single-Line Gradient Button (Matches V7 Gradient) */
     .primary-cta {
       width: 100%;
-      height: 52px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #050508;
+      height: 50px;
+      border-radius: 15px;
+      border: none;
+      background: linear-gradient(90deg, var(--accent-warm) 0%, var(--accent) 48%, var(--accent-2) 100%);
+      color: #08060E;
       font-family: var(--font-main);
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.12em;
       text-transform: uppercase;
+      white-space: nowrap;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(var(--accent-rgb), 0.35);
+      box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.35);
     }
 
     [data-theme="obsidian"] .primary-cta {
-      background: linear-gradient(135deg, #FFFFFF 0%, #D4D4D8 100%);
+      background: linear-gradient(90deg, #FFFFFF 0%, #D4D4D8 100%);
       color: #09090B;
     }
 
     [data-theme="daylight"] .primary-cta {
+      background: linear-gradient(90deg, #2563EB 0%, #06B6D4 100%);
       color: #FFFFFF;
     }
 
-    /* Read-Only Auto-Detected Pairs Grid */
-    .section-label-row {
+    /* SMC Overlay Card — Hidden until a screenshot is uploaded & scanned */
+    .smc-card {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: slideReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .smc-card.visible {
+      display: flex;
+    }
+
+    @keyframes slideReveal {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      gap: 10px;
     }
 
     .section-title {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text-secondary);
     }
 
-    .auto-badge {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(var(--accent-rgb), 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(var(--accent-rgb), 0.3);
-    }
-
-    .pairs-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .pair-chip {
-      height: 36px;
-      border-radius: 11px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
+    .rr-pill {
       font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      pointer-events: none; /* Non-clickable: lights up automatically from screenshot OCR */
-      transition: all 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .pair-chip.detected {
-      color: var(--text-primary);
-      background: rgba(var(--accent-rgb), 0.2);
-      border-color: var(--accent);
-      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.55), inset 0 0 8px rgba(var(--accent-rgb), 0.25);
-      transform: translateY(-1px);
       font-weight: 700;
-    }
-
-    /* HD Annotated Chart Canvas Preview */
-    .chart-card {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.15);
+      color: var(--accent-2);
+      border: 1px solid rgba(var(--accent-rgb), 0.32);
+      white-space: nowrap;
     }
 
     .chart-frame {
-      position: relative;
       width: 100%;
-      border-radius: 18px;
+      border-radius: 16px;
       overflow: hidden;
-      background: #07080C;
+      background: #06070B;
       border: 1px solid var(--border-subtle);
-      min-height: 240px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     canvas#annotatedChartCanvas {
@@ -519,85 +410,55 @@
       display: block;
     }
 
-    .empty-chart-hint {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-align: center;
-      padding: 24px;
-      color: var(--text-muted);
-      font-size: 12px;
-      pointer-events: none;
-    }
-
-    /* Setup Bias & Levels Strip */
     .levels-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 8px;
     }
 
     .level-box {
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 9px 10px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
     }
 
     .level-box span.lbl {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-muted);
     }
 
     .level-box input.lvl-input {
       width: 100%;
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 8px;
+      border-radius: 7px;
       font-family: var(--font-mono);
       font-size: 13px;
       font-weight: 700;
       color: var(--text-primary);
-      padding: 3px 4px;
+      padding: 2px 3px;
     }
 
-    /* Safari Share / Save Annotated Image Button */
-    .share-btn {
+    /* Icon-Only Safari Share Button */
+    .share-icon-btn {
       width: 100%;
-      height: 48px;
-      border-radius: 15px;
+      height: 46px;
+      border-radius: 14px;
       background: var(--bg-card-elevated);
       border: 1px solid var(--border-glow);
-      color: var(--text-primary);
-      font-family: var(--font-main);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
+      color: var(--accent-2);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
       cursor: pointer;
     }
 
-    /* Account & Position Sizing Card (Optional + Hero Auto-Risk Mode) */
-    .sizing-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
+    /* Account & Position Sizing */
     .toggle-switch {
       position: relative;
       width: 46px;
@@ -606,7 +467,7 @@
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
       cursor: pointer;
-      transition: background 0.25s ease, border-color 0.25s ease;
+      flex-shrink: 0;
     }
 
     .toggle-switch.active {
@@ -622,50 +483,45 @@
       height: 20px;
       border-radius: 50%;
       background: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .toggle-switch.active .toggle-knob {
       transform: translateX(20px);
     }
 
-    .sizing-body {
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .sizing-body.hidden {
-      display: none;
-    }
-
-    .hero-auto-risk-banner {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 16px;
+    .hero-risk-box {
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 15px;
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-secondary);
     }
 
-    .hero-auto-risk-banner.hidden {
+    .hero-risk-box.hidden, .sizing-body.hidden {
       display: none;
+    }
+
+    .sizing-body {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .input-row {
       display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 10px;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 8px;
     }
 
     .field-wrap {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .field-wrap label {
@@ -678,15 +534,15 @@
 
     .modern-input, .modern-select {
       width: 100%;
-      height: 44px;
-      border-radius: 13px;
+      height: 42px;
+      border-radius: 12px;
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       font-family: var(--font-mono);
       font-size: 14px;
       font-weight: 600;
-      padding: 0 12px;
+      padding: 0 11px;
     }
 
     .risk-pills {
@@ -696,8 +552,8 @@
     }
 
     .risk-pill {
-      height: 36px;
-      border-radius: 11px;
+      height: 35px;
+      border-radius: 10px;
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
       color: var(--text-secondary);
@@ -711,27 +567,25 @@
       background: rgba(var(--accent-rgb), 0.22);
       border-color: var(--accent);
       color: var(--text-primary);
-      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.35);
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.4);
     }
 
     .sizing-metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      padding-top: 4px;
     }
 
     .metric-pill {
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
-      border-radius: 13px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 9px 10px;
     }
 
     .metric-pill .m-lbl {
       font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       color: var(--text-muted);
     }
 
@@ -740,150 +594,139 @@
       font-size: 13px;
       font-weight: 700;
       color: var(--text-primary);
-      margin-top: 3px;
+      margin-top: 2px;
+    }
+
+    /* Detected Symbol Matrix at the VERY BOTTOM */
+    .pairs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pair-chip {
+      height: 36px;
+      border-radius: 11px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      pointer-events: none;
+      transition: all 0.35s ease;
+    }
+
+    .pair-chip.detected {
+      color: var(--text-primary);
+      background: rgba(var(--accent-rgb), 0.22);
+      border-color: var(--accent);
+      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.6), inset 0 0 8px rgba(var(--accent-rgb), 0.25);
+      font-weight: 700;
     }
 
     /* Settings Sheet Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.7);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       z-index: 100;
       display: none;
       align-items: flex-end;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
 
     .modal-backdrop.open {
       display: flex;
-      animation: fadeIn 0.22s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
     }
 
     .settings-sheet {
       width: 100%;
-      max-width: 440px;
-      max-height: 86dvh;
+      max-width: 430px;
+      max-height: 85dvh;
       overflow-y: auto;
       background: var(--bg-card-elevated);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
       border: 1px solid var(--border-glow);
-      border-radius: 28px;
-      padding: 22px 20px calc(env(safe-area-inset-bottom, 16px) + 20px);
+      border-radius: 26px;
+      padding: 20px 18px calc(env(safe-area-inset-bottom, 16px) + 18px);
       display: flex;
       flex-direction: column;
-      gap: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      gap: 18px;
     }
 
-    .sheet-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .sheet-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .theme-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .theme-option {
-      padding: 12px;
-      border-radius: 15px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .theme-option.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.4);
-      background: rgba(var(--accent-rgb), 0.14);
-    }
-
-    .swatch {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      border: 1px solid rgba(255,255,255,0.35);
-    }
-
-    .font-grid {
+    .theme-grid, .font-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 9px;
+      margin-top: 10px;
     }
 
-    .font-option {
+    .theme-option, .font-option {
       padding: 11px 12px;
-      border-radius: 14px;
+      border-radius: 13px;
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 9px;
       cursor: pointer;
       text-align: left;
     }
 
-    .font-option.active {
+    .theme-option.active, .font-option.active {
       border-color: var(--accent);
       background: rgba(var(--accent-rgb), 0.16);
-      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.35);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.4);
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.35);
     }
 
     .setting-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 16px;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
     }
 
     .toast {
       position: fixed;
-      bottom: 28px;
+      bottom: 24px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(15, 15, 22, 0.94);
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(12, 10, 22, 0.95);
       color: #FFFFFF;
       border: 1px solid var(--accent);
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.3s ease;
+      transition: all 0.25s ease;
       z-index: 200;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
     }
     .toast.show {
       opacity: 1;
@@ -898,14 +741,9 @@
   </div>
 
   <main class="app-shell">
-    <!-- Top Navigation Bar -->
+    <!-- Header -->
     <header class="top-bar">
-      <div class="brand-lockup">
-        <div class="brand-badge">
-          <div class="brand-mini-sphere"></div>
-        </div>
-        <h1 class="brand-title">HERO VISION</h1>
-      </div>
+      <h1 class="brand-title">HERO VISION</h1>
       <button class="icon-btn glow-control" id="openSettingsBtn" aria-label="Settings">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
@@ -914,12 +752,12 @@
       </button>
     </header>
 
-    <!-- Vision Core Card (Compact Sphere + Upload Trigger) -->
+    <!-- Vision Core Card (Restored V7 Geodesic Sphere + Sunset + Grid) -->
     <section class="glass-card">
       <div class="vision-header">
         <div>
           <div class="meta-tag">VISION CORE</div>
-          <div class="meta-value"><span class="status-dot"></span><span id="scanStatusText">READY TO SCAN</span></div>
+          <div class="meta-value" id="scanStatusText">READY TO SCAN</div>
         </div>
         <div style="text-align: right;">
           <div class="meta-tag">ENGINE</div>
@@ -928,58 +766,27 @@
       </div>
 
       <div class="sphere-stage">
-        <canvas id="heroSphereCanvas" width="320" height="320"></canvas>
-        <span class="version-pill">V8 ULTRA</span>
+        <canvas id="heroSphereCanvas" width="380" height="380"></canvas>
+        <span class="version-tag">V7 ULTRA</span>
       </div>
 
       <input type="file" id="chartFileInput" accept="image/*" hidden />
       <button class="primary-cta glow-control" id="scanTriggerBtn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-          <circle cx="12" cy="13" r="4"></circle>
-        </svg>
-        <span>SCAN CHART SCREENSHOT</span>
+        <span>SCAN SCREENSHOT</span>
       </button>
     </section>
 
-    <!-- Orderly Auto-Detected Symbol Matrix (Read-Only Glow) -->
-    <section class="glass-card">
-      <div class="section-label-row">
-        <span class="section-title">DETECTED SYMBOL</span>
-        <span class="auto-badge" id="detectedSymbolBadge">AUTO-OCR</span>
-      </div>
-      <div class="pairs-grid" id="pairsGrid">
-        <div class="pair-chip" data-pair="XAUUSD">XAUUSD</div>
-        <div class="pair-chip" data-pair="XAGUSD">XAGUSD</div>
-        <div class="pair-chip" data-pair="BTCUSD">BTCUSD</div>
-        <div class="pair-chip" data-pair="NAS100">NAS100</div>
-        <div class="pair-chip" data-pair="US30">US30</div>
-        <div class="pair-chip" data-pair="EURUSD">EURUSD</div>
-        <div class="pair-chip" data-pair="USDJPY">USDJPY</div>
-        <div class="pair-chip" data-pair="GBPUSD">GBPUSD</div>
-      </div>
-    </section>
-
-    <!-- HD Annotated Chart Output + Centered Labels + Safari Share -->
-    <section class="glass-card chart-card">
-      <div class="section-label-row" style="margin-bottom: 0;">
+    <!-- SMC Structure Overlay (Appears ONLY after a screenshot is uploaded & scanned) -->
+    <section class="glass-card smc-card" id="smcOverlayCard">
+      <div class="section-row">
         <span class="section-title">SMC STRUCTURE OVERLAY</span>
-        <span class="auto-badge" id="rrBadge">1 : 2.8 R:R</span>
+        <span class="rr-pill" id="rrBadge">1 : 2.8 R:R</span>
       </div>
 
       <div class="chart-frame">
         <canvas id="annotatedChartCanvas" width="1080" height="720"></canvas>
-        <div class="empty-chart-hint" id="emptyChartHint">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
-            <circle cx="8.5" cy="8.5" r="1.5"></circle>
-            <polyline points="21 15 16 10 5 21"></polyline>
-          </svg>
-          <span>Upload any MT5 or TradingView screenshot to render HD centered Entry, SL &amp; TP lines</span>
-        </div>
       </div>
 
-      <!-- Editable Price Levels (Updates Canvas Instantly) -->
       <div class="levels-strip">
         <div class="level-box">
           <span class="lbl" style="color: #38BDF8;">ENTRY</span>
@@ -995,44 +802,40 @@
         </div>
       </div>
 
-      <!-- Native iOS Safari Share / Save Photo Button -->
-      <button class="share-btn glow-control" id="shareChartBtn">
-        <!-- Authentic iOS Safari Share Icon (square.and.arrow.up) -->
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Icon-Only Safari Share Button -->
+      <button class="share-icon-btn glow-control" id="shareChartBtn" aria-label="Share Annotated Chart">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
           <polyline points="16 6 12 2 8 6"></polyline>
           <line x1="12" y1="2" x2="12" y2="15"></line>
         </svg>
-        <span>SAVE &amp; SHARE ANNOTATED CHART</span>
       </button>
     </section>
 
-    <!-- Account & Position Sizing (Toggleable: Manual Balance OR Hero Auto-Risk Engine) -->
+    <!-- Account & Position Sizing -->
     <section class="glass-card">
-      <div class="sizing-header">
+      <div class="section-row">
         <div>
           <div class="section-title">ACCOUNT &amp; POSITION SIZING</div>
-          <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px;" id="sizingModeSub">Hero Auto-Risk Engine Active</div>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;" id="sizingModeSub">Hero Auto-Risk Active</div>
         </div>
-        <button class="toggle-switch glow-control" id="sizingToggle" aria-label="Toggle Account Sizing"></button>
+        <button class="toggle-switch glow-control" id="sizingToggle" aria-label="Toggle Account Sizing">
+          <span class="toggle-knob"></span>
+        </button>
       </div>
 
-      <!-- Default Mode: Hero Auto-Risk Engine (When manual account sizing is toggled OFF) -->
-      <div class="hero-auto-risk-banner" id="heroAutoRiskBanner">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size: 12px; font-weight: 700; color: var(--accent);">HERO ADAPTIVE RISK PROFILE</span>
-          <span class="auto-badge" id="heroRiskGrade">A+ SETUP</span>
+      <div class="hero-risk-box" id="heroAutoRiskBanner">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong style="color: var(--accent); font-size: 11px; letter-spacing:0.08em;">HERO ADAPTIVE RISK</strong>
+          <span class="rr-pill" id="heroRiskGrade">1.0% CAP</span>
         </div>
-        <p style="font-size: 12px; line-height: 1.5; color: var(--text-secondary);">
-          Hero evaluates stop-loss distance vs. structure volatility and enforces a <strong id="heroSuggestedRisk">1.0% Risk Cap</strong> with automated <strong id="heroBeTrigger">1:1.5 Break-Even</strong> shift. Toggle on to calculate exact units for any account balance.
-        </p>
+        Hero sizes risk dynamically from stop distance and shifts to break-even at 1:1.5 R:R. Toggle on to enter a custom balance.
       </div>
 
-      <!-- Optional Manual Account Calculator (When toggled ON) -->
       <div class="sizing-body hidden" id="manualSizingBody">
         <div class="input-row">
           <div class="field-wrap">
-            <label for="accountBalance">Account Balance</label>
+            <label for="accountBalance">Balance</label>
             <input type="number" id="accountBalance" class="modern-input glow-control" value="1000" min="1" step="any" />
           </div>
           <div class="field-wrap">
@@ -1047,7 +850,7 @@
         </div>
 
         <div class="field-wrap">
-          <label>Risk Per Trade</label>
+          <label>Risk %</label>
           <div class="risk-pills" id="riskPills">
             <button class="risk-pill glow-control" data-risk="0.5">0.5%</button>
             <button class="risk-pill active glow-control" data-risk="1">1.0%</button>
@@ -1058,18 +861,36 @@
 
         <div class="sizing-metrics">
           <div class="metric-pill">
-            <div class="m-lbl">RISK AMOUNT</div>
+            <div class="m-lbl">RISK</div>
             <div class="m-val" id="calcRiskAmt">$10.00</div>
           </div>
           <div class="metric-pill">
-            <div class="m-lbl">EST. UNITS / LOTS</div>
+            <div class="m-lbl">LOTS</div>
             <div class="m-val" id="calcLotSize">0.06</div>
           </div>
           <div class="metric-pill">
-            <div class="m-lbl">PROJECTED TP</div>
+            <div class="m-lbl">TARGET</div>
             <div class="m-val" style="color: #10B981;" id="calcProfitAmt">+$28.00</div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Detected Symbols Placed at the Very Bottom -->
+    <section class="glass-card">
+      <div class="section-row">
+        <span class="section-title">DETECTED SYMBOL</span>
+        <span class="rr-pill" id="detectedSymbolBadge">STANDBY</span>
+      </div>
+      <div class="pairs-grid" id="pairsGrid">
+        <div class="pair-chip" data-pair="XAUUSD">XAUUSD</div>
+        <div class="pair-chip" data-pair="XAGUSD">XAGUSD</div>
+        <div class="pair-chip" data-pair="BTCUSD">BTCUSD</div>
+        <div class="pair-chip" data-pair="NAS100">NAS100</div>
+        <div class="pair-chip" data-pair="US30">US30</div>
+        <div class="pair-chip" data-pair="EURUSD">EURUSD</div>
+        <div class="pair-chip" data-pair="USDJPY">USDJPY</div>
+        <div class="pair-chip" data-pair="GBPUSD">GBPUSD</div>
       </div>
     </section>
   </main>
@@ -1077,8 +898,8 @@
   <!-- Settings Sheet Modal -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="settings-sheet">
-      <div class="sheet-head">
-        <span class="sheet-title">Hero Vision Settings</span>
+      <div class="section-row">
+        <span class="section-title" style="font-size: 14px; color: var(--text-primary);">SETTINGS</span>
         <button class="icon-btn glow-control" id="closeSettingsBtn" aria-label="Close Settings">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1087,18 +908,17 @@
         </button>
       </div>
 
-      <!-- Themes Section -->
       <div>
-        <div class="section-title" style="margin-bottom: 10px;">THEME &amp; DISPLAY</div>
-        <div class="theme-grid" id="themeGrid">
-          <button class="theme-option active glow-control" data-theme-val="obsidian">
+        <div class="section-title">THEMES</div>
+        <div class="theme-grid">
+          <button class="theme-option active glow-control" data-theme-val="aurora">
+            <span class="swatch" style="background: linear-gradient(135deg,#E879F9,#38BDF8);"></span> Aurora
+          </button>
+          <button class="theme-option glow-control" data-theme-val="obsidian">
             <span class="swatch" style="background: #18181B;"></span> Obsidian
           </button>
           <button class="theme-option glow-control" data-theme-val="daylight">
             <span class="swatch" style="background: #F8FAFC;"></span> Daylight
-          </button>
-          <button class="theme-option glow-control" data-theme-val="aurora">
-            <span class="swatch" style="background: linear-gradient(135deg,#C084FC,#38BDF8);"></span> Aurora
           </button>
           <button class="theme-option glow-control" data-theme-val="neon-edge">
             <span class="swatch" style="background: #00F5D4; box-shadow: 0 0 8px #00F5D4;"></span> Neon Edge
@@ -1111,32 +931,31 @@
           </button>
         </div>
 
-        <!-- Custom Neon Edge Color Picker -->
-        <div class="setting-row" style="margin-top: 10px;" id="neonColorRow">
-          <span style="font-size: 12px; font-weight: 600;">Neon Edge Glow Color</span>
-          <input type="color" id="neonColorPicker" value="#00F5D4" class="glow-control" style="width: 36px; height: 28px; border: none; background: transparent; cursor: pointer;" />
+        <div class="setting-row" style="margin-top: 9px;">
+          <span style="font-size: 12px; font-weight: 600;">Neon Edge Color</span>
+          <input type="color" id="neonColorPicker" value="#00F5D4" class="glow-control" style="width: 34px; height: 26px; border: none; background: transparent;" />
         </div>
       </div>
 
-      <!-- Auto-Color Cycle Inside App -->
       <div class="setting-row">
         <div>
-          <div style="font-size: 12px; font-weight: 700;">Auto-Cycle Living Aura</div>
-          <div style="font-size: 11px; color: var(--text-muted);">Smoothly shifts sphere &amp; glow hues while active</div>
+          <div style="font-size: 12px; font-weight: 700;">Auto-Cycle Aura</div>
+          <div style="font-size: 11px; color: var(--text-muted);">Shifts sphere &amp; glow hues on phone</div>
         </div>
-        <button class="toggle-switch glow-control" id="autoColorToggle" aria-label="Toggle Auto Color Cycle"></button>
+        <button class="toggle-switch glow-control" id="autoColorToggle" aria-label="Toggle Auto Color">
+          <span class="toggle-knob"></span>
+        </button>
       </div>
 
-      <!-- 6 Custom Fonts (3 Primary + 3 Curated Picks) -->
       <div>
-        <div class="section-title" style="margin-bottom: 10px;">TYPOGRAPHY (6 CURATED FONTS)</div>
-        <div class="font-grid" id="fontGrid">
-          <button class="font-option active glow-control" data-font-val="sf" style="font-family: -apple-system, sans-serif;">SF Pro Display</button>
+        <div class="section-title">FONTS</div>
+        <div class="font-grid">
+          <button class="font-option active glow-control" data-font-val="sf" style="font-family: -apple-system, sans-serif;">SF Pro</button>
           <button class="font-option glow-control" data-font-val="jakarta" style="font-family: 'Plus Jakarta Sans', sans-serif;">Plus Jakarta</button>
           <button class="font-option glow-control" data-font-val="space" style="font-family: 'Space Grotesk', sans-serif;">Space Grotesk</button>
           <button class="font-option glow-control" data-font-val="jetbrains" style="font-family: 'JetBrains Mono', monospace;">JetBrains Mono</button>
-          <button class="font-option glow-control" data-font-val="syne" style="font-family: 'Syne', sans-serif;">Syne Editorial</button>
-          <button class="font-option glow-control" data-font-val="inter" style="font-family: 'Inter', sans-serif;">Inter Clean</button>
+          <button class="font-option glow-control" data-font-val="syne" style="font-family: 'Syne', sans-serif;">Syne</button>
+          <button class="font-option glow-control" data-font-val="inter" style="font-family: 'Inter', sans-serif;">Inter</button>
         </div>
       </div>
     </div>
@@ -1152,13 +971,13 @@
     }
 
     const state = {
-      theme: localStorage.getItem('hv_theme') || 'obsidian',
+      theme: localStorage.getItem('hv_theme') || 'aurora',
       font: localStorage.getItem('hv_font') || 'sf',
       neonHex: localStorage.getItem('hv_neon') || '#00F5D4',
       autoColor: localStorage.getItem('hv_autocolor') === 'true',
       manualSizing: localStorage.getItem('hv_manual_sizing') === 'true',
       riskPct: 1,
-      detectedPair: 'BTCUSD',
+      detectedPair: null,
       uploadedImg: null,
       hueShift: 0
     };
@@ -1168,21 +987,19 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2400);
     }
 
-    // Trigger theme-colored glow animation on any tapped button/input
     document.addEventListener('pointerdown', (e) => {
       const target = e.target.closest('.glow-control');
       if (!target) return;
       target.classList.add('is-glowing');
       clearTimeout(target._glowTimer);
-      target._glowTimer = setTimeout(() => target.classList.remove('is-glowing'), 340);
+      target._glowTimer = setTimeout(() => target.classList.remove('is-glowing'), 300);
     });
 
     function hexToRgb(hex) {
-      const clean = hex.replace('#', '');
-      const num = parseInt(clean, 16);
+      const num = parseInt(hex.replace('#', ''), 16);
       return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
     }
 
@@ -1193,8 +1010,7 @@
       document.querySelectorAll('.theme-option').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.themeVal === theme);
       });
-      const meta = document.getElementById('metaThemeColor');
-      meta.content = theme === 'daylight' ? '#F2F4F8' : '#050507';
+      document.getElementById('metaThemeColor').content = theme === 'daylight' ? '#F1F5F9' : '#0A0614';
     }
 
     function applyNeonColor(hex) {
@@ -1218,7 +1034,6 @@
     applyFont(state.font);
     document.getElementById('neonColorPicker').value = state.neonHex;
 
-    // Settings Modal
     const modal = document.getElementById('settingsModal');
     document.getElementById('openSettingsBtn').onclick = () => modal.classList.add('open');
     document.getElementById('closeSettingsBtn').onclick = () => modal.classList.remove('open');
@@ -1235,7 +1050,6 @@
       btn.onclick = () => applyFont(btn.dataset.fontVal);
     });
 
-    // Auto-Color Living Aura Toggle
     const autoColorToggle = document.getElementById('autoColorToggle');
     autoColorToggle.classList.toggle('active', state.autoColor);
     autoColorToggle.onclick = () => {
@@ -1243,69 +1057,172 @@
       localStorage.setItem('hv_autocolor', state.autoColor);
       autoColorToggle.classList.toggle('active', state.autoColor);
       if (!state.autoColor) applyTheme(state.theme);
-      showToast(state.autoColor ? 'Living Aura color cycle enabled' : 'Living Aura paused');
     };
 
-    // Compact 60fps 3D Sphere Renderer
+    // RESTORED V7 SPHERE: Geodesic Wireframe + Glowing Magenta Ribbed Core + Retro Sunset Disc + Perspective Grid + Orbiting Cyan Rings & Yellow Nodes
     const sCanvas = document.getElementById('heroSphereCanvas');
     const sCtx = sCanvas.getContext('2d');
-    let rot = 0;
+    let phase = 0;
 
-    function renderSphere() {
-      const w = sCanvas.width, h = sCanvas.height;
-      const cx = w / 2, cy = h / 2, r = 68;
-      sCtx.clearRect(0, 0, w, h);
+    function renderV7Sphere() {
+      const W = sCanvas.width;
+      const H = sCanvas.height;
+      const cx = W / 2;
+      const cy = H / 2 - 4;
+      const R = 82;
+
+      sCtx.clearRect(0, 0, W, H);
 
       if (state.autoColor) {
-        state.hueShift = (state.hueShift + 0.35) % 360;
-        const dynamicColor = `hsl(${state.hueShift}, 88%, 62%)`;
-        document.documentElement.style.setProperty('--accent', dynamicColor);
+        state.hueShift = (state.hueShift + 0.4) % 360;
+        document.documentElement.style.setProperty('--accent', `hsl(${state.hueShift}, 90%, 64%)`);
       }
 
       const style = getComputedStyle(document.documentElement);
-      const accent = style.getPropertyValue('--accent').trim() || '#A855F7';
+      const accent = style.getPropertyValue('--accent').trim() || '#E879F9';
+      const accent2 = style.getPropertyValue('--accent-2').trim() || '#38BDF8';
+      const warm = style.getPropertyValue('--accent-warm').trim() || '#FDE047';
 
-      // Outer subtle glow halo
-      const halo = sCtx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.65);
-      halo.addColorStop(0, accent + '44');
-      halo.addColorStop(1, 'transparent');
-      sCtx.fillStyle = halo;
+      // 1. Ambient outer radial aura
+      const aura = sCtx.createRadialGradient(cx, cy, R * 0.3, cx, cy, R * 2.05);
+      aura.addColorStop(0, accent + '55');
+      aura.addColorStop(0.6, accent + '1A');
+      aura.addColorStop(1, 'transparent');
+      sCtx.fillStyle = aura;
       sCtx.beginPath();
-      sCtx.arc(cx, cy, r * 1.65, 0, Math.PI * 2);
+      sCtx.arc(cx, cy, R * 2.05, 0, Math.PI * 2);
       sCtx.fill();
 
-      // Core 3D shaded sphere
-      const core = sCtx.createRadialGradient(cx - r * 0.32, cy - r * 0.35, r * 0.08, cx, cy, r);
-      core.addColorStop(0, '#FFFFFF');
-      core.addColorStop(0.55, '#94A3B8');
-      core.addColorStop(1, '#09090F');
-      sCtx.fillStyle = core;
+      // 2. Retro striped sunset disc behind upper sphere (exact V7 signature)
+      sCtx.save();
+      const sunR = R * 0.88;
+      const sunY = cy - R * 0.42;
       sCtx.beginPath();
-      sCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      sCtx.arc(cx, sunY, sunR, 0, Math.PI * 2);
+      sCtx.clip();
+
+      const sunGrad = sCtx.createLinearGradient(cx, sunY - sunR, cx, sunY + sunR);
+      sunGrad.addColorStop(0, warm);
+      sunGrad.addColorStop(0.55, '#FB7185');
+      sunGrad.addColorStop(1, accent);
+      sCtx.fillStyle = sunGrad;
+      sCtx.fillRect(cx - sunR, sunY - sunR, sunR * 2, sunR * 2);
+
+      // Horizontal cutout stripes on lower half of sun
+      sCtx.globalCompositeOperation = 'destination-out';
+      for (let i = 0; i < 6; i++) {
+        const stripeY = sunY - 4 + i * 13;
+        const stripeH = 2.2 + i * 0.85;
+        sCtx.fillRect(cx - sunR, stripeY, sunR * 2, stripeH);
+      }
+      sCtx.restore();
+
+      // 3. Perspective floor grid at bottom
+      sCtx.save();
+      sCtx.beginPath();
+      sCtx.arc(cx, cy, R * 1.95, 0.15 * Math.PI, 0.85 * Math.PI);
+      sCtx.clip();
+      sCtx.strokeStyle = accent2;
+      sCtx.globalAlpha = 0.25;
+      sCtx.lineWidth = 1.2;
+      const gridTop = cy + R * 0.72;
+      for (let row = 0; row < 5; row++) {
+        const y = gridTop + row * 16;
+        sCtx.beginPath();
+        sCtx.moveTo(cx - R * 2, y);
+        sCtx.lineTo(cx + R * 2, y);
+        sCtx.stroke();
+      }
+      for (let col = -5; col <= 5; col++) {
+        sCtx.beginPath();
+        sCtx.moveTo(cx + col * 24, gridTop);
+        sCtx.lineTo(cx + col * 58, gridTop + 80);
+        sCtx.stroke();
+      }
+      sCtx.restore();
+
+      // 4. Dark translucent core sphere with glowing neon meridian ribs
+      const coreGrad = sCtx.createRadialGradient(cx, cy - R * 0.45, R * 0.1, cx, cy, R);
+      coreGrad.addColorStop(0, accent + 'AA');
+      coreGrad.addColorStop(0.55, '#190B2E');
+      coreGrad.addColorStop(1, '#090412');
+      sCtx.fillStyle = coreGrad;
+      sCtx.beginPath();
+      sCtx.arc(cx, cy, R, 0, Math.PI * 2);
       sCtx.fill();
 
-      // Rotating orbital rings
+      // Glowing vertical meridian ribs inside sphere
+      sCtx.save();
+      sCtx.beginPath();
+      sCtx.arc(cx, cy, R - 1, 0, Math.PI * 2);
+      sCtx.clip();
+
+      const ribCount = 6;
+      for (let i = 0; i < ribCount; i++) {
+        const angle = (i / ribCount) * Math.PI + phase * 0.45;
+        const rx = Math.abs(Math.cos(angle)) * R * 0.92;
+        sCtx.strokeStyle = accent;
+        sCtx.shadowColor = accent;
+        sCtx.shadowBlur = 12;
+        sCtx.lineWidth = 2.6;
+        sCtx.beginPath();
+        sCtx.ellipse(cx, cy, Math.max(4, rx), R * 0.96, 0, 0, Math.PI * 2);
+        sCtx.stroke();
+      }
+      sCtx.restore();
+
+      // 5. Outer geodesic wireframe cage around sphere
       sCtx.save();
       sCtx.translate(cx, cy);
-      for (let i = 0; i < 3; i++) {
+      sCtx.strokeStyle = accent;
+      sCtx.globalAlpha = 0.42;
+      sCtx.lineWidth = 1.1;
+      const cageR = R * 1.14;
+      for (let i = 0; i < 4; i++) {
         sCtx.save();
-        sCtx.rotate(rot * (i % 2 === 0 ? 1 : -0.7) + i * 1.05);
-        sCtx.strokeStyle = accent;
-        sCtx.globalAlpha = 0.55;
-        sCtx.lineWidth = 1.6;
-        sCtx.beginPath();
-        sCtx.ellipse(0, 0, r * 1.32, r * 0.36, 0, 0, Math.PI * 2);
-        sCtx.stroke();
+        sCtx.rotate(phase * 0.25 + (i * Math.PI) / 4);
+        sCtx.strokeRect(-cageR * 0.72, -cageR * 0.72, cageR * 1.44, cageR * 1.44);
         sCtx.restore();
       }
       sCtx.restore();
 
-      rot += 0.012;
-      requestAnimationFrame(renderSphere);
-    }
-    requestAnimationFrame(renderSphere);
+      // 6. Tilted cyan orbital rings with glowing yellow/blue nodes
+      const orbits = [
+        { rx: R * 1.62, ry: R * 0.56, tilt: -0.48, speed: 1.0, dotColor: warm },
+        { rx: R * 1.48, ry: R * 0.48, tilt: 0.42, speed: -0.8, dotColor: accent2 }
+      ];
 
-    // Highlight Detected Pair (Read-only automatic glow)
+      orbits.forEach((orb, idx) => {
+        sCtx.save();
+        sCtx.translate(cx, cy);
+        sCtx.rotate(orb.tilt);
+        sCtx.strokeStyle = accent2;
+        sCtx.globalAlpha = 0.65;
+        sCtx.lineWidth = 1.6;
+        sCtx.beginPath();
+        sCtx.ellipse(0, 0, orb.rx, orb.ry, 0, 0, Math.PI * 2);
+        sCtx.stroke();
+
+        // Orbiting node dot
+        const theta = phase * orb.speed + idx * 2.1;
+        const nx = Math.cos(theta) * orb.rx;
+        const ny = Math.sin(theta) * orb.ry;
+        sCtx.globalAlpha = 1;
+        sCtx.fillStyle = orb.dotColor;
+        sCtx.shadowColor = orb.dotColor;
+        sCtx.shadowBlur = 10;
+        sCtx.beginPath();
+        sCtx.arc(nx, ny, 4.2, 0, Math.PI * 2);
+        sCtx.fill();
+        sCtx.restore();
+      });
+
+      phase += 0.015;
+      requestAnimationFrame(renderV7Sphere);
+    }
+    requestAnimationFrame(renderV7Sphere);
+
+    // Highlight Detected Pair at bottom
     function highlightDetectedPair(pair) {
       state.detectedPair = pair;
       document.getElementById('detectedSymbolBadge').textContent = pair;
@@ -1313,9 +1230,8 @@
         chip.classList.toggle('detected', chip.dataset.pair === pair);
       });
     }
-    highlightDetectedPair('BTCUSD');
 
-    // HD Chart Drawing Engine with Centered Labels & Anti-Overlap Collision Logic
+    // HD Chart Drawing Engine with Centered Labels & Collision Avoidance
     const chartCanvas = document.getElementById('annotatedChartCanvas');
     const cCtx = chartCanvas.getContext('2d');
 
@@ -1334,20 +1250,11 @@
     }
 
     function renderAnnotatedChart() {
+      if (!state.uploadedImg) return;
       const W = chartCanvas.width;
       const H = chartCanvas.height;
       cCtx.clearRect(0, 0, W, H);
-
-      if (state.uploadedImg) {
-        cCtx.drawImage(state.uploadedImg, 0, 0, W, H);
-      } else {
-        // Clean dark preview backdrop before screenshot upload
-        const bg = cCtx.createLinearGradient(0, 0, 0, H);
-        bg.addColorStop(0, '#090B10');
-        bg.addColorStop(1, '#050608');
-        cCtx.fillStyle = bg;
-        cCtx.fillRect(0, 0, W, H);
-      }
+      cCtx.drawImage(state.uploadedImg, 0, 0, W, H);
 
       const entry = parseFloat(document.getElementById('entryInput').value) || 49109.50;
       const sl = parseFloat(document.getElementById('slInput').value) || 47532.70;
@@ -1363,27 +1270,24 @@
       const priceToY = (p) => padTop + ((maxP - p) / span) * usableH;
 
       const levels = [
-        { key: 'TP', price: tp, y: priceToY(tp), color: '#10B981', bg: 'rgba(6, 78, 59, 0.92)' },
-        { key: 'ENTRY', price: entry, y: priceToY(entry), color: '#38BDF8', bg: 'rgba(12, 74, 110, 0.92)' },
-        { key: 'SL', price: sl, y: priceToY(sl), color: '#F43F5E', bg: 'rgba(136, 19, 55, 0.92)' }
+        { key: 'TP', price: tp, y: priceToY(tp), color: '#10B981', bg: 'rgba(6, 78, 59, 0.94)' },
+        { key: 'ENTRY', price: entry, y: priceToY(entry), color: '#38BDF8', bg: 'rgba(12, 74, 110, 0.94)' },
+        { key: 'SL', price: sl, y: priceToY(sl), color: '#F43F5E', bg: 'rgba(136, 19, 55, 0.94)' }
       ].sort((a, b) => a.y - b.y);
 
-      // Collision avoidance: enforce minimum 38px vertical separation between center pills
-      const minGap = 40;
+      const minGap = 42;
+      levels[0].labelY = levels[0].y;
       for (let i = 1; i < levels.length; i++) {
-        if (levels[i].labelY === undefined) levels[i - 1].labelY = levels[i - 1].y;
         levels[i].labelY = Math.max(levels[i].y, levels[i - 1].labelY + minGap);
       }
-      if (levels[0].labelY === undefined) levels[0].labelY = levels[0].y;
 
-      const marginX = 48;
+      const marginX = 44;
       const centerX = W / 2;
 
       levels.forEach(lvl => {
-        // Crisp thin horizontal line
         cCtx.save();
         cCtx.strokeStyle = lvl.color;
-        cCtx.lineWidth = 2.5;
+        cCtx.lineWidth = 2.6;
         cCtx.setLineDash(lvl.key === 'ENTRY' ? [] : [10, 6]);
         cCtx.beginPath();
         cCtx.moveTo(marginX, lvl.y);
@@ -1391,7 +1295,7 @@
         cCtx.stroke();
         cCtx.restore();
 
-        // Centered pill label directly in the middle of the line
+        // Centered pill label right in the middle of the line
         const text = `${lvl.key}  ${lvl.price}`;
         cCtx.font = '700 20px "JetBrains Mono", monospace';
         const textW = cCtx.measureText(text).width;
@@ -1418,7 +1322,7 @@
       updateCalculations();
     }
 
-    // Screenshot Upload + Filename/Canvas Pair Detection
+    // Screenshot Upload -> Reveals SMC Overlay Block
     document.getElementById('scanTriggerBtn').onclick = () => {
       document.getElementById('chartFileInput').click();
     };
@@ -1426,7 +1330,7 @@
     document.getElementById('chartFileInput').onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      document.getElementById('scanStatusText').textContent = 'SCANNING STRUCTURE...';
+      document.getElementById('scanStatusText').textContent = 'SCANNING...';
 
       const upperName = file.name.toUpperCase();
       const knownPairs = ['XAUUSD', 'XAGUSD', 'BTCUSD', 'NAS100', 'US30', 'EURUSD', 'USDJPY', 'GBPUSD'];
@@ -1437,37 +1341,34 @@
         const img = new Image();
         img.onload = () => {
           state.uploadedImg = img;
-          // Preserve crisp native aspect ratio
           const targetW = 1200;
           const scale = targetW / img.width;
           chartCanvas.width = targetW;
           chartCanvas.height = Math.round(img.height * scale);
-          document.getElementById('emptyChartHint').style.display = 'none';
+
+          document.getElementById('smcOverlayCard').classList.add('visible');
           document.getElementById('scanStatusText').textContent = 'SCAN COMPLETE';
           highlightDetectedPair(matched);
           renderAnnotatedChart();
-          showToast(`HD chart rendered • ${matched} detected`);
+          showToast(`${matched} scanned`);
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     };
 
-    // Safari Share / Save Photo
-    document.getElementById('shareChartBtn').onclick = async () => {
+    // Icon-Only Safari Share Button
+    document.getElementById('shareChartBtn').onclick = () => {
+      if (!state.uploadedImg) return;
       renderAnnotatedChart();
       chartCanvas.toBlob(async (blob) => {
         if (!blob) return;
-        const fileName = `HeroVision_${state.detectedPair}_Setup.png`;
+        const fileName = `HeroVision_${state.detectedPair || 'Setup'}.png`;
         const file = new File([blob], fileName, { type: 'image/png' });
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
-            await navigator.share({
-              files: [file],
-              title: `Hero Vision • ${state.detectedPair}`,
-            });
-            showToast('Shared via iOS Share Sheet');
+            await navigator.share({ files: [file] });
             return;
           } catch (err) {
             if (err.name === 'AbortError') return;
@@ -1479,7 +1380,7 @@
         a.download = fileName;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('Saved HD chart PNG');
+        showToast('Saved HD chart');
       }, 'image/png', 1.0);
     };
 
@@ -1493,9 +1394,7 @@
       sizingToggle.classList.toggle('active', state.manualSizing);
       manualSizingBody.classList.toggle('hidden', !state.manualSizing);
       heroAutoRiskBanner.classList.toggle('hidden', state.manualSizing);
-      sizingModeSub.textContent = state.manualSizing
-        ? 'Custom Balance Calculator Active'
-        : 'Hero Auto-Risk Engine Active';
+      sizingModeSub.textContent = state.manualSizing ? 'Custom Balance Active' : 'Hero Auto-Risk Active';
     }
     syncSizingUI();
 
@@ -1515,7 +1414,10 @@
     });
 
     ['entryInput', 'slInput', 'tpInput', 'accountBalance', 'accountCurrency'].forEach(id => {
-      document.getElementById(id).addEventListener('input', renderAnnotatedChart);
+      document.getElementById(id).addEventListener('input', () => {
+        renderAnnotatedChart();
+        updateCalculations();
+      });
     });
 
     function updateCalculations() {
@@ -1530,11 +1432,11 @@
       const rr = slDist > 0 ? (tpDist / slDist) : 0;
 
       document.getElementById('rrBadge').textContent = `1 : ${rr.toFixed(1)} R:R`;
-      document.getElementById('heroRiskGrade').textContent = rr >= 2.0 ? 'A+ SETUP' : (rr >= 1.2 ? 'STANDARD' : 'TIGHT R:R');
-      document.getElementById('heroSuggestedRisk').textContent = rr >= 2.0 ? '1.5% Risk Cap' : '0.75% Risk Cap';
+      document.getElementById('heroRiskGrade').textContent = rr >= 2.0 ? '1.5% CAP' : '0.75% CAP';
 
       const riskMoney = bal * (state.riskPct / 100);
-      const contractScale = state.detectedPair.includes('JPY') ? 100 : (state.detectedPair === 'EURUSD' || state.detectedPair === 'GBPUSD' ? 100000 : 10);
+      const pair = state.detectedPair || 'XAUUSD';
+      const contractScale = pair.includes('JPY') ? 100 : (pair === 'EURUSD' || pair === 'GBPUSD' ? 100000 : 10);
       const lots = slDist > 0 ? Math.max(0.01, riskMoney / (slDist * contractScale)) : 0.01;
       const profitMoney = riskMoney * rr;
 
@@ -1543,7 +1445,7 @@
       document.getElementById('calcProfitAmt').textContent = `+${cur}${profitMoney.toFixed(2)}`;
     }
 
-    renderAnnotatedChart();
+    updateCalculations();
   </script>
 </body>
 </html>

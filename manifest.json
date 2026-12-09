@@ -4,20 +4,11 @@
   "description": "Smart Money Concepts Chart Scanner & Position Sizing Studio",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#06060A",
-  "theme_color": "#06060A",
+  "background_color": "#0A0614",
+  "theme_color": "#0A0614",
   "orientation": "portrait",
   "icons": [
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "./apple-touch-icon.png",
-      "sizes": "1024x1024",
-      "type": "image/png"
-    }
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./apple-touch-icon.png", "sizes": "1024x1024", "type": "image/png" }
   ]
 }
