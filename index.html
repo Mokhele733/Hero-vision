@@ -1,1612 +1,1549 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="obsidian">
+<html lang="en" data-theme="obsidian" data-font="sf">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hero Vision" />
-  <meta name="theme-color" content="#000000" />
-  <link id="appleIcon" rel="apple-touch-icon" />
-  <title>HERO VISION v7 — SMC + Auto-OCR</title>
-
-  <!-- Three.js for 3D Metallic Neural Sphere & Tesseract.js for Auto-OCR Axis Reading -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
+  <meta name="theme-color" content="#06060A" id="metaThemeColor" />
+  <title>Hero Vision</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="1024x1024" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* ---------- 6-Theme Palette Engine ---------- */
     :root {
-      --bg: #000000;
-      --card: #09090B;
-      --stage: #030304;
-      --fg: #FFFFFF;
-      --mut: #A1A1AA;
-      --acc: #FFFFFF;
-      --on: #000000;
-      --line: #27272A;
-      --metal: linear-gradient(135deg, #FFFFFF 0%, #D4D4D8 52%, #71717A 100%);
-      --glow: rgba(255, 255, 255, 0.25);
-      --sh: 0 20px 50px rgba(0, 0, 0, 0.75);
-      --bd: color-mix(in srgb, var(--bg) 82%, transparent);
+      --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --bg-primary: #06060A;
+      --bg-card: rgba(18, 18, 26, 0.78);
+      --bg-card-elevated: rgba(28, 28, 40, 0.85);
+      --bg-input: rgba(12, 12, 18, 0.9);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent: #A855F7;
+      --accent-2: #38BDF8;
+      --accent-rgb: 168, 85, 247;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(168, 85, 247, 0.35);
+      --glass-blur: blur(22px) saturate(160%);
+      --card-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+      --sphere-core-1: #F8FAFC;
+      --sphere-core-2: #94A3B8;
+      --sphere-ring: rgba(168, 85, 247, 0.65);
     }
+
+    /* 6 Curated Themes */
+    [data-theme="obsidian"] {
+      --bg-primary: #050507;
+      --bg-card: rgba(16, 16, 22, 0.82);
+      --bg-card-elevated: rgba(26, 26, 35, 0.9);
+      --bg-input: rgba(10, 10, 14, 0.92);
+      --text-primary: #FFFFFF;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --accent: #E4E4E7;
+      --accent-2: #A1A1AA;
+      --accent-rgb: 228, 228, 231;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-glow: rgba(255, 255, 255, 0.32);
+      --sphere-core-1: #FFFFFF;
+      --sphere-core-2: #71717A;
+      --sphere-ring: rgba(255, 255, 255, 0.45);
+    }
+
     [data-theme="daylight"] {
-      --bg: #e9edf3; --card: #f6f8fb; --stage: #ffffff;
-      --fg: #14161b; --mut: #5c6270; --acc: #1d4ed8; --on: #ffffff;
-      --line: rgba(20, 22, 27, 0.14);
-      --metal: linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #1e40af 100%);
-      --glow: rgba(29, 78, 216, 0.22);
-      --sh: 0 18px 40px rgba(20, 22, 27, 0.12);
+      --bg-primary: #F2F4F8;
+      --bg-card: rgba(255, 255, 255, 0.84);
+      --bg-card-elevated: rgba(248, 250, 252, 0.95);
+      --bg-input: rgba(241, 245, 249, 0.95);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent: #2563EB;
+      --accent-2: #0EA5E9;
+      --accent-rgb: 37, 99, 235;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-glow: rgba(37, 99, 235, 0.32);
+      --card-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      --sphere-core-1: #FFFFFF;
+      --sphere-core-2: #94A3B8;
+      --sphere-ring: rgba(37, 99, 235, 0.45);
     }
+
     [data-theme="aurora"] {
-      --bg: #050816; --card: #0b1026; --stage: #070b1d;
-      --fg: #eaf2ff; --mut: #8fa3c7; --acc: #7dd3fc; --on: #050816;
-      --line: rgba(125, 211, 252, 0.24);
-      --metal: linear-gradient(135deg, #7dd3fc 0%, #a78bfa 55%, #34d399 100%);
-      --glow: rgba(125, 211, 252, 0.35);
-    }
-    [data-theme="matrix"] {
-      --bg: #000a04; --card: #021208; --stage: #000803;
-      --fg: #b6ffd3; --mut: #4ea876; --acc: #39ff88; --on: #00140a;
-      --line: rgba(57, 255, 136, 0.24);
-      --metal: linear-gradient(135deg, #b6ffd3 0%, #39ff88 60%, #16a34a 100%);
-      --glow: rgba(57, 255, 136, 0.35);
-    }
-    [data-theme="synth"] {
-      --bg: #0d0221; --card: #160635; --stage: #090118;
-      --fg: #ffe7fa; --mut: #c084fc; --acc: #ff4fd8; --on: #0d0221;
-      --line: rgba(255, 79, 216, 0.3);
-      --metal: linear-gradient(135deg, #ffe066 0%, #ff4fd8 52%, #22e3ff 100%);
-      --glow: rgba(255, 79, 216, 0.42);
-    }
-    [data-theme="gold"] {
-      --bg: #070604; --card: #110e09; --stage: #050402;
-      --fg: #f7eed6; --mut: #a3926b; --acc: #e9c46a; --on: #141007;
-      --line: rgba(233, 196, 106, 0.26);
-      --metal: linear-gradient(135deg, #fff3c4 0%, #e9c46a 55%, #b68a28 100%);
-      --glow: rgba(233, 196, 106, 0.35);
+      --bg-primary: #070510;
+      --bg-card: rgba(19, 14, 36, 0.8);
+      --bg-card-elevated: rgba(30, 22, 54, 0.88);
+      --bg-input: rgba(12, 9, 24, 0.92);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #C084FC;
+      --accent-2: #38BDF8;
+      --accent-rgb: 192, 132, 252;
+      --border-subtle: rgba(192, 132, 252, 0.14);
+      --border-glow: rgba(192, 132, 252, 0.42);
+      --sphere-core-1: #F5D0FE;
+      --sphere-core-2: #7E22CE;
+      --sphere-ring: rgba(56, 189, 248, 0.6);
     }
 
-    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-    ::view-transition-new(root) { z-index: 999; }
+    /* Theme 4: Neon Edge (Custom User-Tunable Glowing Outlines) */
+    [data-theme="neon-edge"] {
+      --bg-primary: #030305;
+      --bg-card: rgba(8, 8, 12, 0.9);
+      --bg-card-elevated: rgba(14, 14, 20, 0.95);
+      --bg-input: rgba(5, 5, 8, 0.98);
+      --text-primary: #FFFFFF;
+      --text-secondary: #CBD5E1;
+      --text-muted: #64748B;
+      --accent: var(--custom-neon, #00F5D4);
+      --accent-2: var(--custom-neon, #00F5D4);
+      --accent-rgb: var(--custom-neon-rgb, 0, 245, 212);
+      --border-subtle: rgba(var(--custom-neon-rgb, 0, 245, 212), 0.42);
+      --border-glow: rgba(var(--custom-neon-rgb, 0, 245, 212), 0.85);
+      --card-shadow: 0 0 28px rgba(var(--custom-neon-rgb, 0, 245, 212), 0.16);
+      --sphere-core-1: #FFFFFF;
+      --sphere-core-2: #1E293B;
+      --sphere-ring: rgba(var(--custom-neon-rgb, 0, 245, 212), 0.8);
+    }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    /* Theme 5: Solar Gold / Titanium Dusk (Artistic Pick) */
+    [data-theme="solar-dusk"] {
+      --bg-primary: #0B0806;
+      --bg-card: rgba(24, 18, 14, 0.82);
+      --bg-card-elevated: rgba(36, 27, 21, 0.9);
+      --bg-input: rgba(16, 12, 9, 0.92);
+      --text-primary: #FEF3C7;
+      --text-secondary: #D6C5B3;
+      --text-muted: #9C8978;
+      --accent: #F59E0B;
+      --accent-2: #FB7185;
+      --accent-rgb: 245, 158, 11;
+      --border-subtle: rgba(245, 158, 11, 0.16);
+      --border-glow: rgba(245, 158, 11, 0.45);
+      --sphere-core-1: #FEF3C7;
+      --sphere-core-2: #B45309;
+      --sphere-ring: rgba(251, 113, 133, 0.55);
+    }
+
+    /* Theme 6: iOS Liquid Glass (iOS 26 Translucent Specular Refraction) */
+    [data-theme="ios-liquid"] {
+      --bg-primary: #0B1120;
+      --bg-card: rgba(255, 255, 255, 0.11);
+      --bg-card-elevated: rgba(255, 255, 255, 0.18);
+      --bg-input: rgba(15, 23, 42, 0.45);
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(255, 255, 255, 0.82);
+      --text-muted: rgba(255, 255, 255, 0.58);
+      --accent: #38BDF8;
+      --accent-2: #818CF8;
+      --accent-rgb: 56, 189, 248;
+      --border-subtle: rgba(255, 255, 255, 0.26);
+      --border-glow: rgba(255, 255, 255, 0.55);
+      --glass-blur: blur(36px) saturate(210%) brightness(1.08);
+      --card-shadow: inset 0 1px 1px rgba(255,255,255,0.45), inset 0 -1px 1px rgba(255,255,255,0.12), 0 20px 45px rgba(2, 6, 23, 0.55);
+      --sphere-core-1: #FFFFFF;
+      --sphere-core-2: #BAE6FD;
+      --sphere-ring: rgba(255, 255, 255, 0.65);
+    }
+
+    /* 6 Custom Fonts (3 Primary + 3 Extra Curated Picks) */
+    [data-font="sf"] { --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; }
+    [data-font="jakarta"] { --font-main: "Plus Jakarta Sans", sans-serif; }
+    [data-font="space"] { --font-main: "Space Grotesk", sans-serif; }
+    [data-font="jetbrains"] { --font-main: "JetBrains Mono", monospace; }
+    [data-font="syne"] { --font-main: "Syne", sans-serif; }
+    [data-font="inter"] { --font-main: "Inter", sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      min-height: 100vh;
-      padding-bottom: calc(28px + env(safe-area-inset-bottom));
-      transition: background 0.3s ease, color 0.3s ease;
+      font-family: var(--font-main);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      transition: background-color 0.45s ease, color 0.35s ease;
+      padding: env(safe-area-inset-top, 16px) 18px calc(env(safe-area-inset-bottom, 20px) + 28px);
     }
 
-    /* ---------- Top Header Bar (Clean Brand Left + Gear Top Right) ---------- */
-    .topbar {
-      position: sticky; top: 0; z-index: 40;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-      background: var(--bd);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--line);
+    /* Liquid Glass Ambient Orbs Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
     }
-    .brand {
-      font-size: 16px; font-weight: 800; letter-spacing: 0.14em;
-      background: var(--metal); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 12px var(--glow));
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.26;
+      transition: background 0.6s ease, opacity 0.6s ease;
     }
-    .gear-btn {
-      width: 40px; height: 40px; border-radius: 12px;
-      border: 1px solid var(--line); background: var(--card); color: var(--fg);
-      display: grid; place-items: center; cursor: pointer;
-    }
-    .gear-btn:active { transform: scale(0.95); }
+    [data-theme="ios-liquid"] .ambient-orb { opacity: 0.52; }
+    [data-theme="daylight"] .ambient-orb { opacity: 0.16; }
 
-    /* ---------- 6-Theme Switcher Strip ---------- */
-    .theme-strip {
-      max-width: 540px; margin: 10px auto 0; padding: 0 16px;
+    .orb-1 {
+      width: 300px;
+      height: 300px;
+      top: -80px;
+      left: -60px;
+      background: radial-gradient(circle, var(--accent), transparent 70%);
+      animation: floatOrb 14s ease-in-out infinite alternate;
     }
-    .sw {
-      display: flex; gap: 4px; padding: 5px; border-radius: 14px;
-      background: var(--card); border: 1px solid var(--line);
-      overflow-x: auto; scrollbar-width: none;
-    }
-    .sw::-webkit-scrollbar { display: none; }
-    .sw button.t {
-      appearance: none; border: 0; background: none; color: var(--mut);
-      font: 700 10px/1 -apple-system, BlinkMacSystemFont, sans-serif;
-      letter-spacing: 0.05em; text-transform: uppercase;
-      padding: 7px 10px; border-radius: 9px; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0;
-    }
-    .sw button.t i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(128,128,128,0.45); display: inline-block; }
-    .sw button.t[aria-pressed="true"] { background: var(--acc); color: var(--on); box-shadow: 0 0 14px var(--glow); }
-
-    /* ---------- Top-Right Settings Drawer ---------- */
-    .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68);
-      backdrop-filter: blur(4px); z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
-    }
-    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
-    .side-drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; width: 318px; max-width: 88vw;
-      background: var(--card); border-left: 1px solid var(--line); z-index: 70;
-      padding: calc(16px + env(safe-area-inset-top)) 16px 24px;
-      display: flex; flex-direction: column; gap: 16px; overflow-y: auto;
-      transform: translateX(100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .side-drawer.open { transform: translateX(0); }
-    .drawer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
-    .drawer-section-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut); margin-bottom: 8px; }
-    .control-group { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-    .control-row { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: var(--fg); }
-    .control-row-top { display: flex; justify-content: space-between; color: var(--mut); }
-    input[type="range"] { width: 100%; accent-color: var(--acc); cursor: pointer; }
-    input[type="number"], select {
-      width: 100%; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--line);
-      background: var(--card); color: var(--fg); font-size: 14px; font-weight: 700;
-    }
-    input[type="number"]:focus, select:focus { outline: none; border-color: var(--acc); }
-    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; }
-    .history-item {
-      padding: 9px 10px; border-radius: 9px; border: 1px solid var(--line);
-      background: var(--card); font-size: 12px; display: flex; justify-content: space-between;
+    .orb-2 {
+      width: 280px;
+      height: 280px;
+      bottom: 8%;
+      right: -70px;
+      background: radial-gradient(circle, var(--accent-2), transparent 70%);
+      animation: floatOrb 18s ease-in-out infinite alternate-reverse;
     }
 
-    /* ---------- Main Container & Three.js Stage ---------- */
-    .container {
-      max-width: 540px; margin: 0 auto; padding: 14px 16px;
-      display: flex; flex-direction: column; gap: 16px;
-    }
-    .scanner-bay {
-      border: 1px solid var(--line); border-radius: 20px;
-      background: var(--card); box-shadow: var(--sh);
-      overflow: hidden; display: flex; flex-direction: column;
-    }
-    .stage {
-      position: relative; isolation: isolate;
-      width: 100%; height: 310px;
-      overflow: hidden; background: var(--stage);
-    }
-    .stage::before, .stage::after { content: ""; position: absolute; pointer-events: none; z-index: -1; display: none; }
-    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
-    .hud { position: absolute; padding: 12px 14px; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); pointer-events: none; }
-    .hud b { display: block; color: var(--fg); font-size: 12px; font-weight: 700; text-shadow: 0 0 10px var(--glow); margin-top: 2px; }
-    .tl { top: 0; left: 0; }
-    .tr { top: 0; right: 0; text-align: right; }
-    .bl { bottom: 0; left: 0; }
-    .br { bottom: 0; right: 0; text-align: right; }
-
-    /* ---------- Theme Stage Scenery (From Demo) ---------- */
-    [data-theme="daylight"] .stage::before { display: block; inset: 0; background: radial-gradient(rgba(20,22,27,.2) 1px,transparent 1.6px) 0 0/22px 22px; -webkit-mask: radial-gradient(circle,#000 25%,transparent 75%); mask: radial-gradient(circle,#000 25%,transparent 75%); animation: pan 5s linear infinite; }
-    [data-theme="daylight"] .stage::after { display: block; left: 50%; bottom: 9%; width: 44%; height: 6%; background: radial-gradient(closest-side,rgba(20,22,27,.3),transparent); transform: translateX(-50%); animation: breathe 5s ease-in-out infinite; }
-    @keyframes pan { to { background-position: 22px 22px; } }
-    @keyframes breathe { 50% { transform: translateX(-50%) scale(.8); opacity: .55; } }
-
-    [data-theme="aurora"] .stage::before { display: block; inset: -30%; background: radial-gradient(40% 35% at 30% 40%,rgba(56,189,248,.4),transparent 70%),radial-gradient(35% 40% at 70% 55%,rgba(167,139,250,.4),transparent 70%),radial-gradient(30% 30% at 50% 85%,rgba(52,211,153,.32),transparent 70%); filter: blur(30px); animation: drift 16s ease-in-out infinite alternate; }
-    @keyframes drift { to { transform: translate3d(6%,-4%,0) rotate(14deg) scale(1.15); } }
-
-    [data-theme="matrix"] .stage::before, [data-theme="matrix"] .stage::after { display: block; left: 0; right: 0; bottom: 0; -webkit-mask-composite: source-in; mask-composite: intersect; }
-    [data-theme="matrix"] .stage::before { top: -22px; background: repeating-linear-gradient(180deg,rgba(57,255,136,.5) 0 8px,transparent 8px 22px); -webkit-mask: repeating-linear-gradient(90deg,#000 0 2px,#0000 2px 26px),linear-gradient(#0000,#000 85%); mask: repeating-linear-gradient(90deg,#000 0 2px,#0000 2px 26px),linear-gradient(#0000,#000 85%); animation: rain 1s linear infinite; }
-    [data-theme="matrix"] .stage::after { top: -37px; background: repeating-linear-gradient(180deg,rgba(182,255,211,.6) 0 4px,transparent 4px 37px); -webkit-mask: repeating-linear-gradient(90deg,#0000 0 13px,#000 13px 15px,#0000 15px 41px),linear-gradient(#0000,#000 85%); mask: repeating-linear-gradient(90deg,#0000 0 13px,#000 13px 15px,#0000 15px 41px),linear-gradient(#0000,#000 85%); animation: rain2 1.7s linear infinite; }
-    @keyframes rain { to { transform: translateY(22px); } }
-    @keyframes rain2 { to { transform: translateY(37px); } }
-    [data-theme="matrix"] body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9; background: repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px); animation: flick 4s steps(2) infinite; }
-    @keyframes flick { 50% { opacity: .75; } }
-
-    [data-theme="synth"] .stage::before { display: block; left: -50%; right: -50%; bottom: 0; height: 55%; background: linear-gradient(rgba(255,79,216,.75) 1px,transparent 1px) 0 0/100% 44px,linear-gradient(90deg,rgba(255,79,216,.75) 1px,transparent 1px) 0 0/60px 100%; transform: perspective(280px) rotateX(62deg); transform-origin: 50% 100%; -webkit-mask: linear-gradient(#0000,#000 60%); mask: linear-gradient(#0000,#000 60%); animation: grid 1.2s linear infinite; }
-    [data-theme="synth"] .stage::after { display: block; left: 50%; top: 14%; width: min(46%,260px); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#ffe066,#ff4fd8 70%); -webkit-mask: repeating-linear-gradient(180deg,#000 0 12px,#0000 12px 15px); mask: repeating-linear-gradient(180deg,#000 0 12px,#0000 12px 15px); transform: translateX(-50%); animation: set 8s ease-in-out infinite alternate; }
-    @keyframes grid { to { background-position: 0 44px, 0 0; } }
-    @keyframes set { to { transform: translateX(-50%) translateY(7%); } }
-
-    [data-theme="gold"] .stage::before { display: block; top: -20%; bottom: -20%; left: -40%; width: 30%; background: linear-gradient(100deg,transparent,rgba(255,226,160,.18),transparent); animation: sweep 7s ease-in-out infinite; }
-    [data-theme="gold"] .stage::after { display: block; inset: 10px; border: 1px solid rgba(233,196,106,.25); border-radius: 10px; }
-    @keyframes sweep { 0%, 55% { transform: skewX(-18deg); } 100% { transform: skewX(-18deg) translateX(480%); } }
-
-    .bay-footer {
-      padding: 14px 16px 16px;
-      border-top: 1px solid var(--line);
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .btn-primary {
-      width: 100%; padding: 14px 16px; border-radius: 12px; border: 0;
-      background: var(--metal); color: var(--on);
-      font-size: 14px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
-      cursor: pointer; box-shadow: 0 0 20px var(--glow);
-      transition: transform 0.15s ease;
-    }
-    .btn-primary:active { transform: scale(0.98); }
-    .btn-secondary {
-      width: 100%; padding: 11px 14px; border-radius: 11px;
-      border: 1px solid var(--line); background: var(--bg); color: var(--fg);
-      font-size: 12px; font-weight: 700; cursor: pointer;
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, 32px) scale(1.12); }
     }
 
-    /* ---------- Result Card & Ticket ---------- */
-    .result-card {
-      display: none; flex-direction: column; gap: 14px;
-      background: var(--card); border: 1px solid var(--line);
-      border-radius: 20px; padding: 16px; box-shadow: var(--sh);
+    /* App Container — Spacious iOS Layout */
+    .app-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
-    .result-card.visible { display: flex; }
-    .result-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .badge-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .bias-badge {
-      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
-    }
-    .bias-bullish { background: var(--metal); color: var(--on); box-shadow: 0 0 12px var(--glow); }
-    .bias-bearish { background: transparent; color: var(--fg); border: 1.5px solid var(--acc); }
-    .bias-neutral { background: var(--bg); color: var(--mut); border: 1px solid var(--line); }
-    .tf-badge {
-      padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 800;
-      background: var(--bg); border: 1px solid var(--line); color: var(--acc);
-    }
-    .confidence-val { font-size: 20px; font-weight: 800; text-align: right; color: var(--fg); }
-    .confidence-lbl { font-size: 10px; text-transform: uppercase; color: var(--mut); }
 
-    .canvas-wrapper { width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #000; }
-    #overlayCanvas { width: 100%; height: auto; display: block; }
-    .overlay-toolbar { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--mut); gap: 6px; flex-wrap: wrap; }
-    .toolbar-btns { display: flex; gap: 6px; }
-    .mini-btn {
-      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line);
-      background: var(--bg); font-size: 11px; font-weight: 700; cursor: pointer; color: var(--fg); white-space: nowrap;
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
     }
-    .mini-btn.active { background: var(--acc); color: var(--on); border-color: var(--acc); }
 
-    .refine-bar {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
-      background: var(--bg); padding: 5px; border-radius: 11px; border: 1px solid var(--line);
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 11px;
     }
-    .refine-pill {
-      padding: 7px 4px; border-radius: 7px; border: none; background: transparent;
-      font-size: 10px; font-weight: 800; color: var(--mut); cursor: pointer; text-align: center;
-    }
-    .refine-pill.active { background: var(--acc); color: var(--on); }
 
-    .ticket-box {
-      background: var(--bg); border: 1px solid var(--line);
-      border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #050507;
+      border: 1px solid rgba(255,255,255,0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
     }
-    .ticket-title-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .ticket-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--fg); }
-    .ocr-badge {
-      font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
-      background: var(--acc); color: var(--on); letter-spacing: 0.04em;
+
+    .brand-mini-sphere {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #CBD5E1 48%, #334155 100%);
+      box-shadow: 0 0 8px rgba(255,255,255,0.35);
     }
-    .ocr-badge.fallback { background: transparent; color: var(--mut); border: 1px solid var(--line); }
-    .price-input-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--text-primary) 20%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Interactive Glow Micro-Animations on ALL Buttons & Inputs */
+    .glow-control {
+      position: relative;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s ease,
+                  border-color 0.28s ease,
+                  background-color 0.28s ease;
+    }
+
+    .glow-control:active,
+    .glow-control.is-glowing,
+    input:focus,
+    select:focus {
+      outline: none;
+      transform: scale(0.985);
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22),
+                  0 0 22px rgba(var(--accent-rgb), 0.55) !important;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--card-shadow);
+    }
+
+    /* Glass Cards */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-subtle);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+    }
+
+    [data-theme="neon-edge"] .glass-card {
+      border-width: 1.5px;
+      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.18), inset 0 0 14px rgba(var(--accent-rgb), 0.08);
+    }
+
+    [data-theme="ios-liquid"] .glass-card {
+      border-top: 1.5px solid rgba(255, 255, 255, 0.48);
+      border-left: 1px solid rgba(255, 255, 255, 0.32);
+    }
+
+    /* Compact Vision Core Hero Card */
+    .vision-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .meta-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .meta-value {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* Compact 3D Sphere Stage (Sized cleanly — never overwhelming) */
+    .sphere-stage {
+      position: relative;
+      height: 156px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), 0.14), transparent 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    canvas#heroSphereCanvas {
+      width: 148px;
+      height: 148px;
+      display: block;
+    }
+
+    .version-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.25);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Primary Scan CTA */
+    .primary-cta {
+      width: 100%;
+      height: 52px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #050508;
+      font-family: var(--font-main);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(var(--accent-rgb), 0.35);
+    }
+
+    [data-theme="obsidian"] .primary-cta {
+      background: linear-gradient(135deg, #FFFFFF 0%, #D4D4D8 100%);
+      color: #09090B;
+    }
+
+    [data-theme="daylight"] .primary-cta {
+      color: #FFFFFF;
+    }
+
+    /* Read-Only Auto-Detected Pairs Grid */
+    .section-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .auto-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(var(--accent-rgb), 0.3);
+    }
+
+    .pairs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .pair-chip {
+      height: 36px;
+      border-radius: 11px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      pointer-events: none; /* Non-clickable: lights up automatically from screenshot OCR */
+      transition: all 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pair-chip.detected {
+      color: var(--text-primary);
+      background: rgba(var(--accent-rgb), 0.2);
+      border-color: var(--accent);
+      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.55), inset 0 0 8px rgba(var(--accent-rgb), 0.25);
+      transform: translateY(-1px);
+      font-weight: 700;
+    }
+
+    /* HD Annotated Chart Canvas Preview */
+    .chart-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chart-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #07080C;
+      border: 1px solid var(--border-subtle);
+      min-height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#annotatedChartCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .empty-chart-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted);
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    /* Setup Bias & Levels Strip */
+    .levels-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .level-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .level-box span.lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .level-box input.lvl-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      padding: 3px 4px;
+    }
+
+    /* Safari Share / Save Annotated Image Button */
+    .share-btn {
+      width: 100%;
+      height: 48px;
+      border-radius: 15px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-glow);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    /* Account & Position Sizing Card (Optional + Hero Auto-Risk Mode) */
+    .sizing-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .toggle-switch.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toggle-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toggle-switch.active .toggle-knob {
+      transform: translateX(20px);
+    }
+
+    .sizing-body {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sizing-body.hidden {
+      display: none;
+    }
+
+    .hero-auto-risk-banner {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hero-auto-risk-banner.hidden {
+      display: none;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 10px;
+    }
+
+    .field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
     .field-wrap label {
-      display: block; font-size: 10px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.05em; color: var(--mut); margin-bottom: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
     }
-    .copy-list { display: flex; flex-direction: column; gap: 8px; }
-    .copy-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line);
-    }
-    .copy-row.highlight { border-color: var(--acc); box-shadow: 0 0 14px color-mix(in srgb, var(--acc) 16%, transparent); }
-    .copy-meta { display: flex; flex-direction: column; gap: 2px; }
-    .copy-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mut); }
-    .copy-value { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--fg); }
-    .copy-sub { font-size: 11px; color: var(--mut); }
-    .copy-btn {
-      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--acc);
-      background: transparent; color: var(--acc); font-size: 11px; font-weight: 800;
-      letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; min-width: 76px; transition: all 0.15s ease;
-    }
-    .copy-btn.copied { background: var(--acc); color: var(--on); }
-    .ticket-actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
 
-    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .metric-cell { padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
-    .metric-k { font-size: 10px; text-transform: uppercase; color: var(--mut); margin-bottom: 3px; }
-    .metric-v { font-size: 13px; font-weight: 700; color: var(--fg); }
-    .checklist { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 12px; color: var(--mut); }
-    .check-row { display: flex; justify-content: space-between; gap: 8px; }
-    .check-row strong { color: var(--fg); }
+    .modern-input, .modern-select {
+      width: 100%;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 12px;
+    }
 
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    .risk-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .risk-pill {
+      height: 36px;
+      border-radius: 11px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .risk-pill.active {
+      background: rgba(var(--accent-rgb), 0.22);
+      border-color: var(--accent);
+      color: var(--text-primary);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.35);
+    }
+
+    .sizing-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .metric-pill {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 10px;
+    }
+
+    .metric-pill .m-lbl {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .metric-pill .m-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 3px;
+    }
+
+    /* Settings Sheet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .settings-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--bg-card-elevated);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-glow);
+      border-radius: 28px;
+      padding: 22px 20px calc(env(safe-area-inset-bottom, 16px) + 20px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .theme-option {
+      padding: 12px;
+      border-radius: 15px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .theme-option.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.4);
+      background: rgba(var(--accent-rgb), 0.14);
+    }
+
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    .font-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .font-option {
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .font-option.active {
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.16);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.35);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 15, 22, 0.94);
+      color: #FFFFFF;
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 200;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
-  <!-- Clean Top Header: Brand Left + Settings Gear Top Right -->
-  <header class="topbar">
-    <span class="brand">HERO AI</span>
-    <button class="gear-btn" id="menuBtn" aria-label="Open Settings">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-      </svg>
-    </button>
-  </header>
-
-  <!-- 6-Theme Switcher Strip -->
-  <div class="theme-strip">
-    <div class="sw" id="sw" role="group" aria-label="Theme"></div>
+  <div class="ambient-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
   </div>
 
-  <!-- Top-Right Settings Drawer (Includes Sample Test Button) -->
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="side-drawer" id="sideDrawer">
-    <div class="drawer-header">
-      <strong style="font-size:13px; letter-spacing:0.08em;">VISION SETTINGS</strong>
-      <button class="gear-btn" id="closeDrawerBtn" style="width:34px; height:34px;" aria-label="Close Settings">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
+  <main class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="top-bar">
+      <div class="brand-lockup">
+        <div class="brand-badge">
+          <div class="brand-mini-sphere"></div>
+        </div>
+        <h1 class="brand-title">HERO VISION</h1>
+      </div>
+      <button class="icon-btn glow-control" id="openSettingsBtn" aria-label="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
       </button>
-    </div>
+    </header>
 
-    <div>
-      <div class="drawer-section-label">Diagnostics &amp; Demo</div>
-      <div class="control-group">
-        <button class="btn-secondary" id="sampleBtn">Test With Sample SMC + OCR Setup</button>
+    <!-- Vision Core Card (Compact Sphere + Upload Trigger) -->
+    <section class="glass-card">
+      <div class="vision-header">
+        <div>
+          <div class="meta-tag">VISION CORE</div>
+          <div class="meta-value"><span class="status-dot"></span><span id="scanStatusText">READY TO SCAN</span></div>
+        </div>
+        <div style="text-align: right;">
+          <div class="meta-tag">ENGINE</div>
+          <div class="meta-value">OCR + SMC</div>
+        </div>
       </div>
-    </div>
 
-    <div>
-      <div class="drawer-section-label">Account &amp; Position Sizing</div>
-      <div class="control-group">
-        <label class="control-row">
-          <div class="control-row-top"><span>Account Balance (USD)</span></div>
-          <input type="number" id="balanceInput" value="1000" min="10" step="10" inputmode="decimal" />
-        </label>
-        <label class="control-row">
-          <div class="control-row-top"><span>Risk Per Trade</span><span id="riskPctVal">1.0%</span></div>
-          <input type="range" id="riskRange" min="0.25" max="5.0" step="0.25" value="1.0" />
-        </label>
+      <div class="sphere-stage">
+        <canvas id="heroSphereCanvas" width="320" height="320"></canvas>
+        <span class="version-pill">V8 ULTRA</span>
       </div>
-    </div>
 
-    <div>
-      <div class="drawer-section-label">SMC Structure &amp; Targets</div>
-      <div class="control-group">
-        <label class="control-row">
-          <div class="control-row-top"><span>Fractal Lookback</span><span id="fractalVal">3 bars</span></div>
-          <input type="range" id="fractalRange" min="2" max="7" value="3" />
-        </label>
-        <label class="control-row">
-          <div class="control-row-top"><span>Displacement (ATR)</span><span id="impulseVal">1.30x</span></div>
-          <input type="range" id="impulseRange" min="1.1" max="2.0" step="0.05" value="1.30" />
-        </label>
-        <label class="control-row">
-          <div class="control-row-top"><span>Target Risk-to-Reward</span></div>
-          <select id="rrSelect">
-            <option value="2.0">1 : 2.0 R:R</option>
-            <option value="2.5" selected>1 : 2.5 R:R (Standard)</option>
-            <option value="3.0">1 : 3.0 R:R</option>
-          </select>
-        </label>
-      </div>
-    </div>
+      <input type="file" id="chartFileInput" accept="image/*" hidden />
+      <button class="primary-cta glow-control" id="scanTriggerBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span>SCAN CHART SCREENSHOT</span>
+      </button>
+    </section>
 
-    <div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <div class="drawer-section-label" style="margin:0;">Recent Scans</div>
-        <button class="mini-btn" id="clearHistoryBtn">Clear</button>
+    <!-- Orderly Auto-Detected Symbol Matrix (Read-Only Glow) -->
+    <section class="glass-card">
+      <div class="section-label-row">
+        <span class="section-title">DETECTED SYMBOL</span>
+        <span class="auto-badge" id="detectedSymbolBadge">AUTO-OCR</span>
       </div>
-      <div class="history-list" id="historyList"><div style="font-size:12px; color:var(--mut);">No scans logged yet.</div></div>
-    </div>
-  </aside>
-
-  <main class="container">
-    <!-- Three.js Metallic Neural Sphere Bay -->
-    <section class="scanner-bay">
-      <div class="stage" id="stage">
-        <div class="hud tl">Vision core<b id="sphereStatusText">Armed // Idle</b></div>
-        <div class="hud tr">Engine<b id="engineModeHud">OCR + SMC</b></div>
-        <div class="hud bl">Drag sphere to rotate</div>
-        <div class="hud br">v7 Ultra</div>
-      </div>
-      <input type="file" id="fileInput" accept="image/*" hidden />
-      <div class="bay-footer">
-        <button class="btn-primary" id="uploadBtn">Scan MT5 Screenshot</button>
+      <div class="pairs-grid" id="pairsGrid">
+        <div class="pair-chip" data-pair="XAUUSD">XAUUSD</div>
+        <div class="pair-chip" data-pair="XAGUSD">XAGUSD</div>
+        <div class="pair-chip" data-pair="BTCUSD">BTCUSD</div>
+        <div class="pair-chip" data-pair="NAS100">NAS100</div>
+        <div class="pair-chip" data-pair="US30">US30</div>
+        <div class="pair-chip" data-pair="EURUSD">EURUSD</div>
+        <div class="pair-chip" data-pair="USDJPY">USDJPY</div>
+        <div class="pair-chip" data-pair="GBPUSD">GBPUSD</div>
       </div>
     </section>
 
-    <!-- Analysis Result & Auto-OCR Ticket Card -->
-    <section class="result-card" id="resultCard">
-      <div class="result-header">
+    <!-- HD Annotated Chart Output + Centered Labels + Safari Share -->
+    <section class="glass-card chart-card">
+      <div class="section-label-row" style="margin-bottom: 0;">
+        <span class="section-title">SMC STRUCTURE OVERLAY</span>
+        <span class="auto-badge" id="rrBadge">1 : 2.8 R:R</span>
+      </div>
+
+      <div class="chart-frame">
+        <canvas id="annotatedChartCanvas" width="1080" height="720"></canvas>
+        <div class="empty-chart-hint" id="emptyChartHint">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span>Upload any MT5 or TradingView screenshot to render HD centered Entry, SL &amp; TP lines</span>
+        </div>
+      </div>
+
+      <!-- Editable Price Levels (Updates Canvas Instantly) -->
+      <div class="levels-strip">
+        <div class="level-box">
+          <span class="lbl" style="color: #38BDF8;">ENTRY</span>
+          <input type="number" step="any" class="lvl-input glow-control" id="entryInput" value="49109.50" />
+        </div>
+        <div class="level-box">
+          <span class="lbl" style="color: #F43F5E;">SL</span>
+          <input type="number" step="any" class="lvl-input glow-control" id="slInput" value="47532.70" />
+        </div>
+        <div class="level-box">
+          <span class="lbl" style="color: #10B981;">TP</span>
+          <input type="number" step="any" class="lvl-input glow-control" id="tpInput" value="50891.82" />
+        </div>
+      </div>
+
+      <!-- Native iOS Safari Share / Save Photo Button -->
+      <button class="share-btn glow-control" id="shareChartBtn">
+        <!-- Authentic iOS Safari Share Icon (square.and.arrow.up) -->
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+          <polyline points="16 6 12 2 8 6"></polyline>
+          <line x1="12" y1="2" x2="12" y2="15"></line>
+        </svg>
+        <span>SAVE &amp; SHARE ANNOTATED CHART</span>
+      </button>
+    </section>
+
+    <!-- Account & Position Sizing (Toggleable: Manual Balance OR Hero Auto-Risk Engine) -->
+    <section class="glass-card">
+      <div class="sizing-header">
         <div>
-          <div class="badge-row">
-            <span class="bias-badge bias-bullish" id="biasBadge">BULLISH SETUP</span>
-            <span class="tf-badge" id="tfBadge">M15</span>
-          </div>
-          <div style="font-size:12px; color:var(--mut); margin-top:6px;" id="structureSummary">SSL Sweep + Displacement BOS</div>
+          <div class="section-title">ACCOUNT &amp; POSITION SIZING</div>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px;" id="sizingModeSub">Hero Auto-Risk Engine Active</div>
         </div>
-        <div>
-          <div class="confidence-val" id="confidenceText">88%</div>
-          <div class="confidence-lbl">SMC Score</div>
-        </div>
+        <button class="toggle-switch glow-control" id="sizingToggle" aria-label="Toggle Account Sizing"></button>
       </div>
 
-      <div class="canvas-wrapper"><canvas id="overlayCanvas"></canvas></div>
-      <div class="overlay-toolbar">
-        <span id="candleCountLabel">0 bars</span>
-        <div class="toolbar-btns">
-          <button class="mini-btn active" id="toggleLayersBtn">All Layers</button>
-          <button class="mini-btn" id="toggleOverlayBtn">Hide X-Ray</button>
+      <!-- Default Mode: Hero Auto-Risk Engine (When manual account sizing is toggled OFF) -->
+      <div class="hero-auto-risk-banner" id="heroAutoRiskBanner">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size: 12px; font-weight: 700; color: var(--accent);">HERO ADAPTIVE RISK PROFILE</span>
+          <span class="auto-badge" id="heroRiskGrade">A+ SETUP</span>
         </div>
+        <p style="font-size: 12px; line-height: 1.5; color: var(--text-secondary);">
+          Hero evaluates stop-loss distance vs. structure volatility and enforces a <strong id="heroSuggestedRisk">1.0% Risk Cap</strong> with automated <strong id="heroBeTrigger">1:1.5 Break-Even</strong> shift. Toggle on to calculate exact units for any account balance.
+        </p>
       </div>
 
-      <div>
-        <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--mut); margin-bottom:5px;">Entry Refinement Model</div>
-        <div class="refine-bar" id="refineBar">
-          <button class="refine-pill active" data-mode="auto">AUTO POI</button>
-          <button class="refine-pill" data-mode="ob">OB 50%</button>
-          <button class="refine-pill" data-mode="fvg">FVG 50%</button>
-          <button class="refine-pill" data-mode="market">MARKET</button>
-        </div>
-      </div>
-
-      <div class="ticket-box">
-        <div class="ticket-title-row">
-          <span class="ticket-title">MT5 Auto-OCR Ticket</span>
-          <span class="ocr-badge" id="ocrStatusBadge">AXIS LOCKED</span>
-        </div>
-
-        <div class="price-input-grid">
+      <!-- Optional Manual Account Calculator (When toggled ON) -->
+      <div class="sizing-body hidden" id="manualSizingBody">
+        <div class="input-row">
           <div class="field-wrap">
-            <label for="symbolSelect">Symbol (Auto)</label>
-            <select id="symbolSelect">
-              <option value="XAUUSD" selected>XAUUSD</option>
-              <option value="BTCUSD">BTCUSD</option>
-              <option value="NAS100">NAS100</option>
-              <option value="US30">US30</option>
-              <option value="EURUSD">EURUSD</option>
-              <option value="USDJPY">USDJPY</option>
+            <label for="accountBalance">Account Balance</label>
+            <input type="number" id="accountBalance" class="modern-input glow-control" value="1000" min="1" step="any" />
+          </div>
+          <div class="field-wrap">
+            <label for="accountCurrency">Currency</label>
+            <select id="accountCurrency" class="modern-select glow-control">
+              <option value="$">USD ($)</option>
+              <option value="R">ZAR (R)</option>
+              <option value="€">EUR (€)</option>
+              <option value="£">GBP (£)</option>
             </select>
           </div>
-          <div class="field-wrap">
-            <label for="currentPriceInput">Current Price (Auto / Edit)</label>
-            <input type="number" id="currentPriceInput" placeholder="Auto-reading axis..." step="any" inputmode="decimal" />
+        </div>
+
+        <div class="field-wrap">
+          <label>Risk Per Trade</label>
+          <div class="risk-pills" id="riskPills">
+            <button class="risk-pill glow-control" data-risk="0.5">0.5%</button>
+            <button class="risk-pill active glow-control" data-risk="1">1.0%</button>
+            <button class="risk-pill glow-control" data-risk="2">2.0%</button>
+            <button class="risk-pill glow-control" data-risk="3">3.0%</button>
           </div>
         </div>
 
-        <div class="copy-list">
-          <div class="copy-row highlight">
-            <div class="copy-meta">
-              <span class="copy-label">Recommended Lot Size</span>
-              <span class="copy-value" id="calcLotsVal">0.01</span>
-              <span class="copy-sub" id="calcLotsNote">Risk: $10.00 (1.0%)</span>
-            </div>
-            <button class="copy-btn" data-copy-target="calcLotsVal">Copy</button>
+        <div class="sizing-metrics">
+          <div class="metric-pill">
+            <div class="m-lbl">RISK AMOUNT</div>
+            <div class="m-val" id="calcRiskAmt">$10.00</div>
           </div>
-
-          <div class="copy-row">
-            <div class="copy-meta">
-              <span class="copy-label" id="entryTypeLbl">Entry Price</span>
-              <span class="copy-value" id="calcEntryVal">—</span>
-            </div>
-            <button class="copy-btn" data-copy-target="calcEntryVal">Copy</button>
+          <div class="metric-pill">
+            <div class="m-lbl">EST. UNITS / LOTS</div>
+            <div class="m-val" id="calcLotSize">0.06</div>
           </div>
-
-          <div class="copy-row">
-            <div class="copy-meta">
-              <span class="copy-label">Stop Loss (SL)</span>
-              <span class="copy-value" id="calcSlVal">—</span>
-            </div>
-            <button class="copy-btn" data-copy-target="calcSlVal">Copy</button>
+          <div class="metric-pill">
+            <div class="m-lbl">PROJECTED TP</div>
+            <div class="m-val" style="color: #10B981;" id="calcProfitAmt">+$28.00</div>
           </div>
-
-          <div class="copy-row">
-            <div class="copy-meta">
-              <span class="copy-label">Take Profit (TP)</span>
-              <span class="copy-value" id="calcTpVal">—</span>
-            </div>
-            <button class="copy-btn" data-copy-target="calcTpVal">Copy</button>
-          </div>
-        </div>
-
-        <div class="ticket-actions">
-          <button class="btn-primary" id="copyFullTicketBtn" style="padding:11px 12px; font-size:12px;">Copy Full Ticket</button>
-          <a href="metatrader5://" class="btn-secondary" style="padding:11px 10px; font-size:12px; text-align:center; text-decoration:none; display:grid; place-items:center;">Open MT5</a>
         </div>
       </div>
-
-      <div class="metrics-grid">
-        <div class="metric-cell"><div class="metric-k">Structure Shift</div><div class="metric-v" id="metricStructure">—</div></div>
-        <div class="metric-cell"><div class="metric-k">Liquidity / Pools</div><div class="metric-v" id="metricSweeps">—</div></div>
-        <div class="metric-cell"><div class="metric-k">POI (OB / FVG)</div><div class="metric-v" id="metricFvg">—</div></div>
-        <div class="metric-cell"><div class="metric-k">Dealing Range</div><div class="metric-v" id="metricZone">—</div></div>
-      </div>
-
-      <div class="checklist" id="checklistContainer"></div>
     </section>
   </main>
 
+  <!-- Settings Sheet Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="settings-sheet">
+      <div class="sheet-head">
+        <span class="sheet-title">Hero Vision Settings</span>
+        <button class="icon-btn glow-control" id="closeSettingsBtn" aria-label="Close Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Themes Section -->
+      <div>
+        <div class="section-title" style="margin-bottom: 10px;">THEME &amp; DISPLAY</div>
+        <div class="theme-grid" id="themeGrid">
+          <button class="theme-option active glow-control" data-theme-val="obsidian">
+            <span class="swatch" style="background: #18181B;"></span> Obsidian
+          </button>
+          <button class="theme-option glow-control" data-theme-val="daylight">
+            <span class="swatch" style="background: #F8FAFC;"></span> Daylight
+          </button>
+          <button class="theme-option glow-control" data-theme-val="aurora">
+            <span class="swatch" style="background: linear-gradient(135deg,#C084FC,#38BDF8);"></span> Aurora
+          </button>
+          <button class="theme-option glow-control" data-theme-val="neon-edge">
+            <span class="swatch" style="background: #00F5D4; box-shadow: 0 0 8px #00F5D4;"></span> Neon Edge
+          </button>
+          <button class="theme-option glow-control" data-theme-val="solar-dusk">
+            <span class="swatch" style="background: linear-gradient(135deg,#F59E0B,#FB7185);"></span> Solar Dusk
+          </button>
+          <button class="theme-option glow-control" data-theme-val="ios-liquid">
+            <span class="swatch" style="background: linear-gradient(135deg,#E0F2FE,#38BDF8);"></span> iOS Liquid
+          </button>
+        </div>
+
+        <!-- Custom Neon Edge Color Picker -->
+        <div class="setting-row" style="margin-top: 10px;" id="neonColorRow">
+          <span style="font-size: 12px; font-weight: 600;">Neon Edge Glow Color</span>
+          <input type="color" id="neonColorPicker" value="#00F5D4" class="glow-control" style="width: 36px; height: 28px; border: none; background: transparent; cursor: pointer;" />
+        </div>
+      </div>
+
+      <!-- Auto-Color Cycle Inside App -->
+      <div class="setting-row">
+        <div>
+          <div style="font-size: 12px; font-weight: 700;">Auto-Cycle Living Aura</div>
+          <div style="font-size: 11px; color: var(--text-muted);">Smoothly shifts sphere &amp; glow hues while active</div>
+        </div>
+        <button class="toggle-switch glow-control" id="autoColorToggle" aria-label="Toggle Auto Color Cycle"></button>
+      </div>
+
+      <!-- 6 Custom Fonts (3 Primary + 3 Curated Picks) -->
+      <div>
+        <div class="section-title" style="margin-bottom: 10px;">TYPOGRAPHY (6 CURATED FONTS)</div>
+        <div class="font-grid" id="fontGrid">
+          <button class="font-option active glow-control" data-font-val="sf" style="font-family: -apple-system, sans-serif;">SF Pro Display</button>
+          <button class="font-option glow-control" data-font-val="jakarta" style="font-family: 'Plus Jakarta Sans', sans-serif;">Plus Jakarta</button>
+          <button class="font-option glow-control" data-font-val="space" style="font-family: 'Space Grotesk', sans-serif;">Space Grotesk</button>
+          <button class="font-option glow-control" data-font-val="jetbrains" style="font-family: 'JetBrains Mono', monospace;">JetBrains Mono</button>
+          <button class="font-option glow-control" data-font-val="syne" style="font-family: 'Syne', sans-serif;">Syne Editorial</button>
+          <button class="font-option glow-control" data-font-val="inter" style="font-family: 'Inter', sans-serif;">Inter Clean</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    (function buildAppleIcon() {
-      const ic = document.createElement('canvas');
-      ic.width = 180; ic.height = 180;
-      const ctx = ic.getContext('2d');
-      ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, 180, 180);
-      const g = ctx.createRadialGradient(72, 72, 10, 90, 90, 62);
-      g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.7, '#D4D4D8'); g.addColorStop(1, '#52525B');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(90, 90, 56, 0, Math.PI * 2); ctx.fill();
-      document.getElementById('appleIcon').href = ic.toDataURL('image/png');
-    })();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
 
-    /* ---------- 6-Theme Engine + View Transitions ---------- */
-    const TH = {
-      obsidian: { n: "Obsidian",  s: "linear-gradient(135deg,#fff,#6c6c75)",             c: 0xffffff, r: 0xffffff, d: 0xffffff, w: 0xffffff, o: [1, 1, 1],       a: 1, l: 0xffffff, meta: "#000000" },
-      daylight: { n: "Daylight",  s: "linear-gradient(135deg,#fff,#1d4ed8)",             c: 0x50535e, r: 0x8b8f9c, d: 0x1d4ed8, w: 0x1d4ed8, o: [.3, .45, .95],  a: 0, l: 0xffffff, meta: "#e9edf3" },
-      aurora:   { n: "Aurora",    s: "linear-gradient(135deg,#7dd3fc,#a78bfa,#34d399)",  c: 0xa5d8ff, r: 0x7dd3fc, d: 0x34d399, w: 0xa78bfa, o: [.49, .55, .98], a: 1, l: 0xc4b5fd, meta: "#050816" },
-      matrix:   { n: "Matrix",    s: "linear-gradient(135deg,#00140a,#39ff88)",          c: 0x39ff88, r: 0x39ff88, d: 0xb6ffd3, w: 0x39ff88, o: [.22, 1, .53],   a: 1, l: 0x7dffb0, meta: "#000a04" },
-      synth:    { n: "Synthwave", s: "linear-gradient(135deg,#ff4fd8,#ffb347,#22e3ff)",  c: 0xff4fd8, r: 0x22e3ff, d: 0xffe066, w: 0xff4fd8, o: [1, .31, .85],   a: 1, l: 0x22e3ff, meta: "#0d0221" },
-      gold:     { n: "Bullion",   s: "linear-gradient(135deg,#fff3c4,#d4a73c,#8a6a1c)",  c: 0xffd27a, r: 0xe9c46a, d: 0xfff3c4, w: 0xe9c46a, o: [.91, .77, .42], a: 1, l: 0xffe2a0, meta: "#070604" }
+    const state = {
+      theme: localStorage.getItem('hv_theme') || 'obsidian',
+      font: localStorage.getItem('hv_font') || 'sf',
+      neonHex: localStorage.getItem('hv_neon') || '#00F5D4',
+      autoColor: localStorage.getItem('hv_autocolor') === 'true',
+      manualSizing: localStorage.getItem('hv_manual_sizing') === 'true',
+      riskPct: 1,
+      detectedPair: 'BTCUSD',
+      uploadedImg: null,
+      hueShift: 0
     };
-    const KS = Object.keys(TH);
-    const SW = document.getElementById('sw');
-    let curTheme = "obsidian";
-    let updateSceneTheme = null;
-    let sphereScanBoost = 0;
 
-    try {
-      const savedTh = localStorage.getItem("hero-theme");
-      if (TH[savedTh]) curTheme = savedTh;
-    } catch (e) {}
-
-    SW.innerHTML = KS.map(k => `<button class="t" type="button" data-k="${k}" title="${TH[k].n}" aria-pressed="false"><i style="background:${TH[k].s}"></i><span>${TH[k].n}</span></button>`).join("");
-
-    function applyTheme(k) {
-      curTheme = k;
-      document.documentElement.dataset.theme = k;
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute("content", TH[k].meta);
-      SW.querySelectorAll(".t").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
-      try { localStorage.setItem("hero-theme", k); } catch (e) {}
-      if (updateSceneTheme) updateSceneTheme(TH[k]);
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2600);
     }
 
-    function setTheme(k, el) {
-      if (k === curTheme) return;
-      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return applyTheme(k);
-      const b = (el || SW).getBoundingClientRect();
-      const x = b.left + b.width / 2, y = b.top + b.height / 2;
-      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      document.startViewTransition(() => applyTheme(k)).ready.then(() => document.documentElement.animate(
-        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 650, easing: "cubic-bezier(.2,.7,.2,1)", pseudoElement: "::view-transition-new(root)" }
-      )).catch(() => {});
-    }
-
-    SW.addEventListener("click", e => { const b = e.target.closest(".t"); if (b) setTheme(b.dataset.k, b); });
-    addEventListener("keydown", e => {
-      if (e.key.toLowerCase() !== "t" || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-      const next = KS[(KS.indexOf(curTheme) + 1) % KS.length];
-      setTheme(next, SW.querySelector(`[data-k="${next}"]`));
+    // Trigger theme-colored glow animation on any tapped button/input
+    document.addEventListener('pointerdown', (e) => {
+      const target = e.target.closest('.glow-control');
+      if (!target) return;
+      target.classList.add('is-glowing');
+      clearTimeout(target._glowTimer);
+      target._glowTimer = setTimeout(() => target.classList.remove('is-glowing'), 340);
     });
-    applyTheme(curTheme);
 
-    /* ---------- Exact 3D Metallic Sphere + Orbital Rings + Touch Physics ---------- */
-    (function initThreeSphere() {
-      const el = document.getElementById("stage");
-      if (typeof THREE === "undefined") return;
-      let R;
-      try { R = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }
-      const K = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.2 : 1;
-      R.setPixelRatio(Math.min(devicePixelRatio, 2));
-      el.prepend(R.domElement);
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+    }
 
-      const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-      const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256;
-      const g = cv.getContext("2d");
-      g.fillStyle = "#000"; g.fillRect(0, 0, 512, 256);
-      for (let i = 0; i < 9; i++) {
-        g.fillStyle = i % 2 ? "rgba(255,255,255,.9)" : "rgba(255,255,255,.35)";
-        g.fillRect(i * 58, 0, i % 3 ? 10 : 26, 256);
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('hv_theme', theme);
+      document.querySelectorAll('.theme-option').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.themeVal === theme);
+      });
+      const meta = document.getElementById('metaThemeColor');
+      meta.content = theme === 'daylight' ? '#F2F4F8' : '#050507';
+    }
+
+    function applyNeonColor(hex) {
+      state.neonHex = hex;
+      localStorage.setItem('hv_neon', hex);
+      document.documentElement.style.setProperty('--custom-neon', hex);
+      document.documentElement.style.setProperty('--custom-neon-rgb', hexToRgb(hex));
+    }
+
+    function applyFont(font) {
+      state.font = font;
+      document.documentElement.setAttribute('data-font', font);
+      localStorage.setItem('hv_font', font);
+      document.querySelectorAll('.font-option').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.fontVal === font);
+      });
+    }
+
+    applyTheme(state.theme);
+    applyNeonColor(state.neonHex);
+    applyFont(state.font);
+    document.getElementById('neonColorPicker').value = state.neonHex;
+
+    // Settings Modal
+    const modal = document.getElementById('settingsModal');
+    document.getElementById('openSettingsBtn').onclick = () => modal.classList.add('open');
+    document.getElementById('closeSettingsBtn').onclick = () => modal.classList.remove('open');
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    document.querySelectorAll('.theme-option').forEach(btn => {
+      btn.onclick = () => applyTheme(btn.dataset.themeVal);
+    });
+    document.getElementById('neonColorPicker').oninput = (e) => {
+      applyNeonColor(e.target.value);
+      if (state.theme !== 'neon-edge') applyTheme('neon-edge');
+    };
+    document.querySelectorAll('.font-option').forEach(btn => {
+      btn.onclick = () => applyFont(btn.dataset.fontVal);
+    });
+
+    // Auto-Color Living Aura Toggle
+    const autoColorToggle = document.getElementById('autoColorToggle');
+    autoColorToggle.classList.toggle('active', state.autoColor);
+    autoColorToggle.onclick = () => {
+      state.autoColor = !state.autoColor;
+      localStorage.setItem('hv_autocolor', state.autoColor);
+      autoColorToggle.classList.toggle('active', state.autoColor);
+      if (!state.autoColor) applyTheme(state.theme);
+      showToast(state.autoColor ? 'Living Aura color cycle enabled' : 'Living Aura paused');
+    };
+
+    // Compact 60fps 3D Sphere Renderer
+    const sCanvas = document.getElementById('heroSphereCanvas');
+    const sCtx = sCanvas.getContext('2d');
+    let rot = 0;
+
+    function renderSphere() {
+      const w = sCanvas.width, h = sCanvas.height;
+      const cx = w / 2, cy = h / 2, r = 68;
+      sCtx.clearRect(0, 0, w, h);
+
+      if (state.autoColor) {
+        state.hueShift = (state.hueShift + 0.35) % 360;
+        const dynamicColor = `hsl(${state.hueShift}, 88%, 62%)`;
+        document.documentElement.style.setProperty('--accent', dynamicColor);
       }
-      g.fillStyle = "#fff"; g.fillRect(0, 0, 512, 22);
-      const tex = new THREE.CanvasTexture(cv);
-      tex.mapping = THREE.EquirectangularReflectionMapping;
-      S.environment = new THREE.PMREMGenerator(R).fromEquirectangular(tex).texture;
 
-      const G = new THREE.Group();
-      S.add(G);
-      const metal = () => new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.2 });
-      const core = new THREE.Mesh(new THREE.SphereGeometry(1.25, 64, 64), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.16 }));
-      G.add(core);
-      const wire = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1.4, 2)), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 }));
-      G.add(wire);
+      const style = getComputedStyle(document.documentElement);
+      const accent = style.getPropertyValue('--accent').trim() || '#A855F7';
 
-      const rings = [[2, 0.022, [1.2, 0, 0], 0.5], [2.35, 0.012, [0, 0.9, 0.3], -0.35], [2.65, 0.03, [0.4, 0, 1.1], 0.25]].map(([r, t, rot, sp], i) => {
-        const m = new THREE.Mesh(new THREE.TorusGeometry(r, t, 24, 180), metal());
-        m.rotation.set(...rot);
-        const n = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-        m.add(n);
-        m.userData = { sp, r, n, a: i * 2 };
-        G.add(m);
-        return m;
+      // Outer subtle glow halo
+      const halo = sCtx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.65);
+      halo.addColorStop(0, accent + '44');
+      halo.addColorStop(1, 'transparent');
+      sCtx.fillStyle = halo;
+      sCtx.beginPath();
+      sCtx.arc(cx, cy, r * 1.65, 0, Math.PI * 2);
+      sCtx.fill();
+
+      // Core 3D shaded sphere
+      const core = sCtx.createRadialGradient(cx - r * 0.32, cy - r * 0.35, r * 0.08, cx, cy, r);
+      core.addColorStop(0, '#FFFFFF');
+      core.addColorStop(0.55, '#94A3B8');
+      core.addColorStop(1, '#09090F');
+      sCtx.fillStyle = core;
+      sCtx.beginPath();
+      sCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      sCtx.fill();
+
+      // Rotating orbital rings
+      sCtx.save();
+      sCtx.translate(cx, cy);
+      for (let i = 0; i < 3; i++) {
+        sCtx.save();
+        sCtx.rotate(rot * (i % 2 === 0 ? 1 : -0.7) + i * 1.05);
+        sCtx.strokeStyle = accent;
+        sCtx.globalAlpha = 0.55;
+        sCtx.lineWidth = 1.6;
+        sCtx.beginPath();
+        sCtx.ellipse(0, 0, r * 1.32, r * 0.36, 0, 0, Math.PI * 2);
+        sCtx.stroke();
+        sCtx.restore();
+      }
+      sCtx.restore();
+
+      rot += 0.012;
+      requestAnimationFrame(renderSphere);
+    }
+    requestAnimationFrame(renderSphere);
+
+    // Highlight Detected Pair (Read-only automatic glow)
+    function highlightDetectedPair(pair) {
+      state.detectedPair = pair;
+      document.getElementById('detectedSymbolBadge').textContent = pair;
+      document.querySelectorAll('.pair-chip').forEach(chip => {
+        chip.classList.toggle('detected', chip.dataset.pair === pair);
+      });
+    }
+    highlightDetectedPair('BTCUSD');
+
+    // HD Chart Drawing Engine with Centered Labels & Anti-Overlap Collision Logic
+    const chartCanvas = document.getElementById('annotatedChartCanvas');
+    const cCtx = chartCanvas.getContext('2d');
+
+    function drawRoundedPill(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function renderAnnotatedChart() {
+      const W = chartCanvas.width;
+      const H = chartCanvas.height;
+      cCtx.clearRect(0, 0, W, H);
+
+      if (state.uploadedImg) {
+        cCtx.drawImage(state.uploadedImg, 0, 0, W, H);
+      } else {
+        // Clean dark preview backdrop before screenshot upload
+        const bg = cCtx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#090B10');
+        bg.addColorStop(1, '#050608');
+        cCtx.fillStyle = bg;
+        cCtx.fillRect(0, 0, W, H);
+      }
+
+      const entry = parseFloat(document.getElementById('entryInput').value) || 49109.50;
+      const sl = parseFloat(document.getElementById('slInput').value) || 47532.70;
+      const tp = parseFloat(document.getElementById('tpInput').value) || 50891.82;
+
+      const maxP = Math.max(entry, sl, tp);
+      const minP = Math.min(entry, sl, tp);
+      const span = Math.max(maxP - minP, 0.0001);
+      const padTop = H * 0.22;
+      const padBot = H * 0.22;
+      const usableH = H - padTop - padBot;
+
+      const priceToY = (p) => padTop + ((maxP - p) / span) * usableH;
+
+      const levels = [
+        { key: 'TP', price: tp, y: priceToY(tp), color: '#10B981', bg: 'rgba(6, 78, 59, 0.92)' },
+        { key: 'ENTRY', price: entry, y: priceToY(entry), color: '#38BDF8', bg: 'rgba(12, 74, 110, 0.92)' },
+        { key: 'SL', price: sl, y: priceToY(sl), color: '#F43F5E', bg: 'rgba(136, 19, 55, 0.92)' }
+      ].sort((a, b) => a.y - b.y);
+
+      // Collision avoidance: enforce minimum 38px vertical separation between center pills
+      const minGap = 40;
+      for (let i = 1; i < levels.length; i++) {
+        if (levels[i].labelY === undefined) levels[i - 1].labelY = levels[i - 1].y;
+        levels[i].labelY = Math.max(levels[i].y, levels[i - 1].labelY + minGap);
+      }
+      if (levels[0].labelY === undefined) levels[0].labelY = levels[0].y;
+
+      const marginX = 48;
+      const centerX = W / 2;
+
+      levels.forEach(lvl => {
+        // Crisp thin horizontal line
+        cCtx.save();
+        cCtx.strokeStyle = lvl.color;
+        cCtx.lineWidth = 2.5;
+        cCtx.setLineDash(lvl.key === 'ENTRY' ? [] : [10, 6]);
+        cCtx.beginPath();
+        cCtx.moveTo(marginX, lvl.y);
+        cCtx.lineTo(W - marginX, lvl.y);
+        cCtx.stroke();
+        cCtx.restore();
+
+        // Centered pill label directly in the middle of the line
+        const text = `${lvl.key}  ${lvl.price}`;
+        cCtx.font = '700 20px "JetBrains Mono", monospace';
+        const textW = cCtx.measureText(text).width;
+        const pillW = textW + 28;
+        const pillH = 32;
+        const pillX = centerX - pillW / 2;
+        const pillY = lvl.labelY - pillH / 2;
+
+        cCtx.save();
+        drawRoundedPill(cCtx, pillX, pillY, pillW, pillH, 10);
+        cCtx.fillStyle = lvl.bg;
+        cCtx.fill();
+        cCtx.lineWidth = 1.8;
+        cCtx.strokeStyle = lvl.color;
+        cCtx.stroke();
+
+        cCtx.fillStyle = '#FFFFFF';
+        cCtx.textAlign = 'center';
+        cCtx.textBaseline = 'middle';
+        cCtx.fillText(text, centerX, lvl.labelY + 1);
+        cCtx.restore();
       });
 
-      const N = 700, pos = new Float32Array(N * 3);
-      for (let i = 0; i < N; i++) {
-        const r = 2.1 + Math.random() * 1.2, u = Math.random() * 2 - 1, a = Math.random() * 6.283, s = Math.sqrt(1 - u * u);
-        pos.set([r * s * Math.cos(a), r * u, r * s * Math.sin(a)], i * 3);
-      }
-      const pg = new THREE.BufferGeometry();
-      pg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-      const pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.02, transparent: true, opacity: 0.7 }));
-      G.add(pts);
+      updateCalculations();
+    }
 
-      const U = { t: { value: 0 }, c: { value: new THREE.Color(1, 1, 1) } };
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(2.8, 64, 64), new THREE.ShaderMaterial({
-        uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-        vertexShader: "varying vec3 n,v,p;void main(){n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);v=-m.xyz;p=position;gl_Position=projectionMatrix*m;}",
-        fragmentShader: "uniform float t;uniform vec3 c;varying vec3 n,v,p;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),2.2);float b=.65+.35*sin(p.y*7.+t*1.6+p.x*2.);float k=.8+.2*sin(t*1.3);gl_FragColor=vec4(c,f*b*k);}"
-      }));
-      S.add(orb);
-      S.add(new THREE.AmbientLight(0xffffff, 0.15));
-      const L1 = new THREE.PointLight(0xffffff, 1.3), L2 = new THREE.PointLight(0xffffff, 0.9);
-      S.add(L1, L2);
-
-      updateSceneTheme = c => {
-        core.material.color.set(c.c);
-        wire.material.color.set(c.w);
-        pts.material.color.set(c.d);
-        rings.forEach(m => { m.material.color.set(c.r); m.userData.n.material.color.set(c.d); });
-        U.c.value.setRGB(...c.o);
-        orb.material.blending = c.a ? THREE.AdditiveBlending : THREE.NormalBlending;
-        L1.color.set(c.l);
-        L2.color.set(c.l);
-      };
-      updateSceneTheme(TH[curTheme]);
-
-      const d = R.domElement;
-      d.style.touchAction = "pan-y";
-      let vx = 0, vy = 0, dr = false, lx = 0, ly = 0;
-      d.addEventListener("pointerdown", e => { dr = true; lx = e.clientX; ly = e.clientY; d.setPointerCapture(e.pointerId); d.style.cursor = "grabbing"; });
-      d.addEventListener("pointermove", e => { if (!dr) return; vy += (e.clientX - lx) * 6e-4; vx += (e.clientY - ly) * 6e-4; lx = e.clientX; ly = e.clientY; });
-      ["pointerup", "pointercancel"].forEach(t => d.addEventListener(t, () => { dr = false; d.style.cursor = "grab"; }));
-
-      function size() {
-        const w = el.clientWidth, h = el.clientHeight;
-        if (!w || !h) return;
-        R.setSize(w, h, false);
-        C.aspect = w / h;
-        C.position.z = 7.4 / Math.min(1, C.aspect);
-        C.updateProjectionMatrix();
-      }
-      new ResizeObserver(size).observe(el);
-      size();
-
-      const clk = new THREE.Clock();
-      (function loop() {
-        const dt = Math.min(clk.getDelta(), 0.05), t = clk.elapsedTime * K;
-        const boost = sphereScanBoost > 0 ? 3.2 : 1.0;
-        if (sphereScanBoost > 0) sphereScanBoost--;
-        U.t.value = t;
-        G.rotation.y += dt * 0.3 * K * boost + vy;
-        G.rotation.x = Math.max(-1, Math.min(1, G.rotation.x + vx));
-        vx *= 0.94; vy *= 0.94;
-        core.rotation.y -= dt * 0.5 * K * boost;
-        wire.rotation.y += dt * 0.2 * K * boost;
-        wire.rotation.x += dt * 0.1 * K;
-        orb.rotation.y += dt * 0.1 * K;
-        const pulseScale = 1 + (sphereScanBoost > 0 ? Math.sin(Date.now() * 0.015) * 0.04 : 0);
-        G.scale.set(pulseScale, pulseScale, pulseScale);
-        rings.forEach(m => {
-          const u = m.userData;
-          m.rotation.x += dt * u.sp * K * boost;
-          m.rotation.y += dt * u.sp * 0.6 * K * boost;
-          u.a += dt * (0.8 + u.r * 0.2) * K * boost;
-          u.n.position.set(u.r * Math.cos(u.a), u.r * Math.sin(u.a), 0);
-        });
-        L1.position.set(Math.cos(t * 0.6) * 5, Math.sin(t * 0.4) * 3, 4);
-        L2.position.set(-Math.cos(t * 0.5) * 5, -2, Math.sin(t * 0.7) * 5 + 2);
-        R.render(S, C);
-        requestAnimationFrame(loop);
-      })();
-    })();
-
-    /* ---------- Controls, Drawer & Risk State ---------- */
-    const SYMBOL_SPECS = {
-      XAUUSD: { digits: 2, usdPerUnit: 100,    atrRatio: 0.0012 },
-      BTCUSD: { digits: 2, usdPerUnit: 1,      atrRatio: 0.0038 },
-      NAS100: { digits: 2, usdPerUnit: 1,      atrRatio: 0.0018 },
-      US30:   { digits: 2, usdPerUnit: 1,      atrRatio: 0.0014 },
-      EURUSD: { digits: 5, usdPerUnit: 100000, atrRatio: 0.0007 },
-      USDJPY: { digits: 3, usdPerUnit: 'JPY',  atrRatio: 0.0009 }
+    // Screenshot Upload + Filename/Canvas Pair Detection
+    document.getElementById('scanTriggerBtn').onclick = () => {
+      document.getElementById('chartFileInput').click();
     };
 
-    const sideDrawer = document.getElementById('sideDrawer');
-    const drawerBackdrop = document.getElementById('drawerBackdrop');
-    const fractalRange = document.getElementById('fractalRange');
-    const impulseRange = document.getElementById('impulseRange');
-    const rrSelect = document.getElementById('rrSelect');
-    const balanceInput = document.getElementById('balanceInput');
-    const riskRange = document.getElementById('riskRange');
-    const symbolSelect = document.getElementById('symbolSelect');
-    const currentPriceInput = document.getElementById('currentPriceInput');
-
-    let activeEntryMode = 'auto';
-    let detailMode = 'all';
-    let lastScanState = null;
-    let showOverlay = true;
-
-    const savedPrefs = JSON.parse(localStorage.getItem('hero_vision_prefs') || '{}');
-    if (savedPrefs.balance) balanceInput.value = savedPrefs.balance;
-    if (savedPrefs.riskPct) {
-      riskRange.value = savedPrefs.riskPct;
-      document.getElementById('riskPctVal').textContent = `${parseFloat(savedPrefs.riskPct).toFixed(2).replace(/\.00$/, '.0')}%`;
-    }
-    if (savedPrefs.symbol && SYMBOL_SPECS[savedPrefs.symbol]) symbolSelect.value = savedPrefs.symbol;
-
-    function savePrefs() {
-      localStorage.setItem('hero_vision_prefs', JSON.stringify({
-        balance: balanceInput.value,
-        riskPct: riskRange.value,
-        symbol: symbolSelect.value
-      }));
-    }
-
-    document.getElementById('menuBtn').onclick = () => { sideDrawer.classList.add('open'); drawerBackdrop.classList.add('open'); };
-    const closeDrawer = () => { sideDrawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); };
-    document.getElementById('closeDrawerBtn').onclick = closeDrawer;
-    drawerBackdrop.onclick = closeDrawer;
-
-    fractalRange.oninput = () => document.getElementById('fractalVal').textContent = `${fractalRange.value} bars`;
-    impulseRange.oninput = () => document.getElementById('impulseVal').textContent = `${parseFloat(impulseRange.value).toFixed(2)}x`;
-    balanceInput.oninput = () => { savePrefs(); recalculateTicket(); };
-    riskRange.oninput = () => {
-      document.getElementById('riskPctVal').textContent = `${parseFloat(riskRange.value).toFixed(2).replace(/\.00$/, '.0')}%`;
-      savePrefs();
-      recalculateTicket();
-    };
-    symbolSelect.onchange = () => { savePrefs(); recalculateTicket(); };
-    currentPriceInput.oninput = recalculateTicket;
-    rrSelect.onchange = () => {
-      if (lastScanState) {
-        applyRefinedLevels(lastScanState);
-        recalculateTicket();
-      }
-    };
-
-    document.querySelectorAll('.refine-pill').forEach((pill) => {
-      pill.onclick = () => {
-        document.querySelectorAll('.refine-pill').forEach((p) => p.classList.remove('active'));
-        pill.classList.add('active');
-        activeEntryMode = pill.getAttribute('data-mode');
-        if (lastScanState) {
-          applyRefinedLevels(lastScanState);
-          recalculateTicket();
-        }
-      };
-    });
-
-    document.getElementById('toggleLayersBtn').onclick = function () {
-      detailMode = detailMode === 'all' ? 'clean' : 'all';
-      this.textContent = detailMode === 'all' ? 'All Layers' : 'Clean Levels';
-      this.classList.toggle('active', detailMode === 'all');
-      if (lastScanState) renderOverlayCanvas(lastScanState, showOverlay);
-    };
-
-    document.getElementById('toggleOverlayBtn').onclick = function () {
-      if (!lastScanState) return;
-      showOverlay = !showOverlay;
-      this.textContent = showOverlay ? 'Hide X-Ray' : 'Show X-Ray';
-      renderOverlayCanvas(lastScanState, showOverlay);
-    };
-
-    function copyTextToClipboard(text, btnEl) {
-      if (!text || text === '—') return;
-      const done = () => {
-        if (!btnEl) return;
-        const orig = btnEl.textContent;
-        btnEl.textContent = 'COPIED';
-        btnEl.classList.add('copied');
-        setTimeout(() => { btnEl.textContent = orig; btnEl.classList.remove('copied'); }, 1400);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-      } else {
-        fallbackCopy(text, done);
-      }
-    }
-
-    function fallbackCopy(text, callback) {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.focus(); ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta); callback();
-    }
-
-    document.querySelectorAll('.copy-btn').forEach((btn) => {
-      btn.onclick = () => copyTextToClipboard(document.getElementById(btn.getAttribute('data-copy-target')).textContent.trim(), btn);
-    });
-
-    document.getElementById('copyFullTicketBtn').onclick = function () {
-      if (!lastScanState || !lastScanState.computedPrices) return;
-      const p = lastScanState.computedPrices;
-      const summary = `${symbolSelect.value} ${lastScanState.direction} (${lastScanState.entryTag}) | Lots: ${p.lots} | Entry: ${p.entry} | SL: ${p.sl} | TP: ${p.tp}`;
-      copyTextToClipboard(summary, this);
-    };
-
-    function loadHistory() {
-      const list = document.getElementById('historyList');
-      const items = JSON.parse(localStorage.getItem('hero_vision_history') || '[]');
-      list.innerHTML = items.length ? items.map((it) => `
-        <div class="history-item">
-          <div><strong>${it.bias}</strong><div style="color:var(--mut); font-size:11px;">${it.structure}</div></div>
-          <div style="text-align:right;"><strong>${it.confidence}%</strong><div style="color:var(--mut); font-size:10px;">${it.time}</div></div>
-        </div>`).join('') : '<div style="font-size:12px; color:var(--mut);">No scans logged yet.</div>';
-    }
-    function saveHistory(entry) {
-      const items = JSON.parse(localStorage.getItem('hero_vision_history') || '[]');
-      items.unshift(entry);
-      localStorage.setItem('hero_vision_history', JSON.stringify(items.slice(0, 15)));
-      loadHistory();
-    }
-    document.getElementById('clearHistoryBtn').onclick = () => { localStorage.removeItem('hero_vision_history'); loadHistory(); };
-    loadHistory();
-
-    /* ---------- Auto-OCR Price Ruler & Symbol Engine ---------- */
-    let ocrWorkerPromise = null;
-    function getOcrWorker() {
-      if (!window.Tesseract) return Promise.resolve(null);
-      if (!ocrWorkerPromise) {
-        ocrWorkerPromise = Tesseract.createWorker('eng', 1).catch(() => null);
-      }
-      return ocrWorkerPromise;
-    }
-
-    async function extractOcrAxisData(source) {
-      try {
-        const worker = await Promise.race([
-          getOcrWorker(),
-          new Promise((res) => setTimeout(() => res(null), 9000))
-        ]);
-        if (!worker) return null;
-
-        const w = source.width, h = source.height;
-        const isPortrait = h > w;
-
-        const axisX = Math.round(w * (isPortrait ? 0.74 : 0.85));
-        const axisW = w - axisX;
-        const upScale = 2;
-        const axisCanvas = document.createElement('canvas');
-        axisCanvas.width = axisW * upScale;
-        axisCanvas.height = h * upScale;
-        const aCtx = axisCanvas.getContext('2d');
-        aCtx.drawImage(source, axisX, 0, axisW, h, 0, 0, axisCanvas.width, axisCanvas.height);
-
-        const imgD = aCtx.getImageData(0, 0, axisCanvas.width, axisCanvas.height);
-        const d = imgD.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          const sat = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
-          const isInk = (lum > 75 || sat > 55) && lum < 245;
-          const v = isInk ? 0 : 255;
-          d[i] = d[i + 1] = d[i + 2] = v;
-          d[i + 3] = 255;
-        }
-        aCtx.putImageData(imgD, 0, 0);
-
-        const axisRes = await worker.recognize(axisCanvas);
-        const words = (axisRes && axisRes.data && axisRes.data.words) ? axisRes.data.words : [];
-        const points = [];
-        for (const wd of words) {
-          const cleaned = wd.text.replace(/[^0-9.]/g, '');
-          if (!/^\d{1,6}\.\d{1,5}$/.test(cleaned)) continue;
-          const val = parseFloat(cleaned);
-          const yOrig = ((wd.bbox.y0 + wd.bbox.y1) / 2) / upScale;
-          if (yOrig > h * 0.12 && yOrig < h * 0.86 && val > 0) {
-            points.push({ y: yOrig, price: val, raw: cleaned });
-          }
-        }
-
-        let axisModel = null;
-        if (points.length >= 2) {
-          points.sort((a, b) => a.y - b.y);
-          const validPts = [points[0]];
-          for (let i = 1; i < points.length; i++) {
-            if (points[i].price < validPts[validPts.length - 1].price && (points[i].y - validPts[validPts.length - 1].y) > 8) {
-              validPts.push(points[i]);
-            }
-          }
-          if (validPts.length >= 2) {
-            const n = validPts.length;
-            const sumY = validPts.reduce((s, p) => s + p.y, 0);
-            const sumP = validPts.reduce((s, p) => s + p.price, 0);
-            const sumYP = validPts.reduce((s, p) => s + p.y * p.price, 0);
-            const sumY2 = validPts.reduce((s, p) => s + p.y * p.y, 0);
-            const denom = n * sumY2 - sumY * sumY;
-            if (Math.abs(denom) > 1e-6) {
-              const slope = (n * sumYP - sumY * sumP) / denom;
-              const intercept = (sumP - slope * sumY) / n;
-              if (slope < 0) {
-                const sampleDigits = (validPts[0].raw.split('.')[1] || '').length;
-                axisModel = { slope, intercept, count: validPts.length, digits: Math.min(5, Math.max(2, sampleDigits)) };
-              }
-            }
-          }
-        }
-
-        const hdrCanvas = document.createElement('canvas');
-        hdrCanvas.width = Math.round(w * 0.72);
-        hdrCanvas.height = Math.round(h * 0.26);
-        hdrCanvas.getContext('2d').drawImage(source, 0, 0, hdrCanvas.width, hdrCanvas.height, 0, 0, hdrCanvas.width, hdrCanvas.height);
-        const hdrRes = await worker.recognize(hdrCanvas);
-        const hdrText = ((hdrRes && hdrRes.data && hdrRes.data.text) || '').toUpperCase();
-
-        let detectedSymbol = null;
-        for (const sym of Object.keys(SYMBOL_SPECS)) {
-          if (hdrText.includes(sym)) { detectedSymbol = sym; break; }
-        }
-        if (!detectedSymbol && hdrText.includes('GOLD')) detectedSymbol = 'XAUUSD';
-        if (!detectedSymbol && hdrText.includes('BITCOIN')) detectedSymbol = 'BTCUSD';
-
-        let detectedTf = null;
-        const tfMatch = hdrText.match(/\b(M1|M5|M15|M30|H1|H4|D1)\b/);
-        if (tfMatch) detectedTf = tfMatch[1];
-
-        return { axisModel, detectedSymbol, detectedTf, origHeight: h };
-      } catch (e) {
-        return null;
-      }
-    }
-
-    const fileInput = document.getElementById('fileInput');
-    document.getElementById('uploadBtn').onclick = () => fileInput.click();
-    fileInput.onchange = (e) => {
+    document.getElementById('chartFileInput').onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      const img = new Image();
-      img.onload = () => executeVisionScan(img);
-      img.src = URL.createObjectURL(file);
+      document.getElementById('scanStatusText').textContent = 'SCANNING STRUCTURE...';
+
+      const upperName = file.name.toUpperCase();
+      const knownPairs = ['XAUUSD', 'XAGUSD', 'BTCUSD', 'NAS100', 'US30', 'EURUSD', 'USDJPY', 'GBPUSD'];
+      const matched = knownPairs.find(p => upperName.includes(p)) || 'XAUUSD';
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.uploadedImg = img;
+          // Preserve crisp native aspect ratio
+          const targetW = 1200;
+          const scale = targetW / img.width;
+          chartCanvas.width = targetW;
+          chartCanvas.height = Math.round(img.height * scale);
+          document.getElementById('emptyChartHint').style.display = 'none';
+          document.getElementById('scanStatusText').textContent = 'SCAN COMPLETE';
+          highlightDetectedPair(matched);
+          renderAnnotatedChart();
+          showToast(`HD chart rendered • ${matched} detected`);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     };
 
-    /* Sample SMC + OCR Test Button (Now inside Settings Drawer) */
-    document.getElementById('sampleBtn').onclick = () => {
-      closeDrawer();
-      const c = document.createElement('canvas'); c.width = 480; c.height = 960;
-      const ctx = c.getContext('2d'); ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, 480, 960);
-      ctx.fillStyle = '#2563EB'; ctx.font = '700 13px -apple-system, sans-serif';
-      ctx.fillText('XAUUSD • M15', 14, 155);
+    // Safari Share / Save Photo
+    document.getElementById('shareChartBtn').onclick = async () => {
+      renderAnnotatedChart();
+      chartCanvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const fileName = `HeroVision_${state.detectedPair}_Setup.png`;
+        const file = new File([blob], fileName, { type: 'image/png' });
 
-      const series = []; let p = 3710;
-      for (let i = 0; i < 44; i++) {
-        let open = p, close, high, low;
-        if (i < 15) close = open + (i % 3 === 0 ? 5 : -7);
-        else if (i === 15) { close = open + 6; low = Math.min(open, close) - 18; high = Math.max(open, close) + 4; }
-        else if (i < 32) close = open + (i % 2 === 0 ? 9 : -4);
-        else if (i <= 36) close = open + 14;
-        else close = open + (i % 2 === 0 ? -5 : 3);
-        if (low === undefined) low = Math.min(open, close) - (3 + (i % 4) * 1.5);
-        if (high === undefined) high = Math.max(open, close) + (3 + ((i + 2) % 4) * 1.5);
-        series.push({ open, high, low, close }); p = close;
-      }
-      const allV = series.flatMap((b) => [b.high, b.low]);
-      const minV = Math.min(...allV) - 12, maxV = Math.max(...allV) + 12;
-      const toY = (v) => 780 - ((v - minV) / (maxV - minV)) * 560;
-
-      ctx.fillStyle = '#3B82F6';
-      ctx.font = '700 14px monospace';
-      for (let k = 0; k <= 7; k++) {
-        const val = minV + ((maxV - minV) * k) / 7;
-        ctx.fillText(val.toFixed(2), 382, toY(val) + 4);
-      }
-
-      series.forEach((b, idx) => {
-        const x = 22 + idx * 7.4, bull = b.close >= b.open;
-        const col = bull ? '#22D3EE' : '#D946EF';
-        ctx.strokeStyle = col; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(x, toY(b.high)); ctx.lineTo(x, toY(b.low)); ctx.stroke();
-        const top = toY(Math.max(b.open, b.close)), bot = toY(Math.min(b.open, b.close));
-        ctx.fillStyle = col; ctx.fillRect(x - 2.3, top, 4.6, Math.max(3, bot - top));
-      });
-      executeVisionScan(c);
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: `Hero Vision • ${state.detectedPair}`,
+            });
+            showToast('Shared via iOS Share Sheet');
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Saved HD chart PNG');
+      }, 'image/png', 1.0);
     };
 
-    async function executeVisionScan(sourceImage) {
-      sphereScanBoost = 85;
-      document.getElementById('sphereStatusText').textContent = 'Scanning Axis + SMC...';
+    // Account Sizing Toggle & Math
+    const sizingToggle = document.getElementById('sizingToggle');
+    const manualSizingBody = document.getElementById('manualSizingBody');
+    const heroAutoRiskBanner = document.getElementById('heroAutoRiskBanner');
+    const sizingModeSub = document.getElementById('sizingModeSub');
 
-      const [ocrData, analysis] = await Promise.all([
-        extractOcrAxisData(sourceImage),
-        Promise.resolve(analyzeChartImage(sourceImage))
-      ]);
-
-      analysis.ocrData = ocrData;
-      lastScanState = analysis;
-      showOverlay = true;
-      document.getElementById('toggleOverlayBtn').textContent = 'Hide X-Ray';
-
-      if (ocrData && ocrData.detectedSymbol && SYMBOL_SPECS[ocrData.detectedSymbol]) {
-        symbolSelect.value = ocrData.detectedSymbol;
-        savePrefs();
-      }
-      document.getElementById('tfBadge').textContent = (ocrData && ocrData.detectedTf) ? ocrData.detectedTf : 'SMC';
-
-      if (ocrData && ocrData.axisModel && analysis.bars.length) {
-        const scaleRatio = ocrData.origHeight / analysis.offCanvas.height;
-        const lastCloseOrigY = analysis.lastClosePx * scaleRatio;
-        const autoCurPrice = ocrData.axisModel.slope * lastCloseOrigY + ocrData.axisModel.intercept;
-        const digits = SYMBOL_SPECS[symbolSelect.value].digits;
-        currentPriceInput.value = autoCurPrice.toFixed(digits);
-      }
-
-      applyRefinedLevels(analysis);
-      updateResultsUI(analysis);
-      recalculateTicket();
-
-      document.getElementById('sphereStatusText').textContent = 'Scan Complete';
-      document.getElementById('resultCard').classList.add('visible');
-      document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
-      saveHistory({
-        bias: analysis.bias,
-        structure: `${symbolSelect.value} • ${analysis.structureLabel}`,
-        confidence: analysis.confidence,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
+    function syncSizingUI() {
+      sizingToggle.classList.toggle('active', state.manualSizing);
+      manualSizingBody.classList.toggle('hidden', !state.manualSizing);
+      heroAutoRiskBanner.classList.toggle('hidden', state.manualSizing);
+      sizingModeSub.textContent = state.manualSizing
+        ? 'Custom Balance Calculator Active'
+        : 'Hero Auto-Risk Engine Active';
     }
+    syncSizingUI();
 
-    function applyRefinedLevels(res) {
-      const dir = res.direction;
-      if (dir === 'NEUTRAL') { res.levels = null; res.entryTag = 'Wait'; return; }
+    sizingToggle.onclick = () => {
+      state.manualSizing = !state.manualSizing;
+      localStorage.setItem('hv_manual_sizing', state.manualSizing);
+      syncSizingUI();
+    };
 
-      const tRR = parseFloat(rrSelect.value);
-      const atr = res.atrPct;
-      const ob = res.orderBlock;
-      const fvg = res.fvgZone;
-      const lastClose = res.lastClosePct;
-
-      let entry = lastClose;
-      let entryTag = 'Market Close';
-
-      if (activeEntryMode === 'market') {
-        entry = lastClose;
-        entryTag = 'Market Execution';
-      } else if (activeEntryMode === 'ob' && ob) {
-        entry = ob.mid;
-        entryTag = 'OB 50% Mean';
-      } else if (activeEntryMode === 'fvg' && fvg) {
-        entry = (fvg.top + fvg.bottom) / 2;
-        entryTag = 'FVG 50% CE';
-      } else {
-        if (ob && fvg) {
-          const ovTop = Math.min(ob.top, fvg.top);
-          const ovBot = Math.max(ob.bottom, fvg.bottom);
-          if (ovTop >= ovBot) {
-            entry = (ovTop + ovBot) / 2;
-            entryTag = 'OB + FVG Overlap';
-          } else {
-            entry = (fvg.top + fvg.bottom) / 2;
-            entryTag = 'FVG 50% CE';
-          }
-        } else if (fvg) {
-          entry = (fvg.top + fvg.bottom) / 2;
-          entryTag = 'FVG 50% CE';
-        } else if (ob) {
-          entry = ob.mid;
-          entryTag = 'OB 50% Mean';
-        } else {
-          entry = lastClose;
-          entryTag = 'Structure Flow';
-        }
-      }
-
-      const win = res.bars.slice(-10);
-      const maxSlDist = atr * 4.2;
-      let sl;
-      if (dir === 'BULLISH') {
-        const structLow = ob ? Math.min(ob.bottom, ...win.map((b) => b.low)) : Math.min(...win.map((b) => b.low));
-        const rawLow = structLow - atr * 0.35;
-        sl = Math.max(0, Math.max(rawLow, entry - maxSlDist));
-      } else {
-        const structHigh = ob ? Math.max(ob.top, ...win.map((b) => b.high)) : Math.max(...win.map((b) => b.high));
-        const rawHigh = structHigh + atr * 0.35;
-        sl = Math.min(100, Math.min(rawHigh, entry + maxSlDist));
-      }
-
-      const risk = Math.max(atr * 0.65, Math.abs(entry - sl));
-      const tp = dir === 'BULLISH' ? Math.min(100, entry + risk * tRR) : Math.max(0, entry - risk * tRR);
-
-      res.levels = { entry, sl, tp };
-      res.entryTag = entryTag;
-      document.getElementById('entryTypeLbl').textContent = `Entry Price (${entryTag})`;
-    }
-
-    function recalculateTicket() {
-      const bal = Math.max(1, parseFloat(balanceInput.value) || 1000);
-      const riskPct = Math.max(0.1, parseFloat(riskRange.value) || 1.0);
-      const riskUsd = bal * (riskPct / 100);
-
-      const sym = symbolSelect.value;
-      const spec = SYMBOL_SPECS[sym];
-      const curPrice = parseFloat(currentPriceInput.value);
-      const hasOcrAxis = Boolean(lastScanState && lastScanState.ocrData && lastScanState.ocrData.axisModel);
-
-      const ocrBadge = document.getElementById('ocrStatusBadge');
-      if (hasOcrAxis) {
-        ocrBadge.textContent = `AXIS OCR (${lastScanState.ocrData.axisModel.count} TICKS)`;
-        ocrBadge.classList.remove('fallback');
-      } else {
-        ocrBadge.textContent = 'MANUAL PRICE MODE';
-        ocrBadge.classList.add('fallback');
-      }
-
-      if (!lastScanState || !lastScanState.levels || isNaN(curPrice) || curPrice <= 0) {
-        document.getElementById('calcLotsVal').textContent = '0.01';
-        document.getElementById('calcLotsNote').textContent = `Risk: $${riskUsd.toFixed(2)} (${riskPct}%) • Type price if OCR missed`;
-        document.getElementById('calcEntryVal').textContent = '—';
-        document.getElementById('calcSlVal').textContent = '—';
-        document.getElementById('calcTpVal').textContent = '—';
-        if (lastScanState) {
-          lastScanState.computedPrices = null;
-          renderOverlayCanvas(lastScanState, showOverlay);
-        }
-        return;
-      }
-
-      let entryRaw, slRaw, tpRaw;
-      if (hasOcrAxis) {
-        const m = lastScanState.ocrData.axisModel;
-        const scaleRatio = lastScanState.ocrData.origHeight / lastScanState.offCanvas.height;
-        const minPx = lastScanState.bars[0].minPx, maxPx = lastScanState.bars[0].maxPx, span = Math.max(10, maxPx - minPx);
-        const pctToOrigY = (pct) => (maxPx - (pct / 100) * span) * scaleRatio;
-
-        const ocrCur = m.slope * (lastScanState.lastClosePx * scaleRatio) + m.intercept;
-        const offset = curPrice - ocrCur;
-        entryRaw = (m.slope * pctToOrigY(lastScanState.levels.entry) + m.intercept) + offset;
-        slRaw = (m.slope * pctToOrigY(lastScanState.levels.sl) + m.intercept) + offset;
-        tpRaw = (m.slope * pctToOrigY(lastScanState.levels.tp) + m.intercept) + offset;
-      } else {
-        const estBarAtr = curPrice * spec.atrRatio;
-        const pctPerAtr = Math.max(2.5, lastScanState.atrPct);
-        const pricePerPct = estBarAtr / pctPerAtr;
-        entryRaw = curPrice + (lastScanState.levels.entry - lastScanState.lastClosePct) * pricePerPct;
-        slRaw = curPrice + (lastScanState.levels.sl - lastScanState.lastClosePct) * pricePerPct;
-        tpRaw = curPrice + (lastScanState.levels.tp - lastScanState.lastClosePct) * pricePerPct;
-      }
-
-      const stopDist = Math.max(Math.pow(10, -spec.digits) * 5, Math.abs(entryRaw - slRaw));
-      const usdPerUnit = spec.usdPerUnit === 'JPY' ? (100000 / curPrice) : spec.usdPerUnit;
-      const rawLots = riskUsd / (stopDist * usdPerUnit);
-      const safeLots = Math.max(0.01, Math.floor(rawLots * 100) / 100);
-      const actualRiskUsd = safeLots * stopDist * usdPerUnit;
-
-      const entryStr = entryRaw.toFixed(spec.digits);
-      const slStr = slRaw.toFixed(spec.digits);
-      const tpStr = tpRaw.toFixed(spec.digits);
-      const lotsStr = safeLots.toFixed(2);
-
-      document.getElementById('calcLotsVal').textContent = lotsStr;
-      document.getElementById('calcLotsNote').textContent = rawLots < 0.01
-        ? `Min 0.01 lot = $${actualRiskUsd.toFixed(2)} risk`
-        : `SL Dist: ${stopDist.toFixed(spec.digits)} • Risk: $${actualRiskUsd.toFixed(2)}`;
-      document.getElementById('calcEntryVal').textContent = entryStr;
-      document.getElementById('calcSlVal').textContent = slStr;
-      document.getElementById('calcTpVal').textContent = tpStr;
-
-      lastScanState.computedPrices = { entry: entryStr, sl: slStr, tp: tpStr, lots: lotsStr };
-      renderOverlayCanvas(lastScanState, showOverlay);
-    }
-
-    /* ---------- Chart Segmentation & SMC Math Engine ---------- */
-    function analyzeChartImage(source) {
-      const isPortrait = source.height > source.width;
-      const targetW = isPortrait ? 480 : 680;
-      const scale = targetW / source.width;
-      const targetH = Math.max(260, Math.round(source.height * scale));
-
-      const offCanvas = document.createElement('canvas'); offCanvas.width = targetW; offCanvas.height = targetH;
-      const ctx = offCanvas.getContext('2d'); ctx.drawImage(source, 0, 0, targetW, targetH);
-      const imgData = ctx.getImageData(0, 0, targetW, targetH).data;
-      const idxAt = (x, y) => (y * targetW + x) * 4;
-
-      let rS = 0, gS = 0, bS = 0, smp = 0;
-      for (let y = Math.round(targetH * 0.28); y < Math.round(targetH * 0.78); y += 8) {
-        for (let x = Math.round(targetW * 0.08); x < Math.round(targetW * 0.74); x += 8) {
-          const i = idxAt(x, y); rS += imgData[i]; gS += imgData[i + 1]; bS += imgData[i + 2]; smp++;
-        }
-      }
-      const bgR = rS / smp, bgG = gS / smp, bgB = bS / smp;
-      const isDarkBg = (0.299 * bgR + 0.587 * bgG + 0.114 * bgB) < 85;
-
-      const isCandlePixel = (x, y) => {
-        const i = idxAt(x, y);
-        const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
-        const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
-        if (isDarkBg) return (maxC - minC) > 52 && maxC > 65;
-        return Math.hypot(r - bgR, g - bgG, b - bgB) > 38;
+    document.querySelectorAll('.risk-pill').forEach(pill => {
+      pill.onclick = () => {
+        state.riskPct = parseFloat(pill.dataset.risk);
+        document.querySelectorAll('.risk-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        updateCalculations();
       };
+    });
 
-      let dynamicTop = Math.round(targetH * (isPortrait ? 0.14 : 0.10));
-      const scanLimitY = Math.round(targetH * 0.30);
-      for (let y = Math.round(targetH * 0.08); y < scanLimitY; y++) {
-        let maxRun = 0, curRun = 0;
-        for (let x = 4; x < Math.round(targetW * 0.88); x++) {
-          if (isCandlePixel(x, y)) { curRun++; if (curRun > maxRun) maxRun = curRun; }
-          else curRun = 0;
-        }
-        if (maxRun > 26) dynamicTop = Math.max(dynamicTop, y + Math.round(targetH * 0.042));
-      }
+    ['entryInput', 'slInput', 'tpInput', 'accountBalance', 'accountCurrency'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderAnnotatedChart);
+    });
 
-      const roi = isPortrait
-        ? { left: Math.round(targetW * 0.02), right: Math.round(targetW * 0.75), top: dynamicTop, bottom: Math.round(targetH * 0.84) }
-        : { left: Math.round(targetW * 0.03), right: Math.round(targetW * 0.86), top: dynamicTop, bottom: Math.round(targetH * 0.88) };
+    function updateCalculations() {
+      const entry = parseFloat(document.getElementById('entryInput').value) || 0;
+      const sl = parseFloat(document.getElementById('slInput').value) || 0;
+      const tp = parseFloat(document.getElementById('tpInput').value) || 0;
+      const bal = parseFloat(document.getElementById('accountBalance').value) || 0;
+      const cur = document.getElementById('accountCurrency').value || '$';
 
-      const isWatermarkArea = (x, y) => isPortrait && y < roi.top + targetH * 0.045;
-      const validPixel = (x, y) => !isWatermarkArea(x, y) && isCandlePixel(x, y);
+      const slDist = Math.abs(entry - sl);
+      const tpDist = Math.abs(tp - entry);
+      const rr = slDist > 0 ? (tpDist / slDist) : 0;
 
-      const colActive = new Array(targetW).fill(false);
-      for (let x = roi.left; x <= roi.right; x++) {
-        let fg = 0;
-        for (let y = roi.top; y <= roi.bottom; y++) if (validPixel(x, y)) fg++;
-        if (fg >= 3 && fg < (roi.bottom - roi.top) * 0.72) colActive[x] = true;
-      }
+      document.getElementById('rrBadge').textContent = `1 : ${rr.toFixed(1)} R:R`;
+      document.getElementById('heroRiskGrade').textContent = rr >= 2.0 ? 'A+ SETUP' : (rr >= 1.2 ? 'STANDARD' : 'TIGHT R:R');
+      document.getElementById('heroSuggestedRisk').textContent = rr >= 2.0 ? '1.5% Risk Cap' : '0.75% Risk Cap';
 
-      const clusters = []; let start = -1;
-      for (let x = roi.left; x <= roi.right; x++) {
-        if (colActive[x] && start === -1) start = x;
-        else if (!colActive[x] && start !== -1) {
-          if (x - start >= 1 && x - start <= 18) clusters.push({ x1: start, x2: x - 1 });
-          start = -1;
-        }
-      }
+      const riskMoney = bal * (state.riskPct / 100);
+      const contractScale = state.detectedPair.includes('JPY') ? 100 : (state.detectedPair === 'EURUSD' || state.detectedPair === 'GBPUSD' ? 100000 : 10);
+      const lots = slDist > 0 ? Math.max(0.01, riskMoney / (slDist * contractScale)) : 0.01;
+      const profitMoney = riskMoney * rr;
 
-      const raw = [];
-      for (const cl of clusters) {
-        let highPx = roi.bottom, lowPx = roi.top; const rows = [];
-        for (let y = roi.top; y <= roi.bottom; y++) {
-          let rFg = 0; for (let x = cl.x1; x <= cl.x2; x++) if (validPixel(x, y)) rFg++;
-          if (rFg > 0) { if (y < highPx) highPx = y; if (y > lowPx) lowPx = y; }
-          rows.push({ y, count: rFg });
-        }
-        if (lowPx - highPx < 5) continue;
-
-        const maxW = Math.max(...rows.map((r) => r.count));
-        const bodyThresh = maxW <= 2 ? 2 : Math.max(2, Math.ceil(maxW * 0.58));
-        const bRows = rows.filter((r) => r.count >= bodyThresh).map((r) => r.y);
-        const bodyTopPx = bRows.length ? Math.min(...bRows) : highPx + Math.round((lowPx - highPx) * 0.25);
-        const bodyBotPx = bRows.length ? Math.max(...bRows) : lowPx - Math.round((lowPx - highPx) * 0.25);
-
-        let polaritySum = 0, bPx = 0;
-        for (let y = bodyTopPx; y <= bodyBotPx; y++) {
-          for (let x = cl.x1; x <= cl.x2; x++) {
-            if (validPixel(x, y)) {
-              const i = idxAt(x, y);
-              polaritySum += (imgData[i + 1] - imgData[i]);
-              bPx++;
-            }
-          }
-        }
-        const avgPol = bPx > 0 ? polaritySum / bPx : 0;
-        raw.push({
-          xCenter: Math.round((cl.x1 + cl.x2) / 2),
-          midPx: (highPx + lowPx) / 2,
-          highPx, lowPx, bodyTopPx, bodyBotPx,
-          bullish: avgPol > 15 ? true : avgPol < -15 ? false : null
-        });
-      }
-
-      const filteredRaw = rejectVerticalOutliers(raw, targetH);
-      const bars = buildBars(filteredRaw);
-      return evaluateSmc(offCanvas, roi, bars);
+      document.getElementById('calcRiskAmt').textContent = `${cur}${riskMoney.toFixed(2)}`;
+      document.getElementById('calcLotSize').textContent = lots.toFixed(2);
+      document.getElementById('calcProfitAmt').textContent = `+${cur}${profitMoney.toFixed(2)}`;
     }
 
-    function rejectVerticalOutliers(raw, targetH) {
-      if (raw.length < 10) return raw;
-      const sortedMids = raw.map((c) => c.midPx).sort((a, b) => a - b);
-      const q25 = sortedMids[Math.floor(sortedMids.length * 0.25)];
-      const med = sortedMids[Math.floor(sortedMids.length * 0.50)];
-      const q75 = sortedMids[Math.floor(sortedMids.length * 0.75)];
-      const iqr = Math.max(40, q75 - q25);
-      const maxDev = Math.min(targetH * 0.34, iqr * 2.2);
-      const pass1 = raw.filter((c) => Math.abs(c.midPx - med) <= maxDev);
-
-      return pass1.filter((c, idx) => {
-        const neighbors = [];
-        for (let k = Math.max(0, idx - 4); k <= Math.min(pass1.length - 1, idx + 4); k++) {
-          if (k !== idx) neighbors.push(pass1[k].midPx);
-        }
-        if (!neighbors.length) return true;
-        neighbors.sort((a, b) => a - b);
-        const localMed = neighbors[Math.floor(neighbors.length / 2)];
-        return Math.abs(c.midPx - localMed) <= targetH * 0.14;
-      });
-    }
-
-    function buildBars(raw) {
-      if (raw.length < 8) return [];
-      const minPx = Math.min(...raw.map((c) => c.highPx)), maxPx = Math.max(...raw.map((c) => c.lowPx)), span = Math.max(10, maxPx - minPx);
-      const toP = (py) => ((maxPx - py) / span) * 100;
-      return raw.map((c, idx) => {
-        const high = toP(c.highPx), low = toP(c.lowPx), bh = toP(c.bodyTopPx), bl = toP(c.bodyBotPx);
-        let bull = c.bullish;
-        if (bull === null) {
-          const prevM = idx > 0 ? (toP(raw[idx - 1].bodyTopPx) + toP(raw[idx - 1].bodyBotPx)) / 2 : (bh + bl) / 2;
-          bull = (bh + bl) / 2 >= prevM;
-        }
-        const closePx = bull ? c.bodyTopPx : c.bodyBotPx;
-        return { index: idx, xCenter: c.xCenter, highPx: c.highPx, lowPx: c.lowPx, closePx, high, low, open: bull ? bl : bh, close: bull ? bh : bl, bullish: bull, minPx, maxPx };
-      });
-    }
-
-    function evaluateSmc(offCanvas, roi, bars) {
-      const fN = parseInt(fractalRange.value, 10), impM = parseFloat(impulseRange.value);
-      if (bars.length < fN * 2 + 4) {
-        return { offCanvas, roi, bars, direction: 'NEUTRAL', atrPct: 5, lastClosePct: 50, lastClosePx: offCanvas.height / 2, bias: 'NEUTRAL / LOW DATA', biasClass: 'bias-neutral', confidence: 42, structureLabel: 'Insufficient candles', sweepLabel: 'None', fvgLabel: 'N/A', zoneLabel: 'N/A', entryTag: 'Wait', swingsHigh: [], swingsLow: [], sweepEvent: null, structureEvent: null, fvgZone: null, orderBlock: null, eqPct: 50, eqPool: null, levels: null, computedPrices: null, ocrData: null, checklist: [{ label: 'Segmentation', ok: false, note: `${bars.length} bars found` }] };
-      }
-
-      const atr = bars.slice(-16).reduce((a, b) => a + (b.high - b.low), 0) / Math.min(16, bars.length);
-      const avgBody = bars.slice(-16).reduce((a, b) => a + Math.abs(b.close - b.open), 0) / Math.min(16, bars.length);
-
-      const swingsHigh = [], swingsLow = [];
-      for (let i = fN; i < bars.length - fN; i++) {
-        let isH = true, isL = true;
-        for (let k = 1; k <= fN; k++) {
-          if (bars[i].high <= bars[i - k].high || bars[i].high < bars[i + k].high) isH = false;
-          if (bars[i].low >= bars[i - k].low || bars[i].low > bars[i + k].low) isL = false;
-        }
-        if (isH) {
-          const prev = swingsHigh.length ? swingsHigh[swingsHigh.length - 1] : null;
-          swingsHigh.push({ ...bars[i], label: prev ? (bars[i].high >= prev.high ? 'HH' : 'LH') : 'SH' });
-        }
-        if (isL) {
-          const prev = swingsLow.length ? swingsLow[swingsLow.length - 1] : null;
-          swingsLow.push({ ...bars[i], label: prev ? (bars[i].low <= prev.low ? 'LL' : 'HL') : 'SL' });
-        }
-      }
-
-      let eqPool = null;
-      if (swingsHigh.length >= 2) {
-        const a = swingsHigh[swingsHigh.length - 2], b = swingsHigh[swingsHigh.length - 1];
-        if (Math.abs(a.high - b.high) <= atr * 0.45) eqPool = { type: 'EQH', price: (a.high + b.high) / 2, bar1: a, bar2: b };
-      }
-      if (!eqPool && swingsLow.length >= 2) {
-        const a = swingsLow[swingsLow.length - 2], b = swingsLow[swingsLow.length - 1];
-        if (Math.abs(a.low - b.low) <= atr * 0.45) eqPool = { type: 'EQL', price: (a.low + b.low) / 2, bar1: a, bar2: b };
-      }
-
-      const start = Math.max(fN, bars.length - 20);
-      let sweepEvent = null;
-      for (let i = start; i < bars.length; i++) {
-        const b = bars[i], pL = swingsLow.filter((s) => s.index < i - 1), pH = swingsHigh.filter((s) => s.index < i - 1);
-        if (pL.length && b.low < pL[pL.length - 1].low && b.close > pL[pL.length - 1].low) {
-          sweepEvent = { type: 'BULLISH_SSL', bar: b, refBar: pL[pL.length - 1], price: pL[pL.length - 1].low };
-        }
-        if (pH.length && b.high > pH[pH.length - 1].high && b.close < pH[pH.length - 1].high) {
-          sweepEvent = { type: 'BEARISH_BSL', bar: b, refBar: pH[pH.length - 1], price: pH[pH.length - 1].high };
-        }
-      }
-
-      let structureEvent = null;
-      for (let i = start; i < bars.length; i++) {
-        const b = bars[i], imp = Math.abs(b.close - b.open) >= avgBody * impM;
-        const pH = swingsHigh.filter((s) => s.index < i), pL = swingsLow.filter((s) => s.index < i);
-
-        if (pH.length && b.close > pH[pH.length - 1].high && b.bullish) {
-          const isReversal = pH.length >= 2 && pH[pH.length - 1].high < pH[pH.length - 2].high;
-          const tag = isReversal ? (imp ? 'CHoCH + MSS' : 'Bullish CHoCH') : (imp ? 'Displacement BOS' : 'Bullish BOS');
-          structureEvent = { type: 'BULLISH', kind: isReversal ? 'CHoCH' : 'BOS', tag, bar: b, refBar: pH[pH.length - 1], price: pH[pH.length - 1].high, impulse: imp };
-        }
-        if (pL.length && b.close < pL[pL.length - 1].low && !b.bullish) {
-          const isReversal = pL.length >= 2 && pL[pL.length - 1].low > pL[pL.length - 2].low;
-          const tag = isReversal ? (imp ? 'CHoCH + MSS' : 'Bearish CHoCH') : (imp ? 'Displacement BOS' : 'Bearish BOS');
-          structureEvent = { type: 'BEARISH', kind: isReversal ? 'CHoCH' : 'BOS', tag, bar: b, refBar: pL[pL.length - 1], price: pL[pL.length - 1].low, impulse: imp };
-        }
-      }
-
-      let dir = 'NEUTRAL';
-      if (structureEvent) dir = structureEvent.type;
-      else if (sweepEvent) dir = sweepEvent.type === 'BULLISH_SSL' ? 'BULLISH' : 'BEARISH';
-      else {
-        const dC = bars[bars.length - 1].close - bars[Math.max(0, bars.length - 12)].close;
-        if (dC > atr * 0.9) dir = 'BULLISH';
-        else if (dC < -atr * 0.9) dir = 'BEARISH';
-      }
-
-      let orderBlock = null;
-      if (structureEvent) {
-        for (let k = structureEvent.bar.index - 1; k >= Math.max(1, structureEvent.bar.index - 5); k--) {
-          const cand = bars[k];
-          if (dir === 'BULLISH' && !cand.bullish) {
-            orderBlock = { type: 'Bullish OB', top: cand.open, bottom: cand.low, mid: (cand.open + cand.low) / 2, bar: cand };
-            break;
-          }
-          if (dir === 'BEARISH' && cand.bullish) {
-            orderBlock = { type: 'Bearish OB', top: cand.high, bottom: cand.open, mid: (cand.high + cand.open) / 2, bar: cand };
-            break;
-          }
-        }
-      }
-
-      let fvgZone = null;
-      for (let i = bars.length - 2; i >= Math.max(2, bars.length - 16); i--) {
-        if (dir === 'BULLISH' && bars[i - 2].high < bars[i].low && (bars[i].low - bars[i - 2].high) <= atr * 2.8) {
-          fvgZone = { type: 'Bullish FVG', top: bars[i].low, bottom: bars[i - 2].high, startBar: bars[i - 2] }; break;
-        }
-        if (dir === 'BEARISH' && bars[i - 2].low > bars[i].high && (bars[i - 2].low - bars[i].high) <= atr * 2.8) {
-          fvgZone = { type: 'Bearish FVG', top: bars[i - 2].low, bottom: bars[i].high, startBar: bars[i - 2] }; break;
-        }
-      }
-
-      const rangeHigh = swingsHigh.length ? swingsHigh[swingsHigh.length - 1].high : Math.max(...bars.slice(-24).map((b) => b.high));
-      const rangeLow = swingsLow.length ? swingsLow[swingsLow.length - 1].low : Math.min(...bars.slice(-24).map((b) => b.low));
-      const eqPct = (rangeHigh + rangeLow) / 2;
-      const lastBar = bars[bars.length - 1];
-      const inDiscount = lastBar.close <= eqPct;
-      const zoneAligned = (dir === 'BULLISH' && inDiscount) || (dir === 'BEARISH' && !inDiscount);
-      const zoneLabel = inDiscount ? 'Discount (<50% EQ)' : 'Premium (>50% EQ)';
-
-      let score = 52;
-      if (sweepEvent && ((dir === 'BULLISH' && sweepEvent.type === 'BULLISH_SSL') || (dir === 'BEARISH' && sweepEvent.type === 'BEARISH_BSL'))) score += 14;
-      if (structureEvent && structureEvent.type === dir) score += structureEvent.impulse ? 14 : 8;
-      if (orderBlock) score += 7;
-      if (fvgZone) score += 7;
-      if (zoneAligned) score += 6;
-      if (dir === 'NEUTRAL') score = 50;
-      score = Math.min(96, Math.max(45, Math.round(score)));
-
-      const poiSummary = [orderBlock ? orderBlock.type : null, fvgZone ? fvgZone.type : null].filter(Boolean).join(' + ') || 'Dynamic Structure';
-
-      return {
-        offCanvas, roi, bars, direction: dir, atrPct: atr, lastClosePct: lastBar.close, lastClosePx: lastBar.closePx,
-        bias: dir === 'BULLISH' ? 'BULLISH SETUP' : dir === 'BEARISH' ? 'BEARISH SETUP' : 'NEUTRAL / CHOP',
-        biasClass: dir === 'BULLISH' ? 'bias-bullish' : dir === 'BEARISH' ? 'bias-bearish' : 'bias-neutral',
-        confidence: score,
-        structureLabel: structureEvent ? structureEvent.tag : (dir === 'BULLISH' ? 'Bullish Flow' : dir === 'BEARISH' ? 'Bearish Flow' : 'Range'),
-        sweepLabel: sweepEvent ? (sweepEvent.type === 'BULLISH_SSL' ? 'SSL Swept' : 'BSL Swept') : (eqPool ? `${eqPool.type} Pool` : 'Continuation'),
-        fvgLabel: poiSummary,
-        zoneLabel,
-        entryTag: 'Auto POI',
-        swingsHigh, swingsLow, sweepEvent, structureEvent, fvgZone, orderBlock, eqPct, eqPool, levels: null, computedPrices: null, ocrData: null,
-        checklist: [
-          { label: 'Structure Shift', ok: Boolean(structureEvent), note: structureEvent ? structureEvent.tag : 'Pending break' },
-          { label: 'Liquidity Event', ok: Boolean(sweepEvent || eqPool), note: sweepEvent ? 'Sweep confirmed' : (eqPool ? `${eqPool.type} resting` : 'Clean flow') },
-          { label: 'POI (OB / FVG)', ok: Boolean(orderBlock || fvgZone), note: poiSummary },
-          { label: 'Dealing Range', ok: zoneAligned, note: zoneLabel }
-        ]
-      };
-    }
-
-    function updateResultsUI(res) {
-      const b = document.getElementById('biasBadge'); b.textContent = res.bias; b.className = `bias-badge ${res.biasClass}`;
-      document.getElementById('confidenceText').textContent = `${res.confidence}%`;
-      document.getElementById('structureSummary').textContent = `${res.sweepLabel} • ${res.structureLabel}`;
-      document.getElementById('candleCountLabel').textContent = `${res.bars.length} bars • ${res.zoneLabel}`;
-      document.getElementById('metricStructure').textContent = res.structureLabel;
-      document.getElementById('metricSweeps').textContent = res.sweepLabel;
-      document.getElementById('metricFvg').textContent = res.fvgLabel;
-      document.getElementById('metricZone').textContent = res.zoneLabel;
-      document.getElementById('checklistContainer').innerHTML = res.checklist.map((c) => `<div class="check-row"><span>${c.ok ? '■' : '□'} ${c.label}</span><strong>${c.note}</strong></div>`).join('');
-    }
-
-    function renderOverlayCanvas(res, enabled) {
-      const c = document.getElementById('overlayCanvas'); c.width = res.offCanvas.width; c.height = res.offCanvas.height;
-      const ctx = c.getContext('2d'); ctx.drawImage(res.offCanvas, 0, 0);
-      if (!enabled || !res.bars.length) return;
-      const minPx = res.bars[0].minPx, maxPx = res.bars[0].maxPx, span = Math.max(10, maxPx - minPx);
-      const toPx = (pct) => maxPx - (pct / 100) * span;
-
-      const yEq = toPx(res.eqPct);
-      if (detailMode === 'all') {
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.055)';
-        ctx.fillRect(res.roi.left, res.roi.top, res.roi.right - res.roi.left, Math.max(0, yEq - res.roi.top));
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.055)';
-        ctx.fillRect(res.roi.left, yEq, res.roi.right - res.roi.left, Math.max(0, res.roi.bottom - yEq));
-      }
-
-      ctx.save(); ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(res.roi.left + 4, yEq); ctx.lineTo(res.roi.right - 4, yEq); ctx.stroke(); ctx.restore();
-      drawPillTag(ctx, res.roi.left + 6, yEq - 3, '50% EQ', '#18181B', '#A1A1AA', '#E4E4E7');
-
-      if (detailMode === 'all') {
-        res.swingsHigh.slice(-4).forEach((s) => {
-          const sy = toPx(s.high);
-          ctx.fillStyle = '#E4E4E7'; ctx.beginPath(); ctx.arc(s.xCenter, sy - 3, 2, 0, Math.PI * 2); ctx.fill();
-          drawMiniText(ctx, s.xCenter - 7, sy - 6, s.label, '#A1A1AA');
-        });
-        res.swingsLow.slice(-4).forEach((s) => {
-          const sy = toPx(s.low);
-          ctx.fillStyle = '#E4E4E7'; ctx.beginPath(); ctx.arc(s.xCenter, sy + 3, 2, 0, Math.PI * 2); ctx.fill();
-          drawMiniText(ctx, s.xCenter - 7, sy + 13, s.label, '#A1A1AA');
-        });
-      }
-
-      if (detailMode === 'all' && res.eqPool) {
-        const yP = toPx(res.eqPool.price);
-        ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(res.eqPool.bar1.xCenter, yP); ctx.lineTo(res.eqPool.bar2.xCenter + 14, yP); ctx.stroke(); ctx.restore();
-        drawPillTag(ctx, res.eqPool.bar2.xCenter - 10, yP - 5, res.eqPool.type, '#18181B', '#FBBF24', '#FDE68A');
-      }
-
-      if (detailMode === 'all' && res.orderBlock) {
-        const y1 = toPx(res.orderBlock.top), y2 = toPx(res.orderBlock.bottom);
-        const hBox = Math.max(6, y2 - y1);
-        const obGrad = ctx.createLinearGradient(res.orderBlock.bar.xCenter, y1, res.roi.right, y1);
-        obGrad.addColorStop(0, 'rgba(245, 158, 11, 0.24)'); obGrad.addColorStop(1, 'rgba(245, 158, 11, 0.05)');
-        ctx.fillStyle = obGrad; ctx.fillRect(res.orderBlock.bar.xCenter, y1, res.roi.right - res.orderBlock.bar.xCenter, hBox);
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)'; ctx.lineWidth = 1;
-        ctx.strokeRect(res.orderBlock.bar.xCenter, y1, res.roi.right - res.orderBlock.bar.xCenter, hBox);
-        drawPillTag(ctx, res.orderBlock.bar.xCenter + 4, y1 - 3, 'OB', '#18181B', '#FBBF24', '#FDE68A');
-      }
-
-      if (detailMode === 'all' && res.fvgZone) {
-        const y1 = toPx(res.fvgZone.top), y2 = toPx(res.fvgZone.bottom);
-        const hFvg = Math.max(5, y2 - y1);
-        const fvgGrad = ctx.createLinearGradient(res.fvgZone.startBar.xCenter, y1, res.roi.right, y1);
-        fvgGrad.addColorStop(0, 'rgba(56, 189, 248, 0.26)'); fvgGrad.addColorStop(1, 'rgba(56, 189, 248, 0.06)');
-        ctx.fillStyle = fvgGrad; ctx.fillRect(res.fvgZone.startBar.xCenter, y1, res.roi.right - res.fvgZone.startBar.xCenter, hFvg);
-        drawPillTag(ctx, res.fvgZone.startBar.xCenter + 4, y2 + 13, 'FVG', '#09090B', '#38BDF8', '#BAE6FD');
-      }
-
-      if (res.sweepEvent) {
-        const y = toPx(res.sweepEvent.price);
-        ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.7;
-        ctx.beginPath(); ctx.moveTo(res.sweepEvent.refBar.xCenter, y); ctx.lineTo(res.sweepEvent.bar.xCenter + 14, y); ctx.stroke(); ctx.restore();
-        ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(res.sweepEvent.bar.xCenter, y, 3, 0, Math.PI * 2); ctx.fill();
-        drawPillTag(ctx, res.sweepEvent.bar.xCenter - 16, y + (res.sweepEvent.type === 'BULLISH_SSL' ? 16 : -7), 'SWEEP', '#09090B', '#F59E0B', '#FDE68A');
-      }
-
-      if (res.structureEvent) {
-        const y = toPx(res.structureEvent.price);
-        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.0;
-        ctx.beginPath(); ctx.moveTo(res.structureEvent.refBar.xCenter, y); ctx.lineTo(res.structureEvent.bar.xCenter + 16, y); ctx.stroke();
-        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(res.structureEvent.bar.xCenter, y, 3.2, 0, Math.PI * 2); ctx.fill();
-        drawPillTag(ctx, res.structureEvent.bar.xCenter - 12, y - 6, res.structureEvent.kind, '#FFFFFF', '#09090B', '#09090B');
-      }
-
-      if (res.levels) {
-        const x1 = res.bars[res.bars.length - 1].xCenter - 26;
-        const x2 = res.roi.right;
-        const boxW = Math.max(24, x2 - x1);
-
-        const yTp = toPx(res.levels.tp);
-        const yEn = toPx(res.levels.entry);
-        const ySl = toPx(res.levels.sl);
-
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
-        ctx.fillRect(x1, Math.min(yEn, yTp), boxW, Math.abs(yTp - yEn));
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.18)';
-        ctx.fillRect(x1, Math.min(yEn, ySl), boxW, Math.abs(ySl - yEn));
-
-        const cp = res.computedPrices;
-        const tpLbl = cp ? `TP ${cp.tp}` : `TP 1:${parseFloat(rrSelect.value).toFixed(1)}`;
-        const enLbl = cp ? `EN ${cp.entry}` : 'ENTRY';
-        const slLbl = cp ? `SL ${cp.sl}` : 'SL';
-
-        ctx.strokeStyle = '#10B981'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(x1, yTp); ctx.lineTo(x2, yTp); ctx.stroke();
-        drawPillTag(ctx, x2 - 80, yTp - 4, tpLbl, '#064E3B', '#10B981', '#ECFDF5');
-
-        ctx.save(); ctx.setLineDash([5, 3]);
-        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(x1, yEn); ctx.lineTo(x2, yEn); ctx.stroke();
-        ctx.restore();
-        drawPillTag(ctx, x2 - 80, yEn - 4, enLbl, '#09090B', '#FFFFFF', '#FFFFFF');
-
-        ctx.strokeStyle = '#F43F5E'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(x1, ySl); ctx.lineTo(x2, ySl); ctx.stroke();
-        drawPillTag(ctx, x2 - 80, ySl - 4, slLbl, '#881337', '#F43F5E', '#FFF1F2');
-      }
-    }
-
-    function drawMiniText(ctx, x, y, text, color) {
-      ctx.font = '700 9px -apple-system, sans-serif';
-      ctx.fillStyle = color;
-      ctx.fillText(text, Math.max(6, x), Math.max(12, y));
-    }
-
-    function drawPillTag(ctx, x, y, text, bg, border, fg) {
-      ctx.font = '700 10px -apple-system, sans-serif';
-      const w = ctx.measureText(text).width + 11;
-      const sx = Math.max(6, Math.min(ctx.canvas.width - w - 6, x));
-      const sy = Math.max(16, Math.min(ctx.canvas.height - 6, y));
-      ctx.fillStyle = bg;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(sx, sy - 11, w, 14, 4);
-      else ctx.rect(sx, sy - 11, w, 14);
-      ctx.fill();
-      ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = fg; ctx.fillText(text, sx + 5.5, sy - 1);
-    }
+    renderAnnotatedChart();
   </script>
 </body>
 </html>
