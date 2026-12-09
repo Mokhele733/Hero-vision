@@ -1,1390 +1,365 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hero Vision" />
-  <meta name="theme-color" content="#FAFAFA" />
+  <meta name="theme-color" content="#000000" />
   <link id="appleIcon" rel="apple-touch-icon" />
-  <title>Hero AI — Vision SMC Scanner v6 Ultra</title>
+  <title>HERO AI — Vision v7</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
-      --bg-page: #F5F5F7;
-      --bg-surface: #FFFFFF;
-      --ink-primary: #0A0A0A;
-      --ink-secondary: #52525B;
-      --ink-muted: #71717A;
-      --border-hairline: #E4E4E7;
-      --metal-gradient: linear-gradient(145deg, #FFFFFF 0%, #E4E4E7 52%, #D4D4D8 100%);
-      --obsidian-gradient: linear-gradient(145deg, #27272A 0%, #09090B 100%);
+      color-scheme: dark;
+      box-sizing: border-box;
+      --bg: #000000;
+      --hd: rgba(0, 0, 0, 0.86);
+      --side: #050507;
+      --line: #26262b;
+      --fg: #ffffff;
+      --mut: #8d8d96;
+      --acc: #ffffff;
+      --on: #000000;
+      --up: #10b981;
+      --dn: #f43f5e;
+      --glow: rgba(255, 255, 255, 0.45);
+      --metal: linear-gradient(135deg, #ffffff 0%, #9b9ba4 42%, #ececf2 68%, #6c6c75 100%);
+      --card: linear-gradient(180deg, #0d0d10, #050506);
+      --sh: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 8px 28px rgba(0, 0, 0, 0.55);
+      --stage: radial-gradient(circle at 50% 50%, #101012 0%, #000000 68%);
+      --font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
       --safe-top: env(safe-area-inset-top, 12px);
       --safe-bottom: env(safe-area-inset-bottom, 16px);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-      background: var(--bg-page);
-      color: var(--ink-primary);
-      min-height: 100dvh;
-      padding-top: var(--safe-top);
-      padding-bottom: calc(var(--safe-bottom) + 96px);
+
+    /* ---------- 6 Themes from Demo ---------- */
+    [data-theme="daylight"] {
+      color-scheme: light;
+      --bg: #e9edf3;
+      --hd: rgba(255, 255, 255, 0.88);
+      --side: #f3f5f9;
+      --line: #d5dae4;
+      --fg: #14161b;
+      --mut: #6a7080;
+      --acc: #1d4ed8;
+      --on: #ffffff;
+      --up: #0a8f5b;
+      --dn: #d6334a;
+      --glow: rgba(29, 78, 216, 0.25);
+      --metal: linear-gradient(135deg, #14161b, #5a5f6e 45%, #1d4ed8);
+      --card: #ffffff;
+      --sh: 0 1px 2px rgba(20, 22, 27, 0.06), 0 12px 28px -14px rgba(29, 45, 90, 0.3);
+      --stage: radial-gradient(circle at 50% 45%, #ffffff 0%, #dde3ee 78%);
     }
+    [data-theme="aurora"] {
+      color-scheme: dark;
+      --bg: #050816;
+      --hd: rgba(5, 8, 22, 0.86);
+      --side: #070b1e;
+      --line: #1c2547;
+      --fg: #eaf2ff;
+      --mut: #7f8fb8;
+      --acc: #7dd3fc;
+      --on: #04101f;
+      --up: #34d399;
+      --dn: #fb7185;
+      --glow: rgba(125, 211, 252, 0.5);
+      --metal: linear-gradient(110deg, #7dd3fc, #a78bfa 50%, #34d399);
+      --card: linear-gradient(160deg, rgba(125, 211, 252, 0.09), rgba(167, 139, 250, 0.04));
+      --sh: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 30px rgba(80, 60, 200, 0.16);
+      --stage: #050816;
+    }
+    [data-theme="matrix"] {
+      color-scheme: dark;
+      --bg: #000a04;
+      --hd: rgba(0, 17, 10, 0.88);
+      --side: #000d07;
+      --line: #0b3d22;
+      --fg: #b6ffd3;
+      --mut: #3fae75;
+      --acc: #39ff88;
+      --on: #00140a;
+      --up: #39ff88;
+      --dn: #ff4d6d;
+      --glow: rgba(57, 255, 136, 0.6);
+      --metal: linear-gradient(#e6fff0, #39ff88);
+      --card: linear-gradient(180deg, #02150c, #000a05);
+      --sh: inset 0 0 0 1px rgba(57, 255, 136, 0.08), 0 0 18px rgba(57, 255, 136, 0.08);
+      --stage: radial-gradient(circle, #03180d, #000000 70%);
+      --font: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+    [data-theme="synth"] {
+      color-scheme: dark;
+      --bg: #0d0221;
+      --hd: rgba(18, 3, 46, 0.88);
+      --side: #0f0228;
+      --line: #3a1466;
+      --fg: #fde7ff;
+      --mut: #b48ad6;
+      --acc: #ff4fd8;
+      --on: #1a0033;
+      --up: #2dffb3;
+      --dn: #ff5c7a;
+      --glow: rgba(255, 79, 216, 0.6);
+      --metal: linear-gradient(90deg, #ff4fd8, #ffb347 50%, #22e3ff);
+      --card: linear-gradient(180deg, rgba(255, 79, 216, 0.1), rgba(34, 227, 255, 0.04));
+      --sh: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 24px rgba(255, 79, 216, 0.14);
+      --stage: linear-gradient(#12012e 0%, #3b0a5e 55%, #ff2e88 100%);
+    }
+    [data-theme="gold"] {
+      color-scheme: dark;
+      --bg: #070604;
+      --hd: rgba(10, 8, 5, 0.88);
+      --side: #090704;
+      --line: #2e2514;
+      --fg: #f6ecd6;
+      --mut: #a8966f;
+      --acc: #e9c46a;
+      --on: #1a1305;
+      --up: #a6e38f;
+      --dn: #ff8570;
+      --glow: rgba(233, 196, 106, 0.5);
+      --metal: linear-gradient(135deg, #fff3c4, #d4a73c 40%, #fff0b0 60%, #8a6a1c);
+      --card: linear-gradient(180deg, #14100a, #080604);
+      --sh: inset 0 1px 0 rgba(255, 225, 150, 0.14), 0 0 24px rgba(233, 196, 106, 0.06);
+      --stage: radial-gradient(circle, #17120a, #000000 68%);
+      --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    }
+
+    *, *::before, *::after { box-sizing: inherit; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.45 var(--font);
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+    body {
+      padding-top: var(--safe-top);
+      padding-bottom: calc(var(--safe-bottom) + 84px);
+    }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+    /* ---------- Top Header (Brand Left + Settings Gear Top Right) ---------- */
     .topbar {
       position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px 16px;
-      background: rgba(250, 250, 250, 0.92);
+      background: var(--hd);
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--line);
     }
-    .icon-btn {
-      width: 38px; height: 38px; border-radius: 10px;
-      border: 1px solid var(--border-hairline); background: var(--bg-surface);
-      display: grid; place-items: center; cursor: pointer; color: var(--ink-primary);
+    .brand {
+      font-size: 18px; font-weight: 800; letter-spacing: 0.22em;
+      background: var(--metal) 0 0/200% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 8px var(--glow));
+      animation: shine 6s ease-in-out infinite alternate;
     }
-    .brand-title { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; }
-    .status-pill {
-      font-size: 10px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
-      background: var(--metal-gradient); border: 1px solid #D4D4D8; letter-spacing: 0.04em;
+    @keyframes shine { to { background-position: 100% 0; } }
+
+    .gear-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--fg);
+      display: grid; place-items: center; cursor: pointer;
+      box-shadow: var(--sh);
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
+    .gear-btn:active { transform: scale(0.94); }
+
+    /* ---------- Theme Switcher Bar ---------- */
+    .theme-strip {
+      max-width: 540px; margin: 12px auto 0; padding: 0 16px;
+      display: flex; justify-content: center;
+    }
+    .sw {
+      display: flex; gap: 4px; padding: 4px;
+      border: 1px solid var(--line); border-radius: 99px;
+      background: var(--card); box-shadow: var(--sh);
+      max-width: 100%; overflow-x: auto;
+    }
+    .t {
+      all: unset; cursor: pointer; display: flex; align-items: center;
+      padding: 5px; border-radius: 99px; transition: background 0.25s;
+    }
+    .t i {
+      width: 16px; height: 16px; border-radius: 50%;
+      box-shadow: 0 0 0 1px var(--line); transition: box-shadow 0.25s, transform 0.25s;
+    }
+    .t:hover i { transform: scale(1.12); }
+    .t span {
+      max-width: 0; overflow: hidden; white-space: nowrap;
+      font-size: 11px; font-weight: 700; color: var(--fg);
+      transition: max-width 0.32s, margin 0.32s;
+    }
+    .t[aria-pressed="true"] { background: color-mix(in srgb, var(--acc) 18%, transparent); }
+    .t[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--acc); }
+    .t[aria-pressed="true"] span { max-width: 84px; margin: 0 7px 0 7px; }
+
+    /* ---------- Right-Side Settings Drawer ---------- */
     .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(9, 9, 11, 0.42);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
       z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
     }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
     .side-drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 85%; max-width: 325px;
-      background: var(--bg-surface); border-right: 1px solid var(--border-hairline);
+      position: fixed; top: 0; right: 0; bottom: 0; width: 86%; max-width: 340px;
+      background: var(--side); border-left: 1px solid var(--line);
       z-index: 50; padding: calc(var(--safe-top) + 14px) 18px 96px;
-      transform: translateX(-102%); transition: transform 0.25s ease;
+      transform: translateX(102%); transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
       display: flex; flex-direction: column; gap: 18px; overflow-y: auto;
     }
     .side-drawer.open { transform: translateX(0); }
     .drawer-header {
       display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 10px; border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 12px; border-bottom: 1px solid var(--line);
     }
     .drawer-section-label {
       font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 8px;
+      letter-spacing: 0.09em; color: var(--mut); margin-bottom: 8px;
     }
     .control-group {
-      background: var(--bg-page); border: 1px solid var(--border-hairline);
+      background: var(--card); border: 1px solid var(--line);
       border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: var(--sh);
     }
     .control-row { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; }
-    .control-row-top { display: flex; justify-content: space-between; color: var(--ink-secondary); }
-    input[type="range"] { width: 100%; accent-color: #0A0A0A; }
+    .control-row-top { display: flex; justify-content: space-between; color: var(--mut); }
+    input[type="range"] { width: 100%; accent-color: var(--acc); }
     input[type="number"], select {
       width: 100%; padding: 9px 10px; border-radius: 9px;
-      border: 1px solid #D4D4D8; background: #FFFFFF; color: #0A0A0A;
+      border: 1px solid var(--line); background: var(--bg); color: var(--fg);
       font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
     }
-    input[type="number"]:focus, select:focus { outline: none; border-color: #0A0A0A; }
-    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; }
+    input[type="number"]:focus, select:focus { outline: none; border-color: var(--acc); }
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; }
     .history-item {
-      padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border-hairline);
-      background: var(--bg-page); font-size: 12px; display: flex; justify-content: space-between;
+      padding: 9px 10px; border-radius: 9px; border: 1px solid var(--line);
+      background: var(--card); font-size: 12px; display: flex; justify-content: space-between;
     }
-    .container { max-width: 520px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* ---------- Main Container & Three.js Stage ---------- */
+    .container {
+      max-width: 540px; margin: 0 auto; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
     .scanner-bay {
-      background: var(--bg-surface); border: 1px solid var(--border-hairline);
-      border-radius: 18px; padding: 20px 16px; display: flex; flex-direction: column;
-      align-items: center; text-align: center; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--line); border-radius: 20px;
+      background: var(--card); box-shadow: var(--sh);
+      overflow: hidden; display: flex; flex-direction: column;
     }
-    .sphere-ring {
-      width: 148px; height: 148px; border-radius: 50%; padding: 6px;
-      background: var(--metal-gradient);
-      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.9), 0 8px 20px rgba(0, 0, 0, 0.08);
-      display: grid; place-items: center; margin-bottom: 12px;
+    .stage {
+      position: relative; isolation: isolate;
+      width: 100%; height: 310px;
+      overflow: hidden; background: var(--stage);
     }
-    #sphereCanvas { width: 134px; height: 134px; border-radius: 50%; background: #FFFFFF; border: 1px solid #E4E4E7; }
-    .scanner-caption {
-      font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
-      text-transform: uppercase; color: var(--ink-secondary); margin-bottom: 16px;
+    .stage::before, .stage::after { content: ""; position: absolute; pointer-events: none; z-index: -1; display: none; }
+    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+    .hud { position: absolute; padding: 12px 14px; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); pointer-events: none; }
+    .hud b { display: block; color: var(--fg); font-size: 12px; font-weight: 700; text-shadow: 0 0 10px var(--glow); margin-top: 2px; }
+    .tl { top: 0; left: 0; }
+    .tr { top: 0; right: 0; text-align: right; }
+    .bl { bottom: 0; left: 0; }
+    .br { bottom: 0; right: 0; text-align: right; }
+
+    /* ---------- Theme Stage Scenery (From Demo) ---------- */
+    [data-theme="daylight"] .stage::before { display: block; inset: 0; background: radial-gradient(rgba(20,22,27,.2) 1px,transparent 1.6px) 0 0/22px 22px; -webkit-mask: radial-gradient(circle,#000 25%,transparent 75%); mask: radial-gradient(circle,#000 25%,transparent 75%); animation: pan 5s linear infinite; }
+    [data-theme="daylight"] .stage::after { display: block; left: 50%; bottom: 9%; width: 44%; height: 6%; background: radial-gradient(closest-side,rgba(20,22,27,.3),transparent); transform: translateX(-50%); animation: breathe 5s ease-in-out infinite; }
+    @keyframes pan { to { background-position: 22px 22px; } }
+    @keyframes breathe { 50% { transform: translateX(-50%) scale(.8); opacity: .55; } }
+
+    [data-theme="aurora"] .stage::before { display: block; inset: -30%; background: radial-gradient(40% 35% at 30% 40%,rgba(56,189,248,.4),transparent 70%),radial-gradient(35% 40% at 70% 55%,rgba(167,139,250,.4),transparent 70%),radial-gradient(30% 30% at 50% 85%,rgba(52,211,153,.32),transparent 70%); filter: blur(30px); animation: drift 16s ease-in-out infinite alternate; }
+    @keyframes drift { to { transform: translate3d(6%,-4%,0) rotate(14deg) scale(1.15); } }
+
+    [data-theme="matrix"] .stage::before, [data-theme="matrix"] .stage::after { display: block; left: 0; right: 0; bottom: 0; -webkit-mask-composite: source-in; mask-composite: intersect; }
+    [data-theme="matrix"] .stage::before { top: -22px; background: repeating-linear-gradient(180deg,rgba(57,255,136,.5) 0 8px,transparent 8px 22px); -webkit-mask: repeating-linear-gradient(90deg,#000 0 2px,#0000 2px 26px),linear-gradient(#0000,#000 85%); mask: repeating-linear-gradient(90deg,#000 0 2px,#0000 2px 26px),linear-gradient(#0000,#000 85%); animation: rain 1s linear infinite; }
+    [data-theme="matrix"] .stage::after { top: -37px; background: repeating-linear-gradient(180deg,rgba(182,255,211,.6) 0 4px,transparent 4px 37px); -webkit-mask: repeating-linear-gradient(90deg,#0000 0 13px,#000 13px 15px,#0000 15px 41px),linear-gradient(#0000,#000 85%); mask: repeating-linear-gradient(90deg,#0000 0 13px,#000 13px 15px,#0000 15px 41px),linear-gradient(#0000,#000 85%); animation: rain2 1.7s linear infinite; }
+    @keyframes rain { to { transform: translateY(22px); } }
+    @keyframes rain2 { to { transform: translateY(37px); } }
+    [data-theme="matrix"] body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9; background: repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px); animation: flick 4s steps(2) infinite; }
+    @keyframes flick { 50% { opacity: .75; } }
+
+    [data-theme="synth"] .stage::before { display: block; left: -50%; right: -50%; bottom: 0; height: 55%; background: linear-gradient(rgba(255,79,216,.75) 1px,transparent 1px) 0 0/100% 44px,linear-gradient(90deg,rgba(255,79,216,.75) 1px,transparent 1px) 0 0/60px 100%; transform: perspective(280px) rotateX(62deg); transform-origin: 50% 100%; -webkit-mask: linear-gradient(#0000,#000 60%); mask: linear-gradient(#0000,#000 60%); animation: grid 1.2s linear infinite; }
+    [data-theme="synth"] .stage::after { display: block; left: 50%; top: 14%; width: min(46%,260px); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#ffe066,#ff4fd8 70%); -webkit-mask: repeating-linear-gradient(180deg,#000 0 12px,#0000 12px 15px); mask: repeating-linear-gradient(180deg,#000 0 12px,#0000 12px 15px); transform: translateX(-50%); animation: set 8s ease-in-out infinite alternate; }
+    @keyframes grid { to { background-position: 0 44px, 0 0; } }
+    @keyframes set { to { transform: translateX(-50%) translateY(7%); } }
+
+    [data-theme="gold"] .stage::before { display: block; top: -20%; bottom: -20%; left: -40%; width: 30%; background: linear-gradient(100deg,transparent,rgba(255,226,160,.18),transparent); animation: sweep 7s ease-in-out infinite; }
+    [data-theme="gold"] .stage::after { display: block; inset: 10px; border: 1px solid rgba(233,196,106,.25); border-radius: 10px; }
+    @keyframes sweep { 0%, 55% { transform: skewX(-18deg); } 100% { transform: skewX(-18deg) translateX(480%); } }
+
+    .bay-footer {
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 10px;
     }
-    .action-stack { width: 100%; display: grid; gap: 10px; }
     .btn-primary {
-      width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid #09090B;
-      background: var(--obsidian-gradient); color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer;
+      width: 100%; padding: 14px 16px; border-radius: 12px; border: 0;
+      background: var(--metal); color: var(--on);
+      font-size: 14px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+      cursor: pointer; box-shadow: 0 0 20px var(--glow);
+      transition: transform 0.15s ease;
     }
+    .btn-primary:active { transform: scale(0.98); }
     .btn-secondary {
-      width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid #D4D4D8;
-      background: var(--metal-gradient); color: #0A0A0A; font-size: 13px; font-weight: 600; cursor: pointer;
+      width: 100%; padding: 11px 14px; border-radius: 11px;
+      border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+      font-size: 12px; font-weight: 700; cursor: pointer;
     }
+
+    /* ---------- Result Card & Ticket ---------- */
     .result-card {
-      display: none; flex-direction: column; gap: 14px; background: var(--bg-surface);
-      border: 1px solid var(--border-hairline); border-radius: 18px; padding: 16px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
+      display: none; flex-direction: column; gap: 14px;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 20px; padding: 16px; box-shadow: var(--sh);
     }
     .result-card.visible { display: flex; }
     .result-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .badge-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .bias-badge { padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; }
-    .bias-bullish { background: #0A0A0A; color: #FFFFFF; }
-    .bias-bearish { background: #FFFFFF; color: #0A0A0A; border: 2px solid #0A0A0A; }
-    .bias-neutral { background: #EFEFF2; color: #52525B; border: 1px solid #D4D4D8; }
+    .bias-badge {
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
+    }
+    .bias-bullish { background: var(--metal); color: var(--on); box-shadow: 0 0 12px var(--glow); }
+    .bias-bearish { background: transparent; color: var(--fg); border: 1.5px solid var(--acc); }
+    .bias-neutral { background: var(--bg); color: var(--mut); border: 1px solid var(--line); }
     .tf-badge {
       padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 800;
-      background: var(--metal-gradient); border: 1px solid #D4D4D8; color: #0A0A0A;
+      background: var(--bg); border: 1px solid var(--line); color: var(--acc);
     }
-    .confidence-val { font-size: 20px; font-weight: 800; text-align: right; }
-    .confidence-lbl { font-size: 10px; text-transform: uppercase; color: var(--ink-muted); }
-    .canvas-wrapper { width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-hairline); background: #09090B; }
-    #overlayCanvas { width: 100%; height: auto; display: block; }
-    .overlay-toolbar { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--ink-muted); gap: 6px; flex-wrap: wrap; }
-    .toolbar-btns { display: flex; gap: 6px; }
-    .mini-btn { padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border-hairline); background: var(--bg-page); font-size: 11px; font-weight: 700; cursor: pointer; color: var(--ink-primary); white-space: nowrap; }
-    .mini-btn.active { background: #0A0A0A; color: #FFFFFF; border-color: #0A0A0A; }
+    .confidence-val { font-size: 20px; font-weight: 800; text-align: right; color: var(--fg); }
+    .confidence-lbl { font-size: 10px; text-transform: uppercase; color: var(--mut); }
 
-    /* Inline Entry Refinement Bar */
+    .canvas-wrapper { width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+    #overlayCanvas { width: 100%; height: auto; display: block; }
+    .overlay-toolbar { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--mut); gap: 6px; flex-wrap: wrap; }
+    .toolbar-btns { display: flex; gap: 6px; }
+    .mini-btn {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--bg); font-size: 11px; font-weight: 700; cursor: pointer; color: var(--fg); white-space: nowrap;
+    }
+    .mini-btn.active { background: var(--acc); color: var(--on); border-color: var(--acc); }
+
     .refine-bar {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
-      background: var(--bg-page); padding: 5px; border-radius: 10px; border: 1px solid var(--border-hairline);
+      background: var(--bg); padding: 5px; border-radius: 11px; border: 1px solid var(--line);
     }
     .refine-pill {
       padding: 7px 4px; border-radius: 7px; border: none; background: transparent;
-      font-size: 10px; font-weight: 800; color: var(--ink-secondary); cursor: pointer; text-align: center;
+      font-size: 10px; font-weight: 800; color: var(--mut); cursor: pointer; text-align: center;
     }
-    .refine-pill.active { background: #0A0A0A; color: #FFFFFF; }
+    .refine-pill.active { background: var(--acc); color: var(--on); }
 
     .ticket-box {
-      background: var(--bg-page);
-      border: 1px solid #D4D4D8;
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      background: var(--bg); border: 1px solid var(--line);
+      border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
     }
     .ticket-title-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .ticket-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-primary); }
-    .ocr-badge {
-      font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
-      background: #0A0A0A; color: #FFFFFF; letter-spacing: 0.04em;
-    }
-    .ocr-badge.fallback { background: #FFFFFF; color: var(--ink-secondary); border: 1px solid var(--border-hairline); }
-    .price-input-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; }
-    .field-wrap label {
-      display: block; font-size: 10px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.05em; color: var(--ink-muted); margin-bottom: 4px;
-    }
-    .copy-list { display: flex; flex-direction: column; gap: 8px; }
-    .copy-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px; border-radius: 10px; background: #FFFFFF; border: 1px solid var(--border-hairline);
-    }
-    .copy-row.highlight { background: var(--metal-gradient); border-color: #D4D4D8; }
-    .copy-meta { display: flex; flex-direction: column; gap: 2px; }
-    .copy-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
-    .copy-value { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink-primary); }
-    .copy-sub { font-size: 11px; color: var(--ink-secondary); }
-    .copy-btn {
-      padding: 8px 14px; border-radius: 8px; border: 1px solid #0A0A0A;
-      background: #FFFFFF; color: #0A0A0A; font-size: 11px; font-weight: 800;
-      letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; min-width: 76px; transition: all 0.15s ease;
-    }
-    .copy-btn.copied { background: #0A0A0A; color: #FFFFFF; }
-    .ticket-actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
-    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .metric-cell { padding: 10px 12px; border-radius: 10px; background: var(--bg-page); border: 1px solid var(--border-hairline); }
-    .metric-k { font-size: 10px; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 3px; }
-    .metric-v { font-size: 13px; font-weight: 700; }
-    .checklist { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border-hairline); padding-top: 10px; font-size: 12px; color: var(--ink-secondary); }
-    .check-row { display: flex; justify-content: space-between; gap: 8px; }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <button class="icon-btn" id="menuBtn" aria-label="Open Controls">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-        <line x1="3" y1="6" x2="21" y2="6"></line>
-        <line x1="3" y1="12" x2="15" y2="12"></line>
-        <line x1="3" y1="18" x2="19" y2="18"></line>
-      </svg>
-    </button>
-    <div class="brand-title">HERO AI // VISION v6</div>
-    <div class="status-pill" id="topPill">ULTRA X-RAY</div>
-  </header>
-
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="side-drawer" id="sideDrawer">
-    <div class="drawer-header">
-      <strong style="font-size:13px; letter-spacing:0.06em;">ENGINE &amp; RISK CONTROLS</strong>
-      <button class="icon-btn" id="closeDrawerBtn" aria-label="Close Controls">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </div>
-
-    <div>
-      <div class="drawer-section-label">Account &amp; Position Sizing</div>
-      <div class="control-group">
-        <label class="control-row">
-          <div class="control-row-top"><span>Account Balance (USD)</span></div>
-          <input type="number" id="balanceInput" value="1000" min="10" step="10" inputmode="decimal" />
-        </label>
-        <label class="control-row">
-          <div class="control-row-top"><span>Risk Per Trade</span><span id="riskPctVal">1.0%</span></div>
-          <input type="range" id="riskRange" min="0.25" max="5.0" step="0.25" value="1.0" />
-        </label>
-      </div>
-    </div>
-
-    <div>
-      <div class="drawer-section-label">SMC Structure &amp; Targets</div>
-      <div class="control-group">
-        <label class="control-row">
-          <div class="control-row-top"><span>Fractal Lookback</span><span id="fractalVal">3 bars</span></div>
-          <input type="range" id="fractalRange" min="2" max="7" value="3" />
-        </label>
-        <label class="control-row">
-          <div class="control-row-top"><span>Displacement (ATR)</span><span id="impulseVal">1.30x</span></div>
-          <input type="range" id="impulseRange" min="1.1" max="2.0" step="0.05" value="1.30" />
-        </label>
-        <label class="control-row">
-          <div class="control-row-top"><span>Target Risk-to-Reward</span></div>
-          <select id="rrSelect">
-            <option value="2.0">1 : 2.0 R:R</option>
-            <option value="2.5" selected>1 : 2.5 R:R (Standard)</option>
-            <option value="3.0">1 : 3.0 R:R</option>
-          </select>
-        </label>
-      </div>
-    </div>
-
-    <div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <div class="drawer-section-label" style="margin:0;">Recent Scans</div>
-        <button class="mini-btn" id="clearHistoryBtn">Clear</button>
-      </div>
-      <div class="history-list" id="historyList"><div style="font-size:12px; color:#71717A;">No scans logged yet.</div></div>
-    </div>
-  </aside>
-
-  <main class="container">
-    <section class="scanner-bay">
-      <div class="sphere-ring"><canvas id="sphereCanvas" width="268" height="268"></canvas></div>
-      <div class="scanner-caption" id="sphereStatusText">NEURAL VISION + OCR // IDLE</div>
-      <input type="file" id="fileInput" accept="image/*" hidden />
-      <div class="action-stack">
-        <button class="btn-primary" id="uploadBtn">Scan MT5 Screenshot</button>
-        <button class="btn-secondary" id="sampleBtn">Test With Sample SMC + OCR Setup</button>
-      </div>
-    </section>
-
-    <section class="result-card" id="resultCard">
-      <div class="result-header">
-        <div>
-          <div class="badge-row">
-            <span class="bias-badge bias-bullish" id="biasBadge">BULLISH SETUP</span>
-            <span class="tf-badge" id="tfBadge">M15</span>
-          </div>
-          <div style="font-size:12px; color:#52525B; margin-top:6px;" id="structureSummary">SSL Sweep + Displacement BOS</div>
-        </div>
-        <div>
-          <div class="confidence-val" id="confidenceText">88%</div>
-          <div class="confidence-lbl">SMC Score</div>
-        </div>
-      </div>
-
-      <div class="canvas-wrapper"><canvas id="overlayCanvas"></canvas></div>
-      <div class="overlay-toolbar">
-        <span id="candleCountLabel">0 bars</span>
-        <div class="toolbar-btns">
-          <button class="mini-btn active" id="toggleLayersBtn">All Layers</button>
-          <button class="mini-btn" id="toggleOverlayBtn">Hide X-Ray</button>
-        </div>
-      </div>
-
-      <!-- Instant Entry Refinement Selector -->
-      <div>
-        <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#71717A; margin-bottom:5px;">Entry Refinement Model</div>
-        <div class="refine-bar" id="refineBar">
-          <button class="refine-pill active" data-mode="auto">AUTO POI</button>
-          <button class="refine-pill" data-mode="ob">OB 50%</button>
-          <button class="refine-pill" data-mode="fvg">FVG 50%</button>
-          <button class="refine-pill" data-mode="market">MARKET</button>
-        </div>
-      </div>
-
-      <div class="ticket-box">
-        <div class="ticket-title-row">
-          <span class="ticket-title">MT5 Auto-OCR Ticket</span>
-          <span class="ocr-badge" id="ocrStatusBadge">AXIS LOCKED</span>
-        </div>
-
-        <div class="price-input-grid">
-          <div class="field-wrap">
-            <label for="symbolSelect">Symbol (Auto)</label>
-            <select id="symbolSelect">
-              <option value="XAUUSD" selected>XAUUSD</option>
-              <option value="BTCUSD">BTCUSD</option>
-              <option value="NAS100">NAS100</option>
-              <option value="US30">US30</option>
-              <option value="EURUSD">EURUSD</option>
-              <option value="USDJPY">USDJPY</option>
-            </select>
-          </div>
-          <div class="field-wrap">
-            <label for="currentPriceInput">Current Price (Auto / Edit)</label>
-            <input type="number" id="currentPriceInput" placeholder="Auto-reading axis..." step="any" inputmode="decimal" />
-          </div>
-        </div>
-
-        <div class="copy-list">
-          <div class="copy-row highlight">
-            <div class="copy-meta">
-              <span class="copy-label">Recommended Lot Size</span>
-              <span class="copy-value" id="calcLotsVal">0.01</span>
-              <span class="copy-sub" id="calcLotsNote">Risk: $10.00 (1.0%)</span>
-            </div>
-            <button class="copy-btn" data-copy-target="calcLotsVal">Copy</button>
-          </div>
-
-          <div class="copy-row">
-            <div class="copy-meta">
-              <span class="copy-label" id="entryTypeLbl">Entry Price</span>
-              <span class="copy-value" id="calcEntryVal">—</span>
-            </div>
-            <button class="copy-btn" data-copy-target="calcEntryVal">Copy</button>
-          </div>
-
-          <div class="copy-row">
-            <div class="copy-meta">
-              <span class="copy-label">Stop Loss (SL)</span>
-              <span class="copy-value" id="calcSlVal">—</span>
-            </div>
-            <button class="copy-btn" data-copy-target="calcSlVal">Copy</button>
-          </div>
-
-          <div class="copy-row">
-            <div class="copy-meta">
-              <span class="copy-label">Take Profit (TP)</span>
-              <span class="copy-value" id="calcTpVal">—</span>
-            </div>
-            <button class="copy-btn" data-copy-target="calcTpVal">Copy</button>
-          </div>
-        </div>
-
-        <div class="ticket-actions">
-          <button class="btn-primary" id="copyFullTicketBtn" style="padding:11px 12px; font-size:12px;">Copy Full Ticket</button>
-          <a href="metatrader5://" class="btn-secondary" style="padding:11px 10px; font-size:12px; text-align:center; text-decoration:none; display:grid; place-items:center;">Open MT5</a>
-        </div>
-      </div>
-
-      <div class="metrics-grid">
-        <div class="metric-cell"><div class="metric-k">Structure Shift</div><div class="metric-v" id="metricStructure">—</div></div>
-        <div class="metric-cell"><div class="metric-k">Liquidity / Pools</div><div class="metric-v" id="metricSweeps">—</div></div>
-        <div class="metric-cell"><div class="metric-k">POI (OB / FVG)</div><div class="metric-v" id="metricFvg">—</div></div>
-        <div class="metric-cell"><div class="metric-k">Dealing Range</div><div class="metric-v" id="metricZone">—</div></div>
-      </div>
-
-      <div class="checklist" id="checklistContainer"></div>
-    </section>
-  </main>
-
-  <script>
-    (function buildAppleIcon() {
-      const ic = document.createElement('canvas');
-      ic.width = 180; ic.height = 180;
-      const ctx = ic.getContext('2d');
-      ctx.fillStyle = '#0A0A0A'; ctx.fillRect(0, 0, 180, 180);
-      const g = ctx.createRadialGradient(72, 72, 10, 90, 90, 62);
-      g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.7, '#D4D4D8'); g.addColorStop(1, '#52525B');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(90, 90, 56, 0, Math.PI * 2); ctx.fill();
-      document.getElementById('appleIcon').href = ic.toDataURL('image/png');
-    })();
-
-    const SYMBOL_SPECS = {
-      XAUUSD: { digits: 2, usdPerUnit: 100,    atrRatio: 0.0012 },
-      BTCUSD: { digits: 2, usdPerUnit: 1,      atrRatio: 0.0038 },
-      NAS100: { digits: 2, usdPerUnit: 1,      atrRatio: 0.0018 },
-      US30:   { digits: 2, usdPerUnit: 1,      atrRatio: 0.0014 },
-      EURUSD: { digits: 5, usdPerUnit: 100000, atrRatio: 0.0007 },
-      USDJPY: { digits: 3, usdPerUnit: 'JPY',  atrRatio: 0.0009 }
-    };
-
-    const sideDrawer = document.getElementById('sideDrawer');
-    const drawerBackdrop = document.getElementById('drawerBackdrop');
-    const fractalRange = document.getElementById('fractalRange');
-    const impulseRange = document.getElementById('impulseRange');
-    const rrSelect = document.getElementById('rrSelect');
-    const balanceInput = document.getElementById('balanceInput');
-    const riskRange = document.getElementById('riskRange');
-    const symbolSelect = document.getElementById('symbolSelect');
-    const currentPriceInput = document.getElementById('currentPriceInput');
-
-    let activeEntryMode = 'auto';
-    let detailMode = 'all'; // 'all' | 'clean'
-    let lastScanState = null;
-    let showOverlay = true;
-
-    const savedPrefs = JSON.parse(localStorage.getItem('hero_vision_prefs') || '{}');
-    if (savedPrefs.balance) balanceInput.value = savedPrefs.balance;
-    if (savedPrefs.riskPct) {
-      riskRange.value = savedPrefs.riskPct;
-      document.getElementById('riskPctVal').textContent = `${parseFloat(savedPrefs.riskPct).toFixed(2).replace(/\.00$/, '.0')}%`;
-    }
-    if (savedPrefs.symbol && SYMBOL_SPECS[savedPrefs.symbol]) symbolSelect.value = savedPrefs.symbol;
-
-    function savePrefs() {
-      localStorage.setItem('hero_vision_prefs', JSON.stringify({
-        balance: balanceInput.value,
-        riskPct: riskRange.value,
-        symbol: symbolSelect.value
-      }));
-    }
-
-    document.getElementById('menuBtn').onclick = () => { sideDrawer.classList.add('open'); drawerBackdrop.classList.add('open'); };
-    const closeDrawer = () => { sideDrawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); };
-    document.getElementById('closeDrawerBtn').onclick = closeDrawer;
-    drawerBackdrop.onclick = closeDrawer;
-
-    fractalRange.oninput = () => document.getElementById('fractalVal').textContent = `${fractalRange.value} bars`;
-    impulseRange.oninput = () => document.getElementById('impulseVal').textContent = `${parseFloat(impulseRange.value).toFixed(2)}x`;
-    balanceInput.oninput = () => { savePrefs(); recalculateTicket(); };
-    riskRange.oninput = () => {
-      document.getElementById('riskPctVal').textContent = `${parseFloat(riskRange.value).toFixed(2).replace(/\.00$/, '.0')}%`;
-      savePrefs();
-      recalculateTicket();
-    };
-    symbolSelect.onchange = () => { savePrefs(); recalculateTicket(); };
-    currentPriceInput.oninput = recalculateTicket;
-    rrSelect.onchange = () => {
-      if (lastScanState) {
-        applyRefinedLevels(lastScanState);
-        recalculateTicket();
-      }
-    };
-
-    // Instant Entry Refinement switcher (recomputes Entry, SL, TP, Lots, and Chart Drawing live!)
-    document.querySelectorAll('.refine-pill').forEach((pill) => {
-      pill.onclick = () => {
-        document.querySelectorAll('.refine-pill').forEach((p) => p.classList.remove('active'));
-        pill.classList.add('active');
-        activeEntryMode = pill.getAttribute('data-mode');
-        if (lastScanState) {
-          applyRefinedLevels(lastScanState);
-          recalculateTicket();
-        }
-      };
-    });
-
-    document.getElementById('toggleLayersBtn').onclick = function () {
-      detailMode = detailMode === 'all' ? 'clean' : 'all';
-      this.textContent = detailMode === 'all' ? 'All Layers' : 'Clean Levels';
-      this.classList.toggle('active', detailMode === 'all');
-      if (lastScanState) renderOverlayCanvas(lastScanState, showOverlay);
-    };
-
-    document.getElementById('toggleOverlayBtn').onclick = function () {
-      if (!lastScanState) return;
-      showOverlay = !showOverlay;
-      this.textContent = showOverlay ? 'Hide X-Ray' : 'Show X-Ray';
-      renderOverlayCanvas(lastScanState, showOverlay);
-    };
-
-    function copyTextToClipboard(text, btnEl) {
-      if (!text || text === '—') return;
-      const done = () => {
-        if (!btnEl) return;
-        const orig = btnEl.textContent;
-        btnEl.textContent = 'COPIED';
-        btnEl.classList.add('copied');
-        setTimeout(() => { btnEl.textContent = orig; btnEl.classList.remove('copied'); }, 1400);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-      } else {
-        fallbackCopy(text, done);
-      }
-    }
-
-    function fallbackCopy(text, callback) {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.focus(); ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta); callback();
-    }
-
-    document.querySelectorAll('.copy-btn').forEach((btn) => {
-      btn.onclick = () => copyTextToClipboard(document.getElementById(btn.getAttribute('data-copy-target')).textContent.trim(), btn);
-    });
-
-    document.getElementById('copyFullTicketBtn').onclick = function () {
-      if (!lastScanState || !lastScanState.computedPrices) return;
-      const p = lastScanState.computedPrices;
-      const summary = `${symbolSelect.value} ${lastScanState.direction} (${lastScanState.entryTag}) | Lots: ${p.lots} | Entry: ${p.entry} | SL: ${p.sl} | TP: ${p.tp}`;
-      copyTextToClipboard(summary, this);
-    };
-
-    // Animated Metallic Neural Sphere
-    const sphereCanvas = document.getElementById('sphereCanvas');
-    const sCtx = sphereCanvas.getContext('2d');
-    let sphereScanBoost = 0, angleY = 0;
-    const nodes = [], numNodes = 80, phiG = (1 + Math.sqrt(5)) / 2;
-    for (let i = 0; i < numNodes; i++) {
-      const t = (2 * Math.PI * i) / phiG, p = Math.acos(1 - (2 * (i + 0.5)) / numNodes);
-      nodes.push({ x: Math.cos(t) * Math.sin(p), y: Math.sin(t) * Math.sin(p), z: Math.cos(p) });
-    }
-    function renderSphere() {
-      const w = 268, h = 268, cx = 134, cy = 134;
-      const r = 92 + Math.sin(Date.now() * 0.004) * (sphereScanBoost > 0 ? 6 : 1.5);
-      sCtx.clearRect(0, 0, w, h);
-      const grad = sCtx.createRadialGradient(cx - 24, cy - 24, 12, cx, cy, r + 16);
-      grad.addColorStop(0, '#FFFFFF'); grad.addColorStop(0.75, '#F4F4F5'); grad.addColorStop(1, '#E4E4E7');
-      sCtx.fillStyle = grad; sCtx.beginPath(); sCtx.arc(cx, cy, r + 10, 0, Math.PI * 2); sCtx.fill();
-      angleY += sphereScanBoost > 0 ? 0.045 : 0.009;
-      if (sphereScanBoost > 0) sphereScanBoost--;
-      const proj = nodes.map((n) => {
-        const x1 = n.x * Math.cos(angleY) - n.z * Math.sin(angleY);
-        const z1 = n.z * Math.cos(angleY) + n.x * Math.sin(angleY);
-        const y2 = n.y * Math.cos(0.28) - z1 * Math.sin(0.28);
-        const z2 = z1 * Math.cos(0.28) + n.y * Math.sin(0.28);
-        const sc = 2.4 / (2.4 - z2);
-        return { px: cx + x1 * r * 0.78 * sc, py: cy + y2 * r * 0.78 * sc, z: z2 };
-      });
-      for (let i = 0; i < proj.length; i++) {
-        for (let j = i + 1; j < proj.length; j++) {
-          const d = Math.hypot(proj[i].px - proj[j].px, proj[i].py - proj[j].py);
-          if (d < 44) {
-            sCtx.strokeStyle = `rgba(10,10,10,${((1 - d / 44) * (proj[i].z > 0 ? 0.34 : 0.11)).toFixed(3)})`;
-            sCtx.beginPath(); sCtx.moveTo(proj[i].px, proj[i].py); sCtx.lineTo(proj[j].px, proj[j].py); sCtx.stroke();
-          }
-        }
-      }
-      proj.forEach((p) => {
-        sCtx.fillStyle = p.z > 0 ? '#0A0A0A' : '#A1A1AA';
-        sCtx.beginPath(); sCtx.arc(p.px, p.py, p.z > 0 ? 2.7 : 1.5, 0, Math.PI * 2); sCtx.fill();
-      });
-      requestAnimationFrame(renderSphere);
-    }
-    renderSphere();
-
-    function loadHistory() {
-      const list = document.getElementById('historyList');
-      const items = JSON.parse(localStorage.getItem('hero_vision_history') || '[]');
-      list.innerHTML = items.length ? items.map((it) => `
-        <div class="history-item">
-          <div><strong>${it.bias}</strong><div style="color:#71717A; font-size:11px;">${it.structure}</div></div>
-          <div style="text-align:right;"><strong>${it.confidence}%</strong><div style="color:#71717A; font-size:10px;">${it.time}</div></div>
-        </div>`).join('') : '<div style="font-size:12px; color:#71717A;">No scans logged yet.</div>';
-    }
-    function saveHistory(entry) {
-      const items = JSON.parse(localStorage.getItem('hero_vision_history') || '[]');
-      items.unshift(entry);
-      localStorage.setItem('hero_vision_history', JSON.stringify(items.slice(0, 15)));
-      loadHistory();
-    }
-    document.getElementById('clearHistoryBtn').onclick = () => { localStorage.removeItem('hero_vision_history'); loadHistory(); };
-    loadHistory();
-
-    let ocrWorkerPromise = null;
-    function getOcrWorker() {
-      if (!window.Tesseract) return Promise.resolve(null);
-      if (!ocrWorkerPromise) {
-        ocrWorkerPromise = Tesseract.createWorker('eng', 1).catch(() => null);
-      }
-      return ocrWorkerPromise;
-    }
-
-    async function extractOcrAxisData(source) {
-      try {
-        const worker = await Promise.race([
-          getOcrWorker(),
-          new Promise((res) => setTimeout(() => res(null), 9000))
-        ]);
-        if (!worker) return null;
-
-        const w = source.width, h = source.height;
-        const isPortrait = h > w;
-
-        const axisX = Math.round(w * (isPortrait ? 0.74 : 0.85));
-        const axisW = w - axisX;
-        const upScale = 2;
-        const axisCanvas = document.createElement('canvas');
-        axisCanvas.width = axisW * upScale;
-        axisCanvas.height = h * upScale;
-        const aCtx = axisCanvas.getContext('2d');
-        aCtx.drawImage(source, axisX, 0, axisW, h, 0, 0, axisCanvas.width, axisCanvas.height);
-
-        const imgD = aCtx.getImageData(0, 0, axisCanvas.width, axisCanvas.height);
-        const d = imgD.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          const sat = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
-          const isInk = (lum > 75 || sat > 55) && lum < 245;
-          const v = isInk ? 0 : 255;
-          d[i] = d[i + 1] = d[i + 2] = v;
-          d[i + 3] = 255;
-        }
-        aCtx.putImageData(imgD, 0, 0);
-
-        const axisRes = await worker.recognize(axisCanvas);
-        const words = (axisRes && axisRes.data && axisRes.data.words) ? axisRes.data.words : [];
-        const points = [];
-        for (const wd of words) {
-          const cleaned = wd.text.replace(/[^0-9.]/g, '');
-          if (!/^\d{1,6}\.\d{1,5}$/.test(cleaned)) continue;
-          const val = parseFloat(cleaned);
-          const yOrig = ((wd.bbox.y0 + wd.bbox.y1) / 2) / upScale;
-          if (yOrig > h * 0.12 && yOrig < h * 0.86 && val > 0) {
-            points.push({ y: yOrig, price: val, raw: cleaned });
-          }
-        }
-
-        let axisModel = null;
-        if (points.length >= 2) {
-          points.sort((a, b) => a.y - b.y);
-          const validPts = [points[0]];
-          for (let i = 1; i < points.length; i++) {
-            if (points[i].price < validPts[validPts.length - 1].price && (points[i].y - validPts[validPts.length - 1].y) > 8) {
-              validPts.push(points[i]);
-            }
-          }
-          if (validPts.length >= 2) {
-            const n = validPts.length;
-            const sumY = validPts.reduce((s, p) => s + p.y, 0);
-            const sumP = validPts.reduce((s, p) => s + p.price, 0);
-            const sumYP = validPts.reduce((s, p) => s + p.y * p.price, 0);
-            const sumY2 = validPts.reduce((s, p) => s + p.y * p.y, 0);
-            const denom = n * sumY2 - sumY * sumY;
-            if (Math.abs(denom) > 1e-6) {
-              const slope = (n * sumYP - sumY * sumP) / denom;
-              const intercept = (sumP - slope * sumY) / n;
-              if (slope < 0) {
-                const sampleDigits = (validPts[0].raw.split('.')[1] || '').length;
-                axisModel = { slope, intercept, count: validPts.length, digits: Math.min(5, Math.max(2, sampleDigits)) };
-              }
-            }
-          }
-        }
-
-        const hdrCanvas = document.createElement('canvas');
-        hdrCanvas.width = Math.round(w * 0.72);
-        hdrCanvas.height = Math.round(h * 0.26);
-        hdrCanvas.getContext('2d').drawImage(source, 0, 0, hdrCanvas.width, hdrCanvas.height, 0, 0, hdrCanvas.width, hdrCanvas.height);
-        const hdrRes = await worker.recognize(hdrCanvas);
-        const hdrText = ((hdrRes && hdrRes.data && hdrRes.data.text) || '').toUpperCase();
-
-        let detectedSymbol = null;
-        for (const sym of Object.keys(SYMBOL_SPECS)) {
-          if (hdrText.includes(sym)) { detectedSymbol = sym; break; }
-        }
-        if (!detectedSymbol && hdrText.includes('GOLD')) detectedSymbol = 'XAUUSD';
-        if (!detectedSymbol && hdrText.includes('BITCOIN')) detectedSymbol = 'BTCUSD';
-
-        let detectedTf = null;
-        const tfMatch = hdrText.match(/\b(M1|M5|M15|M30|H1|H4|D1)\b/);
-        if (tfMatch) detectedTf = tfMatch[1];
-
-        return { axisModel, detectedSymbol, detectedTf, origHeight: h };
-      } catch (e) {
-        return null;
-      }
-    }
-
-    const fileInput = document.getElementById('fileInput');
-    document.getElementById('uploadBtn').onclick = () => fileInput.click();
-    fileInput.onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const img = new Image();
-      img.onload = () => executeVisionScan(img);
-      img.src = URL.createObjectURL(file);
-    };
-
-    document.getElementById('sampleBtn').onclick = () => {
-      const c = document.createElement('canvas'); c.width = 480; c.height = 960;
-      const ctx = c.getContext('2d'); ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, 480, 960);
-      ctx.fillStyle = '#2563EB'; ctx.font = '700 13px -apple-system, sans-serif';
-      ctx.fillText('XAUUSD • M15', 14, 155);
-
-      const series = []; let p = 3710;
-      for (let i = 0; i < 44; i++) {
-        let open = p, close, high, low;
-        if (i < 15) close = open + (i % 3 === 0 ? 5 : -7);
-        else if (i === 15) { close = open + 6; low = Math.min(open, close) - 18; high = Math.max(open, close) + 4; }
-        else if (i < 32) close = open + (i % 2 === 0 ? 9 : -4);
-        else if (i <= 36) close = open + 14;
-        else close = open + (i % 2 === 0 ? -5 : 3);
-        if (low === undefined) low = Math.min(open, close) - (3 + (i % 4) * 1.5);
-        if (high === undefined) high = Math.max(open, close) + (3 + ((i + 2) % 4) * 1.5);
-        series.push({ open, high, low, close }); p = close;
-      }
-      const allV = series.flatMap((b) => [b.high, b.low]);
-      const minV = Math.min(...allV) - 12, maxV = Math.max(...allV) + 12;
-      const toY = (v) => 780 - ((v - minV) / (maxV - minV)) * 560;
-
-      ctx.fillStyle = '#3B82F6';
-      ctx.font = '700 14px monospace';
-      for (let k = 0; k <= 7; k++) {
-        const val = minV + ((maxV - minV) * k) / 7;
-        ctx.fillText(val.toFixed(2), 382, toY(val) + 4);
-      }
-
-      series.forEach((b, idx) => {
-        const x = 22 + idx * 7.4, bull = b.close >= b.open;
-        const col = bull ? '#22D3EE' : '#D946EF';
-        ctx.strokeStyle = col; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(x, toY(b.high)); ctx.lineTo(x, toY(b.low)); ctx.stroke();
-        const top = toY(Math.max(b.open, b.close)), bot = toY(Math.min(b.open, b.close));
-        ctx.fillStyle = col; ctx.fillRect(x - 2.3, top, 4.6, Math.max(3, bot - top));
-      });
-      executeVisionScan(c);
-    };
-
-    async function executeVisionScan(sourceImage) {
-      sphereScanBoost = 75;
-      document.getElementById('sphereStatusText').textContent = 'READING PRICE AXIS + ULTRA X-RAY...';
-
-      const [ocrData, analysis] = await Promise.all([
-        extractOcrAxisData(sourceImage),
-        Promise.resolve(analyzeChartImage(sourceImage))
-      ]);
-
-      analysis.ocrData = ocrData;
-      lastScanState = analysis;
-      showOverlay = true;
-      document.getElementById('toggleOverlayBtn').textContent = 'Hide X-Ray';
-
-      if (ocrData && ocrData.detectedSymbol && SYMBOL_SPECS[ocrData.detectedSymbol]) {
-        symbolSelect.value = ocrData.detectedSymbol;
-        savePrefs();
-      }
-      document.getElementById('tfBadge').textContent = (ocrData && ocrData.detectedTf) ? ocrData.detectedTf : 'SMC';
-
-      if (ocrData && ocrData.axisModel && analysis.bars.length) {
-        const scaleRatio = ocrData.origHeight / analysis.offCanvas.height;
-        const lastCloseOrigY = analysis.lastClosePx * scaleRatio;
-        const autoCurPrice = ocrData.axisModel.slope * lastCloseOrigY + ocrData.axisModel.intercept;
-        const digits = SYMBOL_SPECS[symbolSelect.value].digits;
-        currentPriceInput.value = autoCurPrice.toFixed(digits);
-      }
-
-      applyRefinedLevels(analysis);
-      updateResultsUI(analysis);
-      recalculateTicket();
-
-      document.getElementById('sphereStatusText').textContent = 'ULTRA X-RAY COMPLETE';
-      document.getElementById('resultCard').classList.add('visible');
-      document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
-      saveHistory({
-        bias: analysis.bias,
-        structure: `${symbolSelect.value} • ${analysis.structureLabel}`,
-        confidence: analysis.confidence,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
-    }
-
-    // Computes Entry, SL, and TP dynamically based on activeEntryMode ('auto' | 'ob' | 'fvg' | 'market')
-    function applyRefinedLevels(res) {
-      const dir = res.direction;
-      if (dir === 'NEUTRAL') { res.levels = null; res.entryTag = 'Wait'; return; }
-
-      const tRR = parseFloat(rrSelect.value);
-      const atr = res.atrPct;
-      const ob = res.orderBlock;
-      const fvg = res.fvgZone;
-      const lastClose = res.lastClosePct;
-
-      let entry = lastClose;
-      let entryTag = 'Market Close';
-
-      if (activeEntryMode === 'market') {
-        entry = lastClose;
-        entryTag = 'Market Execution';
-      } else if (activeEntryMode === 'ob' && ob) {
-        entry = ob.mid;
-        entryTag = 'OB 50% Mean';
-      } else if (activeEntryMode === 'fvg' && fvg) {
-        entry = (fvg.top + fvg.bottom) / 2;
-        entryTag = 'FVG 50% CE';
-      } else {
-        // AUTO POI: Check for institutional OB + FVG overlap first
-        if (ob && fvg) {
-          const ovTop = Math.min(ob.top, fvg.top);
-          const ovBot = Math.max(ob.bottom, fvg.bottom);
-          if (ovTop >= ovBot) {
-            entry = (ovTop + ovBot) / 2;
-            entryTag = 'OB + FVG Overlap';
-          } else {
-            entry = (fvg.top + fvg.bottom) / 2;
-            entryTag = 'FVG 50% CE';
-          }
-        } else if (fvg) {
-          entry = (fvg.top + fvg.bottom) / 2;
-          entryTag = 'FVG 50% CE';
-        } else if (ob) {
-          entry = ob.mid;
-          entryTag = 'OB 50% Mean';
-        } else {
-          entry = lastClose;
-          entryTag = 'Structure Flow';
-        }
-      }
-
-      const win = res.bars.slice(-10);
-      const maxSlDist = atr * 4.2;
-      let sl;
-      if (dir === 'BULLISH') {
-        const structLow = ob ? Math.min(ob.bottom, ...win.map((b) => b.low)) : Math.min(...win.map((b) => b.low));
-        const rawLow = structLow - atr * 0.35;
-        sl = Math.max(0, Math.max(rawLow, entry - maxSlDist));
-      } else {
-        const structHigh = ob ? Math.max(ob.top, ...win.map((b) => b.high)) : Math.max(...win.map((b) => b.high));
-        const rawHigh = structHigh + atr * 0.35;
-        sl = Math.min(100, Math.min(rawHigh, entry + maxSlDist));
-      }
-
-      const risk = Math.max(atr * 0.65, Math.abs(entry - sl));
-      const tp = dir === 'BULLISH' ? Math.min(100, entry + risk * tRR) : Math.max(0, entry - risk * tRR);
-
-      res.levels = { entry, sl, tp };
-      res.entryTag = entryTag;
-      document.getElementById('entryTypeLbl').textContent = `Entry Price (${entryTag})`;
-    }
-
-    function recalculateTicket() {
-      const bal = Math.max(1, parseFloat(balanceInput.value) || 1000);
-      const riskPct = Math.max(0.1, parseFloat(riskRange.value) || 1.0);
-      const riskUsd = bal * (riskPct / 100);
-
-      const sym = symbolSelect.value;
-      const spec = SYMBOL_SPECS[sym];
-      const curPrice = parseFloat(currentPriceInput.value);
-      const hasOcrAxis = Boolean(lastScanState && lastScanState.ocrData && lastScanState.ocrData.axisModel);
-
-      const ocrBadge = document.getElementById('ocrStatusBadge');
-      if (hasOcrAxis) {
-        ocrBadge.textContent = `AXIS OCR (${lastScanState.ocrData.axisModel.count} TICKS)`;
-        ocrBadge.classList.remove('fallback');
-      } else {
-        ocrBadge.textContent = 'MANUAL PRICE MODE';
-        ocrBadge.classList.add('fallback');
-      }
-
-      if (!lastScanState || !lastScanState.levels || isNaN(curPrice) || curPrice <= 0) {
-        document.getElementById('calcLotsVal').textContent = '0.01';
-        document.getElementById('calcLotsNote').textContent = `Risk: $${riskUsd.toFixed(2)} (${riskPct}%) • Type price if OCR missed`;
-        document.getElementById('calcEntryVal').textContent = '—';
-        document.getElementById('calcSlVal').textContent = '—';
-        document.getElementById('calcTpVal').textContent = '—';
-        if (lastScanState) {
-          lastScanState.computedPrices = null;
-          renderOverlayCanvas(lastScanState, showOverlay);
-        }
-        return;
-      }
-
-      let entryRaw, slRaw, tpRaw;
-      if (hasOcrAxis) {
-        const m = lastScanState.ocrData.axisModel;
-        const scaleRatio = lastScanState.ocrData.origHeight / lastScanState.offCanvas.height;
-        const minPx = lastScanState.bars[0].minPx, maxPx = lastScanState.bars[0].maxPx, span = Math.max(10, maxPx - minPx);
-        const pctToOrigY = (pct) => (maxPx - (pct / 100) * span) * scaleRatio;
-
-        const ocrCur = m.slope * (lastScanState.lastClosePx * scaleRatio) + m.intercept;
-        const offset = curPrice - ocrCur;
-        entryRaw = (m.slope * pctToOrigY(lastScanState.levels.entry) + m.intercept) + offset;
-        slRaw = (m.slope * pctToOrigY(lastScanState.levels.sl) + m.intercept) + offset;
-        tpRaw = (m.slope * pctToOrigY(lastScanState.levels.tp) + m.intercept) + offset;
-      } else {
-        const estBarAtr = curPrice * spec.atrRatio;
-        const pctPerAtr = Math.max(2.5, lastScanState.atrPct);
-        const pricePerPct = estBarAtr / pctPerAtr;
-        entryRaw = curPrice + (lastScanState.levels.entry - lastScanState.lastClosePct) * pricePerPct;
-        slRaw = curPrice + (lastScanState.levels.sl - lastScanState.lastClosePct) * pricePerPct;
-        tpRaw = curPrice + (lastScanState.levels.tp - lastScanState.lastClosePct) * pricePerPct;
-      }
-
-      const stopDist = Math.max(Math.pow(10, -spec.digits) * 5, Math.abs(entryRaw - slRaw));
-      const usdPerUnit = spec.usdPerUnit === 'JPY' ? (100000 / curPrice) : spec.usdPerUnit;
-      const rawLots = riskUsd / (stopDist * usdPerUnit);
-      const safeLots = Math.max(0.01, Math.floor(rawLots * 100) / 100);
-      const actualRiskUsd = safeLots * stopDist * usdPerUnit;
-
-      const entryStr = entryRaw.toFixed(spec.digits);
-      const slStr = slRaw.toFixed(spec.digits);
-      const tpStr = tpRaw.toFixed(spec.digits);
-      const lotsStr = safeLots.toFixed(2);
-
-      document.getElementById('calcLotsVal').textContent = lotsStr;
-      document.getElementById('calcLotsNote').textContent = rawLots < 0.01
-        ? `Min 0.01 lot = $${actualRiskUsd.toFixed(2)} risk`
-        : `SL Dist: ${stopDist.toFixed(spec.digits)} • Risk: $${actualRiskUsd.toFixed(2)}`;
-      document.getElementById('calcEntryVal').textContent = entryStr;
-      document.getElementById('calcSlVal').textContent = slStr;
-      document.getElementById('calcTpVal').textContent = tpStr;
-
-      lastScanState.computedPrices = { entry: entryStr, sl: slStr, tp: tpStr, lots: lotsStr };
-      renderOverlayCanvas(lastScanState, showOverlay);
-    }
-
-    function analyzeChartImage(source) {
-      const isPortrait = source.height > source.width;
-      const targetW = isPortrait ? 480 : 680;
-      const scale = targetW / source.width;
-      const targetH = Math.max(260, Math.round(source.height * scale));
-
-      const offCanvas = document.createElement('canvas'); offCanvas.width = targetW; offCanvas.height = targetH;
-      const ctx = offCanvas.getContext('2d'); ctx.drawImage(source, 0, 0, targetW, targetH);
-      const imgData = ctx.getImageData(0, 0, targetW, targetH).data;
-      const idxAt = (x, y) => (y * targetW + x) * 4;
-
-      let rS = 0, gS = 0, bS = 0, smp = 0;
-      for (let y = Math.round(targetH * 0.28); y < Math.round(targetH * 0.78); y += 8) {
-        for (let x = Math.round(targetW * 0.08); x < Math.round(targetW * 0.74); x += 8) {
-          const i = idxAt(x, y); rS += imgData[i]; gS += imgData[i + 1]; bS += imgData[i + 2]; smp++;
-        }
-      }
-      const bgR = rS / smp, bgG = gS / smp, bgB = bS / smp;
-      const isDarkBg = (0.299 * bgR + 0.587 * bgG + 0.114 * bgB) < 85;
-
-      const isCandlePixel = (x, y) => {
-        const i = idxAt(x, y);
-        const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
-        const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
-        if (isDarkBg) return (maxC - minC) > 52 && maxC > 65;
-        return Math.hypot(r - bgR, g - bgG, b - bgB) > 38;
-      };
-
-      let dynamicTop = Math.round(targetH * (isPortrait ? 0.14 : 0.10));
-      const scanLimitY = Math.round(targetH * 0.30);
-      for (let y = Math.round(targetH * 0.08); y < scanLimitY; y++) {
-        let maxRun = 0, curRun = 0;
-        for (let x = 4; x < Math.round(targetW * 0.88); x++) {
-          if (isCandlePixel(x, y)) { curRun++; if (curRun > maxRun) maxRun = curRun; }
-          else curRun = 0;
-        }
-        if (maxRun > 26) dynamicTop = Math.max(dynamicTop, y + Math.round(targetH * 0.042));
-      }
-
-      const roi = isPortrait
-        ? { left: Math.round(targetW * 0.02), right: Math.round(targetW * 0.75), top: dynamicTop, bottom: Math.round(targetH * 0.84) }
-        : { left: Math.round(targetW * 0.03), right: Math.round(targetW * 0.86), top: dynamicTop, bottom: Math.round(targetH * 0.88) };
-
-      const isWatermarkArea = (x, y) => isPortrait && y < roi.top + targetH * 0.045;
-      const validPixel = (x, y) => !isWatermarkArea(x, y) && isCandlePixel(x, y);
-
-      const colActive = new Array(targetW).fill(false);
-      for (let x = roi.left; x <= roi.right; x++) {
-        let fg = 0;
-        for (let y = roi.top; y <= roi.bottom; y++) if (validPixel(x, y)) fg++;
-        if (fg >= 3 && fg < (roi.bottom - roi.top) * 0.72) colActive[x] = true;
-      }
-
-      const clusters = []; let start = -1;
-      for (let x = roi.left; x <= roi.right; x++) {
-        if (colActive[x] && start === -1) start = x;
-        else if (!colActive[x] && start !== -1) {
-          if (x - start >= 1 && x - start <= 18) clusters.push({ x1: start, x2: x - 1 });
-          start = -1;
-        }
-      }
-
-      const raw = [];
-      for (const cl of clusters) {
-        let highPx = roi.bottom, lowPx = roi.top; const rows = [];
-        for (let y = roi.top; y <= roi.bottom; y++) {
-          let rFg = 0; for (let x = cl.x1; x <= cl.x2; x++) if (validPixel(x, y)) rFg++;
-          if (rFg > 0) { if (y < highPx) highPx = y; if (y > lowPx) lowPx = y; }
-          rows.push({ y, count: rFg });
-        }
-        if (lowPx - highPx < 5) continue;
-
-        const maxW = Math.max(...rows.map((r) => r.count));
-        const bodyThresh = maxW <= 2 ? 2 : Math.max(2, Math.ceil(maxW * 0.58));
-        const bRows = rows.filter((r) => r.count >= bodyThresh).map((r) => r.y);
-        const bodyTopPx = bRows.length ? Math.min(...bRows) : highPx + Math.round((lowPx - highPx) * 0.25);
-        const bodyBotPx = bRows.length ? Math.max(...bRows) : lowPx - Math.round((lowPx - highPx) * 0.25);
-
-        let polaritySum = 0, bPx = 0;
-        for (let y = bodyTopPx; y <= bodyBotPx; y++) {
-          for (let x = cl.x1; x <= cl.x2; x++) {
-            if (validPixel(x, y)) {
-              const i = idxAt(x, y);
-              polaritySum += (imgData[i + 1] - imgData[i]);
-              bPx++;
-            }
-          }
-        }
-        const avgPol = bPx > 0 ? polaritySum / bPx : 0;
-        raw.push({
-          xCenter: Math.round((cl.x1 + cl.x2) / 2),
-          midPx: (highPx + lowPx) / 2,
-          highPx, lowPx, bodyTopPx, bodyBotPx,
-          bullish: avgPol > 15 ? true : avgPol < -15 ? false : null
-        });
-      }
-
-      const filteredRaw = rejectVerticalOutliers(raw, targetH);
-      const bars = buildBars(filteredRaw);
-      return evaluateSmc(offCanvas, roi, bars);
-    }
-
-    function rejectVerticalOutliers(raw, targetH) {
-      if (raw.length < 10) return raw;
-      const sortedMids = raw.map((c) => c.midPx).sort((a, b) => a - b);
-      const q25 = sortedMids[Math.floor(sortedMids.length * 0.25)];
-      const med = sortedMids[Math.floor(sortedMids.length * 0.50)];
-      const q75 = sortedMids[Math.floor(sortedMids.length * 0.75)];
-      const iqr = Math.max(40, q75 - q25);
-      const maxDev = Math.min(targetH * 0.34, iqr * 2.2);
-      const pass1 = raw.filter((c) => Math.abs(c.midPx - med) <= maxDev);
-
-      return pass1.filter((c, idx) => {
-        const neighbors = [];
-        for (let k = Math.max(0, idx - 4); k <= Math.min(pass1.length - 1, idx + 4); k++) {
-          if (k !== idx) neighbors.push(pass1[k].midPx);
-        }
-        if (!neighbors.length) return true;
-        neighbors.sort((a, b) => a - b);
-        const localMed = neighbors[Math.floor(neighbors.length / 2)];
-        return Math.abs(c.midPx - localMed) <= targetH * 0.14;
-      });
-    }
-
-    function buildBars(raw) {
-      if (raw.length < 8) return [];
-      const minPx = Math.min(...raw.map((c) => c.highPx)), maxPx = Math.max(...raw.map((c) => c.lowPx)), span = Math.max(10, maxPx - minPx);
-      const toP = (py) => ((maxPx - py) / span) * 100;
-      return raw.map((c, idx) => {
-        const high = toP(c.highPx), low = toP(c.lowPx), bh = toP(c.bodyTopPx), bl = toP(c.bodyBotPx);
-        let bull = c.bullish;
-        if (bull === null) {
-          const prevM = idx > 0 ? (toP(raw[idx - 1].bodyTopPx) + toP(raw[idx - 1].bodyBotPx)) / 2 : (bh + bl) / 2;
-          bull = (bh + bl) / 2 >= prevM;
-        }
-        const closePx = bull ? c.bodyTopPx : c.bodyBotPx;
-        return { index: idx, xCenter: c.xCenter, highPx: c.highPx, lowPx: c.lowPx, closePx, high, low, open: bull ? bl : bh, close: bull ? bh : bl, bullish: bull, minPx, maxPx };
-      });
-    }
-
-    function evaluateSmc(offCanvas, roi, bars) {
-      const fN = parseInt(fractalRange.value, 10), impM = parseFloat(impulseRange.value), tRR = parseFloat(rrSelect.value);
-      if (bars.length < fN * 2 + 4) {
-        return { offCanvas, roi, bars, direction: 'NEUTRAL', atrPct: 5, lastClosePct: 50, lastClosePx: offCanvas.height / 2, bias: 'NEUTRAL / LOW DATA', biasClass: 'bias-neutral', confidence: 42, structureLabel: 'Insufficient candles', sweepLabel: 'None', fvgLabel: 'N/A', zoneLabel: 'N/A', entryTag: 'Wait', swingsHigh: [], swingsLow: [], sweepEvent: null, structureEvent: null, fvgZone: null, orderBlock: null, eqPct: 50, eqPool: null, levels: null, computedPrices: null, ocrData: null, checklist: [{ label: 'Segmentation', ok: false, note: `${bars.length} bars found` }] };
-      }
-
-      const atr = bars.slice(-16).reduce((a, b) => a + (b.high - b.low), 0) / Math.min(16, bars.length);
-      const avgBody = bars.slice(-16).reduce((a, b) => a + Math.abs(b.close - b.open), 0) / Math.min(16, bars.length);
-
-      // 1. Fractal Swing Highs & Lows + HH/HL/LH/LL Classification
-      const swingsHigh = [], swingsLow = [];
-      for (let i = fN; i < bars.length - fN; i++) {
-        let isH = true, isL = true;
-        for (let k = 1; k <= fN; k++) {
-          if (bars[i].high <= bars[i - k].high || bars[i].high < bars[i + k].high) isH = false;
-          if (bars[i].low >= bars[i - k].low || bars[i].low > bars[i + k].low) isL = false;
-        }
-        if (isH) {
-          const prev = swingsHigh.length ? swingsHigh[swingsHigh.length - 1] : null;
-          swingsHigh.push({ ...bars[i], label: prev ? (bars[i].high >= prev.high ? 'HH' : 'LH') : 'SH' });
-        }
-        if (isL) {
-          const prev = swingsLow.length ? swingsLow[swingsLow.length - 1] : null;
-          swingsLow.push({ ...bars[i], label: prev ? (bars[i].low <= prev.low ? 'LL' : 'HL') : 'SL' });
-        }
-      }
-
-      // 2. Equal Highs / Equal Lows (Resting Liquidity Pools)
-      let eqPool = null;
-      if (swingsHigh.length >= 2) {
-        const a = swingsHigh[swingsHigh.length - 2], b = swingsHigh[swingsHigh.length - 1];
-        if (Math.abs(a.high - b.high) <= atr * 0.45) eqPool = { type: 'EQH', price: (a.high + b.high) / 2, bar1: a, bar2: b };
-      }
-      if (!eqPool && swingsLow.length >= 2) {
-        const a = swingsLow[swingsLow.length - 2], b = swingsLow[swingsLow.length - 1];
-        if (Math.abs(a.low - b.low) <= atr * 0.45) eqPool = { type: 'EQL', price: (a.low + b.low) / 2, bar1: a, bar2: b };
-      }
-
-      // 3. Liquidity Sweeps (SSL & BSL)
-      const start = Math.max(fN, bars.length - 20);
-      let sweepEvent = null;
-      for (let i = start; i < bars.length; i++) {
-        const b = bars[i], pL = swingsLow.filter((s) => s.index < i - 1), pH = swingsHigh.filter((s) => s.index < i - 1);
-        if (pL.length && b.low < pL[pL.length - 1].low && b.close > pL[pL.length - 1].low) {
-          sweepEvent = { type: 'BULLISH_SSL', bar: b, refBar: pL[pL.length - 1], price: pL[pL.length - 1].low };
-        }
-        if (pH.length && b.high > pH[pH.length - 1].high && b.close < pH[pH.length - 1].high) {
-          sweepEvent = { type: 'BEARISH_BSL', bar: b, refBar: pH[pH.length - 1], price: pH[pH.length - 1].high };
-        }
-      }
-
-      // 4. Market Structure: BOS vs CHoCH / MSS
-      let structureEvent = null;
-      for (let i = start; i < bars.length; i++) {
-        const b = bars[i], imp = Math.abs(b.close - b.open) >= avgBody * impM;
-        const pH = swingsHigh.filter((s) => s.index < i), pL = swingsLow.filter((s) => s.index < i);
-
-        if (pH.length && b.close > pH[pH.length - 1].high && b.bullish) {
-          const isReversal = pH.length >= 2 && pH[pH.length - 1].high < pH[pH.length - 2].high;
-          const tag = isReversal ? (imp ? 'CHoCH + MSS' : 'Bullish CHoCH') : (imp ? 'Displacement BOS' : 'Bullish BOS');
-          structureEvent = { type: 'BULLISH', kind: isReversal ? 'CHoCH' : 'BOS', tag, bar: b, refBar: pH[pH.length - 1], price: pH[pH.length - 1].high, impulse: imp };
-        }
-        if (pL.length && b.close < pL[pL.length - 1].low && !b.bullish) {
-          const isReversal = pL.length >= 2 && pL[pL.length - 1].low > pL[pL.length - 2].low;
-          const tag = isReversal ? (imp ? 'CHoCH + MSS' : 'Bearish CHoCH') : (imp ? 'Displacement BOS' : 'Bearish BOS');
-          structureEvent = { type: 'BEARISH', kind: isReversal ? 'CHoCH' : 'BOS', tag, bar: b, refBar: pL[pL.length - 1], price: pL[pL.length - 1].low, impulse: imp };
-        }
-      }
-
-      let dir = 'NEUTRAL';
-      if (structureEvent) dir = structureEvent.type;
-      else if (sweepEvent) dir = sweepEvent.type === 'BULLISH_SSL' ? 'BULLISH' : 'BEARISH';
-      else {
-        const dC = bars[bars.length - 1].close - bars[Math.max(0, bars.length - 12)].close;
-        if (dC > atr * 0.9) dir = 'BULLISH';
-        else if (dC < -atr * 0.9) dir = 'BEARISH';
-      }
-
-      // 5. Institutional Order Block
-      let orderBlock = null;
-      if (structureEvent) {
-        for (let k = structureEvent.bar.index - 1; k >= Math.max(1, structureEvent.bar.index - 5); k--) {
-          const cand = bars[k];
-          if (dir === 'BULLISH' && !cand.bullish) {
-            orderBlock = { type: 'Bullish OB', top: cand.open, bottom: cand.low, mid: (cand.open + cand.low) / 2, bar: cand };
-            break;
-          }
-          if (dir === 'BEARISH' && cand.bullish) {
-            orderBlock = { type: 'Bearish OB', top: cand.high, bottom: cand.open, mid: (cand.high + cand.open) / 2, bar: cand };
-            break;
-          }
-        }
-      }
-
-      // 6. Fair Value Gap
-      let fvgZone = null;
-      for (let i = bars.length - 2; i >= Math.max(2, bars.length - 16); i--) {
-        if (dir === 'BULLISH' && bars[i - 2].high < bars[i].low && (bars[i].low - bars[i - 2].high) <= atr * 2.8) {
-          fvgZone = { type: 'Bullish FVG', top: bars[i].low, bottom: bars[i - 2].high, startBar: bars[i - 2] }; break;
-        }
-        if (dir === 'BEARISH' && bars[i - 2].low > bars[i].high && (bars[i - 2].low - bars[i].high) <= atr * 2.8) {
-          fvgZone = { type: 'Bearish FVG', top: bars[i - 2].low, bottom: bars[i].high, startBar: bars[i - 2] }; break;
-        }
-      }
-
-      // 7. Dealing Range Equilibrium (50% Premium / Discount)
-      const rangeHigh = swingsHigh.length ? swingsHigh[swingsHigh.length - 1].high : Math.max(...bars.slice(-24).map((b) => b.high));
-      const rangeLow = swingsLow.length ? swingsLow[swingsLow.length - 1].low : Math.min(...bars.slice(-24).map((b) => b.low));
-      const eqPct = (rangeHigh + rangeLow) / 2;
-      const lastBar = bars[bars.length - 1];
-      const inDiscount = lastBar.close <= eqPct;
-      const zoneAligned = (dir === 'BULLISH' && inDiscount) || (dir === 'BEARISH' && !inDiscount);
-      const zoneLabel = inDiscount ? 'Discount (<50% EQ)' : 'Premium (>50% EQ)';
-
-      let score = 52;
-      if (sweepEvent && ((dir === 'BULLISH' && sweepEvent.type === 'BULLISH_SSL') || (dir === 'BEARISH' && sweepEvent.type === 'BEARISH_BSL'))) score += 14;
-      if (structureEvent && structureEvent.type === dir) score += structureEvent.impulse ? 14 : 8;
-      if (orderBlock) score += 7;
-      if (fvgZone) score += 7;
-      if (zoneAligned) score += 6;
-      if (dir === 'NEUTRAL') score = 50;
-      score = Math.min(96, Math.max(45, Math.round(score)));
-
-      const poiSummary = [orderBlock ? orderBlock.type : null, fvgZone ? fvgZone.type : null].filter(Boolean).join(' + ') || 'Dynamic Structure';
-
-      return {
-        offCanvas, roi, bars, direction: dir, atrPct: atr, lastClosePct: lastBar.close, lastClosePx: lastBar.closePx,
-        bias: dir === 'BULLISH' ? 'BULLISH SETUP' : dir === 'BEARISH' ? 'BEARISH SETUP' : 'NEUTRAL / CHOP',
-        biasClass: dir === 'BULLISH' ? 'bias-bullish' : dir === 'BEARISH' ? 'bias-bearish' : 'bias-neutral',
-        confidence: score,
-        structureLabel: structureEvent ? structureEvent.tag : (dir === 'BULLISH' ? 'Bullish Flow' : dir === 'BEARISH' ? 'Bearish Flow' : 'Range'),
-        sweepLabel: sweepEvent ? (sweepEvent.type === 'BULLISH_SSL' ? 'SSL Swept' : 'BSL Swept') : (eqPool ? `${eqPool.type} Pool` : 'Continuation'),
-        fvgLabel: poiSummary,
-        zoneLabel,
-        entryTag: 'Auto POI',
-        swingsHigh, swingsLow, sweepEvent, structureEvent, fvgZone, orderBlock, eqPct, eqPool, levels: null, computedPrices: null, ocrData: null,
-        checklist: [
-          { label: 'Structure Shift', ok: Boolean(structureEvent), note: structureEvent ? structureEvent.tag : 'Pending break' },
-          { label: 'Liquidity Event', ok: Boolean(sweepEvent || eqPool), note: sweepEvent ? 'Sweep confirmed' : (eqPool ? `${eqPool.type} resting` : 'Clean flow') },
-          { label: 'POI (OB / FVG)', ok: Boolean(orderBlock || fvgZone), note: poiSummary },
-          { label: 'Dealing Range', ok: zoneAligned, note: zoneLabel }
-        ]
-      };
-    }
-
-    function updateResultsUI(res) {
-      const b = document.getElementById('biasBadge'); b.textContent = res.bias; b.className = `bias-badge ${res.biasClass}`;
-      document.getElementById('confidenceText').textContent = `${res.confidence}%`;
-      document.getElementById('structureSummary').textContent = `${res.sweepLabel} • ${res.structureLabel}`;
-      document.getElementById('candleCountLabel').textContent = `${res.bars.length} bars • ${res.zoneLabel}`;
-      document.getElementById('metricStructure').textContent = res.structureLabel;
-      document.getElementById('metricSweeps').textContent = res.sweepLabel;
-      document.getElementById('metricFvg').textContent = res.fvgLabel;
-      document.getElementById('metricZone').textContent = res.zoneLabel;
-      document.getElementById('checklistContainer').innerHTML = res.checklist.map((c) => `<div class="check-row"><span>${c.ok ? '■' : '□'} ${c.label}</span><strong>${c.note}</strong></div>`).join('');
-    }
-
-    // High-Contrast Institutional X-Ray Renderer
-    function renderOverlayCanvas(res, enabled) {
-      const c = document.getElementById('overlayCanvas'); c.width = res.offCanvas.width; c.height = res.offCanvas.height;
-      const ctx = c.getContext('2d'); ctx.drawImage(res.offCanvas, 0, 0);
-      if (!enabled || !res.bars.length) return;
-      const minPx = res.bars[0].minPx, maxPx = res.bars[0].maxPx, span = Math.max(10, maxPx - minPx);
-      const toPx = (pct) => maxPx - (pct / 100) * span;
-
-      // 1. Premium / Discount Shaded Zones + 50% Equilibrium Divider
-      const yEq = toPx(res.eqPct);
-      if (detailMode === 'all') {
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.055)'; // Subtle Premium tint above 50%
-        ctx.fillRect(res.roi.left, res.roi.top, res.roi.right - res.roi.left, Math.max(0, yEq - res.roi.top));
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.055)'; // Subtle Discount tint below 50%
-        ctx.fillRect(res.roi.left, yEq, res.roi.right - res.roi.left, Math.max(0, res.roi.bottom - yEq));
-      }
-
-      ctx.save();
-      ctx.setLineDash([3, 5]);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(res.roi.left + 4, yEq); ctx.lineTo(res.roi.right - 4, yEq); ctx.stroke();
-      ctx.restore();
-      drawPillTag(ctx, res.roi.left + 6, yEq - 3, '50% EQ', '#18181B', '#A1A1AA', '#E4E4E7');
-
-      // 2. Swing Structure Labels (HH, HL, LH, LL) in All-Layers mode
-      if (detailMode === 'all') {
-        res.swingsHigh.slice(-4).forEach((s) => {
-          const sy = toPx(s.high);
-          ctx.fillStyle = '#E4E4E7';
-          ctx.beginPath(); ctx.arc(s.xCenter, sy - 3, 2, 0, Math.PI * 2); ctx.fill();
-          drawMiniText(ctx, s.xCenter - 7, sy - 6, s.label, '#A1A1AA');
-        });
-        res.swingsLow.slice(-4).forEach((s) => {
-          const sy = toPx(s.low);
-          ctx.fillStyle = '#E4E4E7';
-          ctx.beginPath(); ctx.arc(s.xCenter, sy + 3, 2, 0, Math.PI * 2); ctx.fill();
-          drawMiniText(ctx, s.xCenter - 7, sy + 13, s.label, '#A1A1AA');
-        });
-      }
-
-      // 3. Equal Highs / Lows Liquidity Pool
-      if (detailMode === 'all' && res.eqPool) {
-        const yP = toPx(res.eqPool.price);
-        ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(res.eqPool.bar1.xCenter, yP); ctx.lineTo(res.eqPool.bar2.xCenter + 14, yP); ctx.stroke(); ctx.restore();
-        drawPillTag(ctx, res.eqPool.bar2.xCenter - 10, yP - 5, res.eqPool.type, '#18181B', '#FBBF24', '#FDE68A');
-      }
-
-      // 4. Institutional Order Block Zone (Amber/Gold architectural highlight)
-      if (detailMode === 'all' && res.orderBlock) {
-        const y1 = toPx(res.orderBlock.top), y2 = toPx(res.orderBlock.bottom);
-        const hBox = Math.max(6, y2 - y1);
-        const obGrad = ctx.createLinearGradient(res.orderBlock.bar.xCenter, y1, res.roi.right, y1);
-        obGrad.addColorStop(0, 'rgba(245, 158, 11, 0.24)');
-        obGrad.addColorStop(1, 'rgba(245, 158, 11, 0.05)');
-        ctx.fillStyle = obGrad;
-        ctx.fillRect(res.orderBlock.bar.xCenter, y1, res.roi.right - res.orderBlock.bar.xCenter, hBox);
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(res.orderBlock.bar.xCenter, y1, res.roi.right - res.orderBlock.bar.xCenter, hBox);
-        drawPillTag(ctx, res.orderBlock.bar.xCenter + 4, y1 - 3, 'OB', '#18181B', '#FBBF24', '#FDE68A');
-      }
-
-      // 5. Fair Value Gap Zone (Cyan/Ice translucent band)
-      if (detailMode === 'all' && res.fvgZone) {
-        const y1 = toPx(res.fvgZone.top), y2 = toPx(res.fvgZone.bottom);
-        const hFvg = Math.max(5, y2 - y1);
-        const fvgGrad = ctx.createLinearGradient(res.fvgZone.startBar.xCenter, y1, res.roi.right, y1);
-        fvgGrad.addColorStop(0, 'rgba(56, 189, 248, 0.26)');
-        fvgGrad.addColorStop(1, 'rgba(56, 189, 248, 0.06)');
-        ctx.fillStyle = fvgGrad;
-        ctx.fillRect(res.fvgZone.startBar.xCenter, y1, res.roi.right - res.fvgZone.startBar.xCenter, hFvg);
-        drawPillTag(ctx, res.fvgZone.startBar.xCenter + 4, y2 + 13, 'FVG', '#09090B', '#38BDF8', '#BAE6FD');
-      }
-
-      // 6. Liquidity Sweep Line + Endpoint Dot
-      if (res.sweepEvent) {
-        const y = toPx(res.sweepEvent.price);
-        ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.7;
-        ctx.beginPath(); ctx.moveTo(res.sweepEvent.refBar.xCenter, y); ctx.lineTo(res.sweepEvent.bar.xCenter + 14, y); ctx.stroke(); ctx.restore();
-        ctx.fillStyle = '#F59E0B';
-        ctx.beginPath(); ctx.arc(res.sweepEvent.bar.xCenter, y, 3, 0, Math.PI * 2); ctx.fill();
-        drawPillTag(ctx, res.sweepEvent.bar.xCenter - 16, y + (res.sweepEvent.type === 'BULLISH_SSL' ? 16 : -7), 'SWEEP', '#09090B', '#F59E0B', '#FDE68A');
-      }
-
-      // 7. BOS or CHoCH / MSS Structure Break Line + Endpoint Dot
-      if (res.structureEvent) {
-        const y = toPx(res.structureEvent.price);
-        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.0;
-        ctx.beginPath(); ctx.moveTo(res.structureEvent.refBar.xCenter, y); ctx.lineTo(res.structureEvent.bar.xCenter + 16, y); ctx.stroke();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath(); ctx.arc(res.structureEvent.bar.xCenter, y, 3.2, 0, Math.PI * 2); ctx.fill();
-        drawPillTag(ctx, res.structureEvent.bar.xCenter - 12, y - 6, res.structureEvent.kind, '#FFFFFF', '#09090B', '#09090B');
-      }
-
-      // 8. TradingView-Style Risk/Reward Position Box + Exact OCR Price Tags
-      if (res.levels) {
-        const x1 = res.bars[res.bars.length - 1].xCenter - 26;
-        const x2 = res.roi.right;
-        const boxW = Math.max(24, x2 - x1);
-
-        const yTp = toPx(res.levels.tp);
-        const yEn = toPx(res.levels.entry);
-        const ySl = toPx(res.levels.sl);
-
-        // Reward Zone Tint (Entry -> TP)
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
-        ctx.fillRect(x1, Math.min(yEn, yTp), boxW, Math.abs(yTp - yEn));
-
-        // Risk Zone Tint (Entry -> SL)
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.18)';
-        ctx.fillRect(x1, Math.min(yEn, ySl), boxW, Math.abs(ySl - yEn));
-
-        const cp = res.computedPrices;
-        const tpLbl = cp ? `TP ${cp.tp}` : `TP 1:${parseFloat(rrSelect.value).toFixed(1)}`;
-        const enLbl = cp ? `EN ${cp.entry}` : 'ENTRY';
-        const slLbl = cp ? `SL ${cp.sl}` : 'SL';
-
-        // TP Line & Emerald Badge
-        ctx.strokeStyle = '#10B981'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(x1, yTp); ctx.lineTo(x2, yTp); ctx.stroke();
-        drawPillTag(ctx, x2 - 80, yTp - 4, tpLbl, '#064E3B', '#10B981', '#ECFDF5');
-
-        // ENTRY Line & Crisp White/Obsidian Badge
-        ctx.save(); ctx.setLineDash([5, 3]);
-        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(x1, yEn); ctx.lineTo(x2, yEn); ctx.stroke();
-        ctx.restore();
-        drawPillTag(ctx, x2 - 80, yEn - 4, enLbl, '#09090B', '#FFFFFF', '#FFFFFF');
-
-        // SL Line & Rose Badge
-        ctx.strokeStyle = '#F43F5E'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(x1, ySl); ctx.lineTo(x2, ySl); ctx.stroke();
-        drawPillTag(ctx, x2 - 80, ySl - 4, slLbl, '#881337', '#F43F5E', '#FFF1F2');
-      }
-    }
-
-    function drawMiniText(ctx, x, y, text, color) {
-      ctx.font = '700 9px -apple-system, sans-serif';
-      ctx.fillStyle = color;
-      ctx.fillText(text, Math.max(6, x), Math.max(12, y));
-    }
-
-    function drawPillTag(ctx, x, y, text, bg, border, fg) {
-      ctx.font = '700 10px -apple-system, sans-serif';
-      const w = ctx.measureText(text).width + 11;
-      const sx = Math.max(6, Math.min(ctx.canvas.width - w - 6, x));
-      const sy = Math.max(16, Math.min(ctx.canvas.height - 6, y));
-      ctx.fillStyle = bg;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(sx, sy - 11, w, 14, 4);
-      else ctx.rect(sx, sy - 11, w, 14);
-      ctx.fill();
-      ctx.strokeStyle = border;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.fillStyle = fg;
-      ctx.fillText(text, sx + 5.5, sy - 1);
-    }
-  </script>
-</body>
-</html>
+    .ticket-title { font-size: 1
