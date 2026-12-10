@@ -390,7 +390,7 @@
       <div class="drawer-section-label">Neon Edge Colour</div>
       <input type="color" id="neonPicker" aria-label="Neon Edge colour" style="width:100%; height:40px; background:none; border:0; margin-bottom:14px;" />
       <button class="mini-btn" id="auraBtn" aria-pressed="false">Auto-Cycle Aura: Off</button>
-      <div class="drawer-section-label">Fonts</div><div class="pairs" id="fonts"><button class="mini-btn" data-font="sf" style="font-family:-apple-system, BlinkMacSystemFont, sans-serif !important">SF Pro</button><button class="mini-btn" data-font="jakarta" style="font-family:&#39;Plus Jakarta Sans&#39;, sans-serif !important">Plus Jakarta</button><button class="mini-btn" data-font="space" style="font-family:&#39;Space Grotesk&#39;, sans-serif !important">Space Grotesk</button><button class="mini-btn" data-font="jetbrains" style="font-family:&#39;JetBrains Mono&#39;, monospace !important">JetBrains Mono</button><button class="mini-btn" data-font="syne" style="font-family:&#39;Syne&#39;, sans-serif !important">Syne</button><button class="mini-btn" data-font="inter" style="font-family:&#39;Inter&#39;, sans-serif !important">Inter</button></div>
+      <div class="drawer-section-label">Fonts</div><div class="pairs" id="fonts"><button class="mini-btn" data-font="sf" style="font-family:-apple-system, BlinkMacSystemFont, sans-serif !important">SF Pro</button><button class="mini-btn" data-font="jakarta" style="font-family:'Plus Jakarta Sans', sans-serif !important">Plus Jakarta</button><button class="mini-btn" data-font="space" style="font-family:'Space Grotesk', sans-serif !important">Space Grotesk</button><button class="mini-btn" data-font="jetbrains" style="font-family:'JetBrains Mono', monospace !important">JetBrains Mono</button><button class="mini-btn" data-font="syne" style="font-family:'Syne', sans-serif !important">Syne</button><button class="mini-btn" data-font="inter" style="font-family:'Inter', sans-serif !important">Inter</button></div>
       <div class="drawer-section-label">Diagnostics &amp; Demo</div>
       <div class="control-group">
         <button class="btn-secondary" id="sampleBtn">Run Sample Scan</button>
@@ -754,7 +754,9 @@
       EURUSD: { digits: 5, usdPerUnit: 100000, atrRatio: 0.0007 },
       GBPUSD: { digits: 5, usdPerUnit: 100000, atrRatio: 0.0008 },
       XAGUSD: { digits: 3, usdPerUnit: 5000,   atrRatio: 0.0022 },
-      USDJPY: { digits: 3, usdPerUnit: 'JPY',  atrRatio: 0.0009 }
+      USDJPY: { digits: 3, usdPerUnit: 'JPY',  atrRatio: 0.0009 },
+      V75:    { digits: 2, usdPerUnit: 1,      atrRatio: 0.0025 },
+      V100:   { digits: 2, usdPerUnit: 1,      atrRatio: 0.0025 }
     };
 
     const sideDrawer = document.getElementById('sideDrawer');
@@ -767,8 +769,6 @@
     let detailMode = 'all';
     let lastScanState = null;
     let showOverlay = true;
-
-    
 
     document.getElementById('menuBtn').onclick = () => { sideDrawer.classList.add('open'); drawerBackdrop.classList.add('open'); };
     const closeDrawer = () => { sideDrawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); };
@@ -890,7 +890,7 @@
       return ocrWorkerPromise;
     }
 
-    async function extractOcrAxisData(source) {
+    async function extractOcrAxisData(source, closeY) {
       try {
         const worker = await Promise.race([
           getOcrWorker(),
@@ -901,66 +901,83 @@
         const w = source.width, h = source.height;
         const isPortrait = h > w;
 
-        const axisX = Math.round(w * (isPortrait ? 0.74 : 0.85));
+        // Patch 1: Narrow axisX so candlesticks never bleed into the price-axis OCR crop
+        const axisX = Math.round(w * (isPortrait ? 0.84 : 0.89));
         const axisW = w - axisX;
-        const upScale = 2;
-        const axisCanvas = document.createElement('canvas');
-        axisCanvas.width = axisW * upScale;
-        axisCanvas.height = h * upScale;
-        const aCtx = axisCanvas.getContext('2d');
-        aCtx.drawImage(source, axisX, 0, axisW, h, 0, 0, axisCanvas.width, axisCanvas.height);
-
-        const imgD = aCtx.getImageData(0, 0, axisCanvas.width, axisCanvas.height);
-        const d = imgD.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          const sat = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
-          const isInk = (lum > 75 || sat > 55) && lum < 245;
-          const v = isInk ? 0 : 255;
-          d[i] = d[i + 1] = d[i + 2] = v;
-          d[i + 3] = 255;
-        }
-        aCtx.putImageData(imgD, 0, 0);
-
-        const axisRes = await worker.recognize(axisCanvas);
-        const words = (axisRes && axisRes.data && axisRes.data.words) ? axisRes.data.words : [];
+        const raw = source.getContext('2d').getImageData(axisX, 0, axisW, h).data;
+        // grey = brightest channel, so dark blue/purple digits still count as bright
+        const val = (i) => Math.max(raw[i], raw[i + 1], raw[i + 2]);
+        const lumAt = (i) => 0.299 * raw[i] + 0.587 * raw[i + 1] + 0.114 * raw[i + 2];
+        const sample = []; for (let i = 0; i < raw.length; i += 4 * 97) sample.push(val(i));
+        sample.sort((a, b) => a - b);
+        const bg = sample[sample.length >> 1], dark = bg < 128;
+        const paint = (y0, hh, isInk, scale) => {
+          const small = document.createElement('canvas'); small.width = axisW; small.height = hh;
+          const sx = small.getContext('2d'), out = sx.createImageData(axisW, hh);
+          for (let y = 0; y < hh; y++) for (let x = 0; x < axisW; x++) {
+            const o = (y * axisW + x) * 4, v = isInk(((y + y0) * axisW + x) * 4) ? 0 : 255;
+            out.data[o] = out.data[o + 1] = out.data[o + 2] = v; out.data[o + 3] = 255;
+          }
+          sx.putImageData(out, 0, 0);
+          const big = document.createElement('canvas'); big.width = axisW * scale + 20; big.height = hh * scale + 20;
+          const bx = big.getContext('2d'); bx.fillStyle = '#fff'; bx.fillRect(0, 0, big.width, big.height);
+          bx.drawImage(small, 10, 10, axisW * scale, hh * scale);
+          return big;
+        };
+        // inverted + thresholded: black text on white
+        const column = paint(0, h, (i) => (dark ? 255 - val(i) < 255 - Math.max(80, bg + 55) : val(i) < bg - 70), 2);
+        await worker.setParameters({ tessedit_char_whitelist: '0123456789.', tessedit_pageseg_mode: '6' });
+        const res = await worker.recognize(column);
         const points = [];
-        for (const wd of words) {
-          const cleaned = wd.text.replace(/[^0-9.]/g, '');
-          if (!/^\d{1,6}\.\d{1,5}$/.test(cleaned)) continue;
-          const val = parseFloat(cleaned);
-          const yOrig = ((wd.bbox.y0 + wd.bbox.y1) / 2) / upScale;
-          if (yOrig > h * 0.12 && yOrig < h * 0.86 && val > 0) {
-            points.push({ y: yOrig, price: val, raw: cleaned });
+        for (const wd of res.data.words || []) {
+          const t = wd.text.trim();
+          const y = ((wd.bbox.y0 + wd.bbox.y1) / 2 - 10) / 2;
+          if (/^\d{1,6}\.\d{1,5}$/.test(t) && y > h * 0.08 && y < h * 0.9) points.push({ y, price: +t, dec: t.split('.')[1].length });
+        }
+
+        // robust linear fit: median slope ignores misread ticks
+        const median = (a) => a.sort((p, q) => p - q)[a.length >> 1];
+        let axisModel = null;
+        if (points.length >= 3) {
+          points.sort((a, b) => a.y - b.y);
+          const slopes = [];
+          points.forEach((p, i) => points.slice(i + 1).forEach((q) => { if (q.y - p.y > 8) slopes.push((q.price - p.price) / (q.y - p.y)); }));
+          const m0 = slopes.length ? median(slopes) : 0;
+          if (m0 < 0) {
+            const c0 = median(points.map((p) => p.price - m0 * p.y));
+            const good = points.filter((p) => Math.abs(m0 * p.y + c0 - p.price) <= -m0 * 8);
+            if (good.length >= 3) {
+              const top = good[0], bot = good[good.length - 1], slope = (bot.price - top.price) / (bot.y - top.y);
+              axisModel = { slope, intercept: top.price - slope * top.y, count: good.length, digits: Math.min(5, median(good.map((p) => p.dec))) };
+            }
           }
         }
 
-        let axisModel = null;
-        if (points.length >= 2) {
-          points.sort((a, b) => a.y - b.y);
-          const validPts = [points[0]];
-          for (let i = 1; i < points.length; i++) {
-            if (points[i].price < validPts[validPts.length - 1].price && (points[i].y - validPts[validPts.length - 1].y) > 8) {
-              validPts.push(points[i]);
-            }
+        // Patch 2: Highlighted live-price box with luminance contrast (> 55) for cyan/light-blue MT5 pills
+        let live = null;
+        if (axisModel) {
+          const boxes = [];
+          for (let y = 0, start = -1; y <= h; y++) {
+            let n = 0;
+            if (y < h) for (let x = 0; x < axisW; x += 2) if (Math.abs(val((y * axisW + x) * 4) - bg) > 60) n++;
+            const solid = n > axisW * 0.5 * 0.5;
+            if (solid && start < 0) start = y;
+            if (!solid && start >= 0) { if (y - start >= 10 && y - start <= h * 0.04) boxes.push({ y0: start, hh: y - start }); start = -1; }
           }
-          if (validPts.length >= 2) {
-            const n = validPts.length;
-            const sumY = validPts.reduce((s, p) => s + p.y, 0);
-            const sumP = validPts.reduce((s, p) => s + p.price, 0);
-            const sumYP = validPts.reduce((s, p) => s + p.y * p.price, 0);
-            const sumY2 = validPts.reduce((s, p) => s + p.y * p.y, 0);
-            const denom = n * sumY2 - sumY * sumY;
-            if (Math.abs(denom) > 1e-6) {
-              const slope = (n * sumYP - sumY * sumP) / denom;
-              const intercept = (sumP - slope * sumY) / n;
-              if (slope < 0) {
-                const sampleDigits = (validPts[0].raw.split('.')[1] || '').length;
-                axisModel = { slope, intercept, count: validPts.length, digits: Math.min(5, Math.max(2, sampleDigits)) };
-              }
-            }
+          boxes.sort((a, b) => Math.abs(a.y0 + a.hh / 2 - closeY) - Math.abs(b.y0 + b.hh / 2 - closeY));
+          await worker.setParameters({ tessedit_pageseg_mode: '7' });
+          for (const bx of boxes.slice(0, 3)) {
+            const sampleCol = Math.min(axisW - 2, 4);
+            const row = ((bx.y0 + 2) * axisW + sampleCol) * 4;
+            const fillLum = lumAt(row);
+            const text = (i) => Math.abs(lumAt(i) - fillLum) > 55 && Math.abs(val(i) - bg) > 30;
+            const out = await worker.recognize(paint(bx.y0, bx.hh, text, 4));
+            const found = out.data.text.replace(/\s/g, '').match(/\d{1,6}\.\d{1,5}/);
+            const y = bx.y0 + bx.hh / 2;
+            if (found && Math.abs(+found[0] - (axisModel.slope * y + axisModel.intercept)) <= -axisModel.slope * 14) { live = { y, price: +found[0] }; break; }
           }
         }
+        await worker.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' });
 
         const hdrCanvas = document.createElement('canvas');
         hdrCanvas.width = Math.round(w * 0.72);
@@ -969,18 +986,21 @@
         const hdrRes = await worker.recognize(hdrCanvas);
         const hdrText = ((hdrRes && hdrRes.data && hdrRes.data.text) || '').toUpperCase();
 
+        // Patch 4: Add VOLATILITY 75 / V75 detection
         let detectedSymbol = null;
         for (const sym of Object.keys(SYMBOL_SPECS)) {
           if (hdrText.includes(sym)) { detectedSymbol = sym; break; }
         }
         if (!detectedSymbol && hdrText.includes('GOLD')) detectedSymbol = 'XAUUSD';
         if (!detectedSymbol && hdrText.includes('BITCOIN')) detectedSymbol = 'BTCUSD';
+        if (!detectedSymbol && (hdrText.includes('VOLATILITY 75') || hdrText.includes('VOLATILITY75'))) detectedSymbol = 'V75';
+        if (!detectedSymbol && (hdrText.includes('VOLATILITY 100') || hdrText.includes('VOLATILITY100'))) detectedSymbol = 'V100';
 
         let detectedTf = null;
         const tfMatch = hdrText.match(/\b(M1|M5|M15|M30|H1|H4|D1)\b/);
         if (tfMatch) detectedTf = tfMatch[1];
 
-        return { axisModel, detectedSymbol, detectedTf, origHeight: h };
+        return { axisModel, live, detectedSymbol, detectedTf, origHeight: h };
       } catch (e) {
         return null;
       }
@@ -1025,7 +1045,7 @@
       ctx.font = '700 14px monospace';
       for (let k = 0; k <= 7; k++) {
         const val = minV + ((maxV - minV) * k) / 7;
-        ctx.fillText(val.toFixed(2), 382, toY(val) + 4);
+        ctx.fillText(val.toFixed(2), 406, toY(val) + 4);
       }
 
       series.forEach((b, idx) => {
@@ -1046,7 +1066,7 @@
       const status = document.getElementById('sphereStatusText');
       try {
         status.textContent = 'Scanning Axis + SMC...';
-        const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+        const k = Math.min(1, 2600 / Math.max(img.width, img.height));
         const c = document.createElement('canvas');
         c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
@@ -1059,7 +1079,14 @@
     async function runScan(sourceImage, isSample) {
       sphereScanBoost = 85;
       lightPair('');
-      const [ocr, a] = await Promise.all([extractOcrAxisData(sourceImage), Promise.resolve(analyzeChartImage(sourceImage))]);
+      const a = analyzeChartImage(sourceImage);
+      const k = sourceImage.height / a.offCanvas.height;
+      const ocr = await extractOcrAxisData(sourceImage, a.lastClosePx * k);
+      if (ocr && ocr.live && a.bars.length) {
+        const { minPx, maxPx } = a.bars[0];
+        a.lastClosePx = ocr.live.y / k;
+        a.lastClosePct = ((maxPx - a.lastClosePx) / Math.max(10, maxPx - minPx)) * 100;
+      }
       a.ocrData = ocr; lastScanState = a; showOverlay = true;
       document.getElementById('toggleOverlayBtn').textContent = 'Hide X-Ray';
       const sym = (ocr && ocr.detectedSymbol) || '';
@@ -1107,39 +1134,20 @@
         entry = (fvg.top + fvg.bottom) / 2;
         entryTag = 'FVG 50% CE';
       } else {
-        if (ob && fvg) {
-          const ovTop = Math.min(ob.top, fvg.top);
-          const ovBot = Math.max(ob.bottom, fvg.bottom);
-          if (ovTop >= ovBot) {
-            entry = (ovTop + ovBot) / 2;
-            entryTag = 'OB + FVG Overlap';
-          } else {
-            entry = (fvg.top + fvg.bottom) / 2;
-            entryTag = 'FVG 50% CE';
-          }
-        } else if (fvg) {
-          entry = (fvg.top + fvg.bottom) / 2;
-          entryTag = 'FVG 50% CE';
-        } else if (ob) {
-          entry = ob.mid;
-          entryTag = 'OB 50% Mean';
-        } else {
-          entry = lastClose;
-          entryTag = 'Structure Flow';
-        }
+        entryTag = 'Live Price';
       }
 
       const win = res.bars.slice(-10);
-      const maxSlDist = atr * 4.2;
       let sl;
+      const sw = res.sweepEvent;
       if (dir === 'BULLISH') {
-        const structLow = ob ? Math.min(ob.bottom, ...win.map((b) => b.low)) : Math.min(...win.map((b) => b.low));
-        const rawLow = structLow - atr * 0.35;
-        sl = Math.min(Math.max(rawLow, entry - maxSlDist), entry - atr * 0.65);
+        const lows = [res.swingsLow.filter((p) => p.low < entry).pop()?.low, ob?.bottom, sw?.bar.low].filter((v) => v < entry);
+        const base = lows.length ? Math.min(...lows) : Math.min(...win.map((b) => b.low));
+        sl = Math.min(base - atr * 0.35, entry - atr * 0.65);
       } else {
-        const structHigh = ob ? Math.max(ob.top, ...win.map((b) => b.high)) : Math.max(...win.map((b) => b.high));
-        const rawHigh = structHigh + atr * 0.35;
-        sl = Math.max(Math.min(rawHigh, entry + maxSlDist), entry + atr * 0.65);
+        const highs = [res.swingsHigh.filter((p) => p.high > entry).pop()?.high, ob?.top, sw?.bar.high].filter((v) => v > entry);
+        const base = highs.length ? Math.max(...highs) : Math.max(...win.map((b) => b.high));
+        sl = Math.max(base + atr * 0.35, entry + atr * 0.65);
       }
 
       const risk = Math.max(atr * 0.65, Math.abs(entry - sl));
@@ -1159,7 +1167,7 @@
         const k = o.origHeight / a.offCanvas.height, { minPx, maxPx } = a.bars[0], span = Math.max(10, maxPx - minPx);
         const digits = SYMBOL_SPECS[o.detectedSymbol] ? SYMBOL_SPECS[o.detectedSymbol].digits : m.digits;
         const px = (pct) => (m.slope * (maxPx - (pct / 100) * span) * k + m.intercept).toFixed(digits);
-        a.computedPrices = { entry: px(a.levels.entry), sl: px(a.levels.sl), tp: px(a.levels.tp) };
+        a.computedPrices = { entry: o.live && a.levels.entry === a.lastClosePct ? o.live.price.toFixed(digits) : px(a.levels.entry), sl: px(a.levels.sl), tp: px(a.levels.tp) };
       }
       document.getElementById('priceNote').textContent = m ? '' : "Couldn't read the price scale, so the labels have no prices. Try a clearer screenshot.";
       renderOverlayCanvas(a, showOverlay);
@@ -1244,12 +1252,14 @@
         const bodyTopPx = bRows.length ? Math.min(...bRows) : highPx + Math.round((lowPx - highPx) * 0.25);
         const bodyBotPx = bRows.length ? Math.max(...bRows) : lowPx - Math.round((lowPx - highPx) * 0.25);
 
+        // Patch 5: Improve bullish candle polarity detection for custom cyan/magenta MT5 palettes
         let polaritySum = 0, bPx = 0;
         for (let y = bodyTopPx; y <= bodyBotPx; y++) {
           for (let x = cl.x1; x <= cl.x2; x++) {
             if (validPixel(x, y)) {
               const i = idxAt(x, y);
-              polaritySum += (imgData[i + 1] - imgData[i]);
+              const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
+              polaritySum += ((g + b * 0.35) - (r + b * 0.25));
               bPx++;
             }
           }
@@ -1359,25 +1369,64 @@
         const b = bars[i], imp = Math.abs(b.close - b.open) >= avgBody * impM;
         const pH = swingsHigh.filter((s) => s.index < i), pL = swingsLow.filter((s) => s.index < i);
 
-        if (pH.length && b.close > pH[pH.length - 1].high && b.bullish) {
+        if (pH.length && b.close > pH[pH.length - 1].high && bars[i - 1].close <= pH[pH.length - 1].high) {
           const isReversal = pH.length >= 2 && pH[pH.length - 1].high < pH[pH.length - 2].high;
           const tag = isReversal ? (imp ? 'CHoCH + MSS' : 'Bullish CHoCH') : (imp ? 'Displacement BOS' : 'Bullish BOS');
           structureEvent = { type: 'BULLISH', kind: isReversal ? 'CHoCH' : 'BOS', tag, bar: b, refBar: pH[pH.length - 1], price: pH[pH.length - 1].high, impulse: imp };
         }
-        if (pL.length && b.close < pL[pL.length - 1].low && !b.bullish) {
+        if (pL.length && b.close < pL[pL.length - 1].low && bars[i - 1].close >= pL[pL.length - 1].low) {
           const isReversal = pL.length >= 2 && pL[pL.length - 1].low > pL[pL.length - 2].low;
           const tag = isReversal ? (imp ? 'CHoCH + MSS' : 'Bearish CHoCH') : (imp ? 'Displacement BOS' : 'Bearish BOS');
           structureEvent = { type: 'BEARISH', kind: isReversal ? 'CHoCH' : 'BOS', tag, bar: b, refBar: pL[pL.length - 1], price: pL[pL.length - 1].low, impulse: imp };
         }
       }
 
+      // Patch 3: Invalidate stale structureEvent / sweepEvent if a later candle closed past its SL extreme
+      if (sweepEvent) {
+        const laterBars = bars.slice(sweepEvent.bar.index + 1);
+        if (sweepEvent.type === 'BULLISH_SSL' && laterBars.some((b) => b.close < sweepEvent.bar.low)) {
+          sweepEvent = null;
+        } else if (sweepEvent.type === 'BEARISH_BSL' && laterBars.some((b) => b.close > sweepEvent.bar.high)) {
+          sweepEvent = null;
+        }
+      }
+
+      if (structureEvent) {
+        const legOrigin = bars.slice(Math.max(0, structureEvent.bar.index - 4), structureEvent.bar.index + 1);
+        const laterBars = bars.slice(structureEvent.bar.index + 1);
+        if (structureEvent.type === 'BULLISH') {
+          const slExtreme = Math.min(...legOrigin.map((b) => b.low));
+          if (laterBars.some((b) => b.close < slExtreme)) structureEvent = null;
+        } else {
+          const slExtreme = Math.max(...legOrigin.map((b) => b.high));
+          if (laterBars.some((b) => b.close > slExtreme)) structureEvent = null;
+        }
+      }
+
       let dir = 'NEUTRAL';
-      if (structureEvent) dir = structureEvent.type;
-      else if (sweepEvent) dir = sweepEvent.type === 'BULLISH_SSL' ? 'BULLISH' : 'BEARISH';
-      else {
-        const dC = bars[bars.length - 1].close - bars[Math.max(0, bars.length - 12)].close;
-        if (dC > atr * 0.9) dir = 'BULLISH';
-        else if (dC < -atr * 0.9) dir = 'BEARISH';
+      const sweepDir = sweepEvent && (sweepEvent.type === 'BULLISH_SSL' ? 'BULLISH' : 'BEARISH');
+      if (structureEvent && (!sweepEvent || structureEvent.bar.index >= sweepEvent.bar.index)) {
+        dir = structureEvent.type;
+        if (sweepDir !== dir) sweepEvent = null;
+      } else if (sweepEvent) {
+        dir = sweepDir;
+        if (structureEvent && structureEvent.type !== dir) structureEvent = null;
+      }
+
+      // Ensure dir agrees with the latest impulsive leg rather than a stale break
+      const recentLeg = bars.slice(-6);
+      if (recentLeg.length >= 2) {
+        const legMove = recentLeg[recentLeg.length - 1].close - recentLeg[0].open;
+        const strongImpulses = recentLeg.filter((b) => Math.abs(b.close - b.open) >= avgBody * impM);
+        const lastImpulse = strongImpulses.length ? strongImpulses[strongImpulses.length - 1] : null;
+        if (lastImpulse && Math.abs(legMove) >= atr * 0.9) {
+          const legDir = lastImpulse.bullish ? 'BULLISH' : 'BEARISH';
+          if (dir !== legDir) {
+            dir = legDir;
+            if (structureEvent && structureEvent.type !== dir) structureEvent = null;
+            if (sweepEvent && ((sweepEvent.type === 'BULLISH_SSL' ? 'BULLISH' : 'BEARISH') !== dir)) sweepEvent = null;
+          }
+        }
       }
 
       let orderBlock = null;
@@ -1544,11 +1593,6 @@
         ctx.fillRect(x1, Math.min(yEn, yTp), boxW, Math.abs(yTp - yEn));
         ctx.fillStyle = 'rgba(244, 63, 94, 0.18)';
         ctx.fillRect(x1, Math.min(yEn, ySl), boxW, Math.abs(ySl - yEn));
-
-        const cp = res.computedPrices;
-        const tpLbl = cp ? `TP ${cp.tp}` : `TP 1:${parseFloat(rrSelect.value).toFixed(1)}`;
-        const enLbl = cp ? `EN ${cp.entry}` : 'ENTRY';
-        const slLbl = cp ? `SL ${cp.sl}` : 'SL';
 
         ctx.strokeStyle = '#10B981'; ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.moveTo(res.roi.left, yTp); ctx.lineTo(x2, yTp); ctx.stroke();
