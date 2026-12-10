@@ -369,12 +369,24 @@
       border-bottom: 1px solid rgba(255,255,255,0.22);
     }
     [data-theme="ios-liquid"] :is(.scanner-bay, .result-card, .history-card, .sw) {
-      background: rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(26px) saturate(185%);
       -webkit-backdrop-filter: blur(26px) saturate(185%);
       border: 1px solid rgba(255, 255, 255, 0.28);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.48), inset 0 -1px 0 rgba(255,255,255,0.08), 0 18px 42px rgba(2,6,23,0.42);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.52), inset 0 -1px 0 rgba(255,255,255,0.10), 0 18px 42px rgba(2,6,23,0.36);
       border-radius: 26px;
+    }
+    [data-theme="ios-liquid"] .scanner-bay {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(10px) saturate(150%);
+      -webkit-backdrop-filter: blur(10px) saturate(150%);
+    }
+    [data-theme="ios-liquid"] .stage {
+      background: transparent !important;
+    }
+    [data-theme="ios-liquid"] .stage::before,
+    [data-theme="ios-liquid"] .stage::after {
+      opacity: 0.28;
     }
     [data-theme="ios-liquid"] :is(.ticket-box, .steps-box, .edge-box, .chip-quickbar, .control-group, .metric-cell) {
       background: rgba(255, 255, 255, 0.08);
@@ -982,8 +994,34 @@
       const G = new THREE.Group();
       S.add(G);
       const metal = () => new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.2 });
-      const core = new THREE.Mesh(new THREE.SphereGeometry(1.25, 64, 64), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.16 }));
+      const stdCoreMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.16 });
+      const liquidMat = new THREE.MeshPhysicalMaterial({
+        color: 0xdff6ff,
+        metalness: 0.08,
+        roughness: 0.03,
+        transmission: 0.90,
+        ior: 1.48,
+        thickness: 1.9,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.02,
+        iridescence: 1.0,
+        iridescenceIOR: 1.38,
+        iridescenceThicknessRange: [180, 620],
+        envMapIntensity: 2.3,
+        transparent: true,
+        opacity: 0.96
+      });
+      const core = new THREE.Mesh(new THREE.SphereGeometry(1.25, 64, 64), stdCoreMat);
       G.add(core);
+      const liquidInner = new THREE.Mesh(
+        new THREE.SphereGeometry(0.68, 48, 48),
+        new THREE.MeshStandardMaterial({
+          color: 0x38bdf8, emissive: 0x7c3aed, emissiveIntensity: 0.85,
+          metalness: 0.85, roughness: 0.08, transparent: true, opacity: 0.88
+        })
+      );
+      liquidInner.visible = false;
+      G.add(liquidInner);
       const wire = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1.4, 2)), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 }));
       G.add(wire);
 
@@ -1082,30 +1120,35 @@
 
       updateSceneTheme = c => {
         kind = c.kind;
+        core.material = kind === "liquid" ? liquidMat : stdCoreMat;
         const m = core.material;
         core.geometry = kind === "gem" ? gem : smooth;
         core.scale.setScalar(1);
-        m.flatShading = kind === "gem";
-        m.roughness = kind === "ferro" ? 0.04 : kind === "liquid" ? 0.05 : kind === "gem" ? 0.28 : 0.16;
-        m.metalness = 1;
-        m.emissive.set(kind === "gem" ? 0x3a1200 : kind === "neon" ? c.c : 0x000000);
-        m.emissiveIntensity = kind === "neon" ? 0.12 : 1;
+        if (kind !== "liquid") {
+          m.flatShading = kind === "gem";
+          m.roughness = kind === "ferro" ? 0.04 : kind === "gem" ? 0.28 : 0.16;
+          m.metalness = 1;
+          m.emissive.set(kind === "gem" ? 0x3a1200 : kind === "neon" ? c.c : 0x000000);
+          m.emissiveIntensity = kind === "neon" ? 0.12 : 1;
+          m.color.set(c.c);
+          if (kind === "neon") m.color.multiplyScalar(0.12);
+        }
         m.needsUpdate = true;
-        wire.visible = kind !== "ferro";
-        wire.material.opacity = kind === "neon" ? 1 : kind === "liquid" ? 0.12 : 0.3;
-        m.color.set(c.c);
-        if (kind === "neon") m.color.multiplyScalar(0.12);
+        liquidInner.visible = kind === "liquid";
+        wire.visible = kind !== "ferro" && kind !== "liquid";
+        wire.material.opacity = kind === "neon" ? 1 : 0.3;
         wire.material.color.set(c.w);
         pts.material.color.set(c.d);
-        rings.forEach(m => { m.visible = kind !== "ferro"; m.material.color.set(c.r); m.userData.n.material.color.set(c.d); });
+        rings.forEach(rm => { rm.visible = kind !== "ferro"; rm.material.color.set(c.r); rm.userData.n.material.color.set(c.d); });
         bubble.visible = kind === "ferro";
         U.c.value.setRGB(...c.o);
         orb.material.blending = c.a ? THREE.AdditiveBlending : THREE.NormalBlending;
-        L1.color.set(kind === "ferro" ? 0x22d3ee : c.l);
-        L1.intensity = kind === "ferro" ? 2.4 : 1.3;
-        L2.color.set(kind === "ferro" ? 0xc084fc : c.l);
-        L2.intensity = kind === "ferro" ? 2.2 : 0.9;
-        L3.intensity = kind === "ferro" ? 1.5 : 0;
+        L1.color.set(kind === "ferro" ? 0x22d3ee : kind === "liquid" ? 0x7dd3fc : c.l);
+        L1.intensity = kind === "ferro" ? 2.4 : kind === "liquid" ? 2.6 : 1.3;
+        L2.color.set(kind === "ferro" ? 0xc084fc : kind === "liquid" ? 0xf472b6 : c.l);
+        L2.intensity = kind === "ferro" ? 2.2 : kind === "liquid" ? 2.2 : 0.9;
+        L3.color.set(kind === "liquid" ? 0x34d399 : 0x34d399);
+        L3.intensity = (kind === "ferro" || kind === "liquid") ? 1.6 : 0;
       };
       updateSceneTheme(TH[curTheme]);
 
@@ -1158,10 +1201,26 @@
         jvx += ax * dt; jvy += ay * dt;
         jx = Math.max(-0.45, Math.min(0.45, jx + jvx * dt));
         jy = Math.max(-0.45, Math.min(0.45, jy + jvy * dt));
+        if (kind === "liquid") {
+          const h1 = (t * 0.065) % 1;
+          const h2 = (t * 0.065 + 0.36) % 1;
+          hue.setHSL(h1, 0.85, 0.76);
+          liquidMat.color.copy(hue);
+          L1.color.setHSL(h1, 0.92, 0.68);
+          L2.color.setHSL(h2, 0.92, 0.68);
+          U.c.value.setHSL(h1, 0.88, 0.66);
+          liquidInner.material.color.setHSL(h2, 0.9, 0.62);
+          liquidInner.material.emissive.setHSL(h1, 0.85, 0.45);
+          liquidInner.rotation.y += dt * 0.9;
+          liquidInner.rotation.x += dt * 0.5;
+          const isc = 1 + Math.sin(t * 2.2) * 0.07 + burst * 0.2 + voiceAmp * 0.4;
+          liquidInner.scale.set(isc, isc * (1 + jy * 0.25), isc * (1 + jx * 0.25));
+          liquidInner.position.set(jx * 0.14, jy * 0.14, 0);
+        }
         if (onScreen) {
           if (kind === "ferro") ferroWobble(burst * 0.35 + voiceAmp * 1.4, jx, jy, t);
           else if (kind === "gem") core.scale.setScalar(1 + burst * 0.22 + voiceAmp * 0.35);
-          else wobble((kind === "liquid" ? 0.08 : 0) + burst * 0.2 + voiceAmp, t);
+          else wobble((kind === "liquid" ? 0.085 : 0) + burst * 0.22 + voiceAmp, t);
         }
         if (bubble.visible) {
           BU.t.value = t; BU.jx.value = jx; BU.jy.value = jy;
