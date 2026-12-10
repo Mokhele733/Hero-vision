@@ -358,6 +358,53 @@
     .pairs span.on { color: var(--fg); border-color: var(--acc); box-shadow: 0 0 14px var(--glow); }
     .side-drawer .sw { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; }
     .side-drawer > * { flex-shrink: 0; }
+
+    /* ---------- Ready-to-Copy Ticket & 4-Step Breakdown (v7.1) ---------- */
+    .ticket-box, .steps-box {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+      padding: 13px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .ticket-head, .steps-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ticket-title, .steps-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--mut); }
+    .copy-all-btn {
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--card);
+      color: var(--fg); font-size: 10px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
+    }
+    .copy-all-btn.copied { background: var(--acc); color: var(--on); border-color: var(--acc); }
+    .copy-list { display: flex; flex-direction: column; gap: 8px; }
+    .copy-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); gap: 10px;
+    }
+    .copy-row.highlight { border-color: var(--acc); box-shadow: 0 0 14px color-mix(in srgb, var(--acc) 16%, transparent); }
+    .copy-row.sl-row { border-left: 3px solid #f43f5e; }
+    .copy-row.tp-row { border-left: 3px solid #10b981; }
+    .copy-row.en-row { border-left: 3px solid var(--acc); }
+    .copy-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .copy-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mut); }
+    .copy-label.en { color: var(--acc); }
+    .copy-label.sl { color: #f43f5e; }
+    .copy-label.tp { color: #10b981; }
+    .copy-value { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--fg); }
+    .copy-sub { font-size: 11px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .copy-btn {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--acc); background: transparent; color: var(--acc);
+      font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
+      min-width: 78px; flex-shrink: 0; transition: all 0.15s ease;
+    }
+    .copy-btn.copied { background: var(--acc); color: var(--on); }
+    .steps-list { display: flex; flex-direction: column; gap: 10px; }
+    .step-item { display: flex; gap: 10px; align-items: flex-start; }
+    .step-num {
+      width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0; margin-top: 1px;
+      background: color-mix(in srgb, var(--acc) 16%, transparent);
+      border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
+      color: var(--acc); font-size: 11px; font-weight: 800; display: grid; place-items: center;
+    }
+    .step-body { display: flex; flex-direction: column; gap: 2px; }
+    .step-heading { font-size: 12px; font-weight: 800; color: var(--fg); }
+    .step-desc { font-size: 11.5px; line-height: 1.42; color: var(--mut); }
+    .step-desc strong { color: var(--fg); font-weight: 700; }
   </style>
 </head>
 <body>
@@ -471,6 +518,46 @@
           <button class="refine-pill" data-mode="fvg">FVG 50%</button>
           <button class="refine-pill" data-mode="market">MARKET</button>
         </div>
+      </div>
+
+      <div class="ticket-box" id="ticketBox">
+        <div class="ticket-head">
+          <span class="ticket-title">Ready-to-Copy Trade Levels</span>
+          <button type="button" class="copy-all-btn" id="copyAllBtn">Copy All</button>
+        </div>
+        <div class="copy-list">
+          <div class="copy-row highlight en-row">
+            <div class="copy-meta">
+              <span class="copy-label en">Entry Price</span>
+              <span class="copy-value" id="ticketEntryVal">—</span>
+              <span class="copy-sub" id="ticketEntrySub">Waiting for scan</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy-key="entry">Copy</button>
+          </div>
+          <div class="copy-row sl-row">
+            <div class="copy-meta">
+              <span class="copy-label sl">Stop Loss (SL)</span>
+              <span class="copy-value" id="ticketSlVal">—</span>
+              <span class="copy-sub" id="ticketSlSub">Protected swing invalidation</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy-key="sl">Copy</button>
+          </div>
+          <div class="copy-row tp-row">
+            <div class="copy-meta">
+              <span class="copy-label tp">Take Profit (TP)</span>
+              <span class="copy-value" id="ticketTpVal">—</span>
+              <span class="copy-sub" id="ticketTpSub">Projected R:R target</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy-key="tp">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="steps-box" id="stepsBox">
+        <div class="steps-head">
+          <span class="steps-title">How Hero Vision Got This Setup</span>
+        </div>
+        <div class="steps-list" id="stepsList"></div>
       </div>
 
       <div class="metrics-grid">
@@ -1159,6 +1246,106 @@
       res.entryTag = entryTag;
     }
 
+    let ticketCopyStrings = { entry: '', sl: '', tp: '', all: '' };
+
+    function copyTextSync(text) {
+      let ok = false;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;font-size:16px;';
+        document.body.appendChild(ta);
+        ta.focus({ preventScroll: true });
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) {}
+      if (navigator.clipboard && window.isSecureContext) {
+        try { navigator.clipboard.writeText(text).catch(() => {}); ok = true; } catch (_) {}
+      }
+      return ok;
+    }
+
+    function markCopied(btn, resetLabel, ok = true) {
+      btn.classList.toggle('copied', ok);
+      btn.textContent = ok ? 'Copied ✓' : 'Copy failed';
+      if (ok && navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.textContent = resetLabel;
+      }, 1400);
+    }
+
+    document.querySelectorAll('#ticketBox .copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = ticketCopyStrings[btn.dataset.copyKey];
+        if (!val) return;
+        markCopied(btn, 'Copy', copyTextSync(val));
+      });
+    });
+
+    document.getElementById('copyAllBtn').addEventListener('click', (e) => {
+      if (!ticketCopyStrings.all) return;
+      markCopied(e.currentTarget, 'Copy All', copyTextSync(ticketCopyStrings.all));
+    });
+
+    function renderScanSteps(a) {
+      const list = document.getElementById('stepsList');
+      if (!list || !a) return;
+      const o = a.ocrData || {};
+      const m = o.axisModel;
+      const sym = o.detectedSymbol;
+      const tf = o.detectedTf;
+      const pair = sym ? `<strong>${sym}</strong>${tf ? ` (${tf})` : ''}` : 'the chart';
+      const bullCount = a.bars.filter((b) => b.bullish === true).length;
+      const bearCount = a.bars.filter((b) => b.bullish === false).length;
+      const cp = a.computedPrices;
+      const rr = parseFloat(rrSelect.value).toFixed(1);
+      const neutral = a.direction === 'NEUTRAL' || !a.levels;
+      const bull = a.direction === 'BULLISH';
+
+      const digits = m ? (SYMBOL_SPECS[sym] ? SYMBOL_SPECS[sym].digits : m.digits) : 2;
+      const s1 = m
+        ? `OCR read ${pair}, calibrated <strong>${m.count} right-axis price ticks</strong>${o.live ? ` with live price pill at <strong>${o.live.price.toFixed(digits)}</strong>` : ''}, and segmented <strong>${a.bars.length} candlesticks</strong> (${bullCount} bullish, ${bearCount} bearish).`
+        : `Segmented <strong>${a.bars.length} candlesticks</strong> (${bullCount} bullish, ${bearCount} bearish) on ${pair}. Right-axis numbers were cropped or unreadable, so relative chart coordinates were used.`;
+
+      const s2 = `Mapped the visible dealing range and <strong>50% Equilibrium</strong> (${a.zoneLabel}), scanning swing highs/lows for liquidity: <strong>${a.sweepLabel}</strong>.`;
+
+      const s3 = neutral
+        ? `Recent impulse displacement did not confirm a clean shift (<strong>${a.structureLabel}</strong>), so Hero Vision is holding a <strong>NEUTRAL</strong> bias (${a.confidence}% SMC score).`
+        : `Evaluated recent impulse displacement against ATR to confirm <strong>${a.structureLabel}</strong>, establishing a <strong>${a.direction}</strong> bias (${a.confidence}% SMC score).`;
+
+      const slDirNote = bull
+        ? 'below the protected swing low + 0.35x ATR buffer'
+        : 'above the protected swing high + 0.35x ATR buffer';
+
+      const s4 = neutral
+        ? 'No Entry, Stop Loss or Take Profit generated. Wait for a cleaner structure shift before taking a trade.'
+        : cp
+          ? `Anchored Entry at <strong>${cp.entry}</strong> (${a.entryTag}), placed Stop Loss at <strong>${cp.sl}</strong> (${slDirNote}), and projected Take Profit at <strong>${cp.tp}</strong> for a <strong>1 : ${rr} R:R</strong> target.`
+          : `Selected <strong>${a.entryTag}</strong> for Entry, placed Stop Loss ${slDirNote}, and projected Take Profit at <strong>1 : ${rr} R:R</strong> on the chart overlay.`;
+
+      const steps = [
+        { title: 'Symbol, Timeframe & Axis Calibration', desc: s1 },
+        { title: 'Dealing Range & Liquidity Scan', desc: s2 },
+        { title: 'Market Structure Shift (BOS / CHoCH)', desc: s3 },
+        { title: 'POI Refinement & Entry / SL / TP Math', desc: s4 }
+      ];
+
+      list.innerHTML = steps.map((st, idx) => `
+        <div class="step-item">
+          <div class="step-num">${idx + 1}</div>
+          <div class="step-body">
+            <div class="step-heading">${st.title}</div>
+            <div class="step-desc">${st.desc}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function recalculateTicket() {
       const a = lastScanState; if (!a) return;
       const o = a.ocrData, m = o && o.axisModel;
@@ -1169,7 +1356,32 @@
         const px = (pct) => (m.slope * (maxPx - (pct / 100) * span) * k + m.intercept).toFixed(digits);
         a.computedPrices = { entry: o.live && a.levels.entry === a.lastClosePct ? o.live.price.toFixed(digits) : px(a.levels.entry), sl: px(a.levels.sl), tp: px(a.levels.tp) };
       }
+
+      const cp = a.computedPrices;
+      const noSetup = !a.levels;
+      const rr = parseFloat(rrSelect.value).toFixed(1);
+      const sym = (o && o.detectedSymbol) || 'SETUP';
+      const tf = (o && o.detectedTf) || 'SMC';
+      const unavailable = noSetup ? '—' : 'Axis N/A';
+
+      document.getElementById('ticketEntryVal').textContent = cp ? cp.entry : unavailable;
+      document.getElementById('ticketEntrySub').textContent = a.entryTag || 'Auto POI';
+
+      document.getElementById('ticketSlVal').textContent = cp ? cp.sl : unavailable;
+      document.getElementById('ticketSlSub').textContent = noSetup
+        ? 'No valid setup'
+        : a.direction === 'BULLISH' ? 'Below protected swing low + 0.35x ATR' : 'Above protected swing high + 0.35x ATR';
+
+      document.getElementById('ticketTpVal').textContent = cp ? cp.tp : unavailable;
+      document.getElementById('ticketTpSub').textContent = noSetup ? 'No valid setup' : `1 : ${rr} R:R target`;
+
+      ticketCopyStrings = cp
+        ? { entry: cp.entry, sl: cp.sl, tp: cp.tp, all: `${sym} (${tf}) ${a.direction}\nEntry: ${cp.entry}\nSL: ${cp.sl}\nTP: ${cp.tp}` }
+        : { entry: '', sl: '', tp: '', all: '' };
+
       document.getElementById('priceNote').textContent = m ? '' : "Couldn't read the price scale, so the labels have no prices. Try a clearer screenshot.";
+
+      renderScanSteps(a);
       renderOverlayCanvas(a, showOverlay);
     }
 
