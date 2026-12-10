@@ -1441,6 +1441,52 @@
       return ocrWorkerPromise;
     }
 
+    // MT5 draws a narrow, neutral separator between the plot and its prices.
+    // Require persistent contrast to its right so dark/light grids don't look like the edge.
+    function findChartAxisEdge(data, w, h) {
+      const a = Math.round(w * 0.70), b = Math.round(w * 0.94);
+      let best = null, bestScore = 0.56;
+      for (let x = a; x <= b; x++) {
+        let hits = 0, rows = 0;
+        for (let y = Math.round(h * 0.19); y < h * 0.82; y += 3) {
+          const i = (y * w + x) * 4, j = i + 4 * Math.max(3, Math.round(w * 0.008));
+          const hi = Math.max(data[i], data[i + 1], data[i + 2]);
+          const lo = Math.min(data[i], data[i + 1], data[i + 2]);
+          const right = (data[j] + data[j + 1] + data[j + 2]) / 3;
+          if (hi - lo < 24 && Math.abs((hi + lo) / 2 - right) >= 19) hits++;
+          rows++;
+        }
+        if (hits / rows > bestScore) { best = x; bestScore = hits / rows; }
+      }
+      return best;
+    }
+
+    function fitScreenshotAxis(points, height) {
+      const sorted = points.filter((p) => Number.isFinite(p.y) && p.price > 0 && Number.isFinite(p.price))
+        .sort((a, b) => a.y - b.y);
+      let best = null;
+      for (let i = 0; i < sorted.length; i++) for (let j = i + 1; j < sorted.length; j++) {
+        const a = sorted[i], b = sorted[j], spread = b.y - a.y;
+        if (spread < height * 0.13 || a.dec !== b.dec || b.price >= a.price) continue;
+        const slope = (b.price - a.price) / spread;
+        const intercept = a.price - slope * a.y;
+        const tolerance = Math.max(10 ** -a.dec * 1.1, -slope * Math.max(3, height * 0.004));
+        const inliers = sorted.filter((p, k) => p.dec === a.dec &&
+          (k === 0 || p.y - sorted[k - 1].y > height * 0.008) &&
+          Math.abs(slope * p.y + intercept - p.price) <= tolerance);
+        if (inliers.length < 3 || inliers.at(-1).y - inliers[0].y < height * 0.13) continue;
+        const error = inliers.reduce((n, p) => n + Math.abs(slope * p.y + intercept - p.price) / tolerance, 0);
+        if (!best || inliers.length > best.inliers.length ||
+            (inliers.length === best.inliers.length && error < best.error)) best = { inliers, error };
+      }
+      if (!best || best.inliers.length < Math.ceil(sorted.length * 0.5)) return null;
+      const good = best.inliers, n = good.length;
+      const my = good.reduce((t, p) => t + p.y, 0) / n, mp = good.reduce((t, p) => t + p.price, 0) / n;
+      const slope = good.reduce((t, p) => t + (p.y - my) * (p.price - mp), 0) /
+        good.reduce((t, p) => t + (p.y - my) ** 2, 0);
+      return { slope, intercept: mp - slope * my, count: n, digits: good[0].dec };
+    }
+
     async function extractOcrAxisData(source, closeY) {
       try {
         const worker = await Promise.race([
@@ -1452,10 +1498,11 @@
         const w = source.width, h = source.height;
         const isPortrait = h > w;
 
-        // Patch 1: Narrow axisX so candlesticks never bleed into the price-axis OCR crop
-        const axisX = Math.round(w * (isPortrait ? 0.84 : 0.89));
+        const src = source.getContext('2d');
+        const edge = findChartAxisEdge(src.getImageData(0, 0, w, h).data, w, h);
+        const axisX = edge === null ? Math.round(w * (isPortrait ? 0.76 : 0.86)) : edge + 1;
         const axisW = w - axisX;
-        const raw = source.getContext('2d').getImageData(axisX, 0, axisW, h).data;
+        const raw = src.getImageData(axisX, 0, axisW, h).data;
         // grey = brightest channel, so dark blue/purple digits still count as bright
         const val = (i) => Math.max(raw[i], raw[i + 1], raw[i + 2]);
         const lumAt = (i) => 0.299 * raw[i] + 0.587 * raw[i + 1] + 0.114 * raw[i + 2];
@@ -1475,34 +1522,27 @@
           bx.drawImage(small, 10, 10, axisW * scale, hh * scale);
           return big;
         };
-        // inverted + thresholded: black text on white
-        const column = paint(0, h, (i) => (dark ? 255 - val(i) < 255 - Math.max(80, bg + 55) : val(i) < bg - 70), 2);
+        const axisTop = Math.round(h * 0.10), axisEnd = Math.round(h * 0.87);
+        const solidRows = new Uint8Array(h);
+        for (let y = axisTop; y < axisEnd; y++) {
+          let changed = 0;
+          for (let x = 0; x < axisW; x += 2) if (Math.abs(val((y * axisW + x) * 4) - bg) > 60) changed++;
+          solidRows[y] = changed > axisW * 0.25;
+        }
+        const isAxisInk = (i) => !solidRows[Math.floor(i / (axisW * 4))] &&
+          (dark ? val(i) >= Math.max(70, bg + 48) : val(i) < bg - 55 || lumAt(i) < bg - 85);
+        const column = paint(axisTop, axisEnd - axisTop, isAxisInk, 2);
         await worker.setParameters({ tessedit_char_whitelist: '0123456789.', tessedit_pageseg_mode: '6' });
         const res = await worker.recognize(column);
         const points = [];
         for (const wd of res.data.words || []) {
           const t = wd.text.trim();
-          const y = ((wd.bbox.y0 + wd.bbox.y1) / 2 - 10) / 2;
-          if (/^\d{1,6}\.\d{1,5}$/.test(t) && y > h * 0.08 && y < h * 0.9) points.push({ y, price: +t, dec: t.split('.')[1].length });
-        }
-
-        // robust linear fit: median slope ignores misread ticks
-        const median = (a) => a.sort((p, q) => p - q)[a.length >> 1];
-        let axisModel = null;
-        if (points.length >= 3) {
-          points.sort((a, b) => a.y - b.y);
-          const slopes = [];
-          points.forEach((p, i) => points.slice(i + 1).forEach((q) => { if (q.y - p.y > 8) slopes.push((q.price - p.price) / (q.y - p.y)); }));
-          const m0 = slopes.length ? median(slopes) : 0;
-          if (m0 < 0) {
-            const c0 = median(points.map((p) => p.price - m0 * p.y));
-            const good = points.filter((p) => Math.abs(m0 * p.y + c0 - p.price) <= -m0 * 8);
-            if (good.length >= 3) {
-              const top = good[0], bot = good[good.length - 1], slope = (bot.price - top.price) / (bot.y - top.y);
-              axisModel = { slope, intercept: top.price - slope * top.y, count: good.length, digits: Math.min(5, median(good.map((p) => p.dec))) };
-            }
+          const y = axisTop + ((wd.bbox.y0 + wd.bbox.y1) / 2 - 10) / 2;
+          if (/^\d{1,6}\.\d{1,5}$/.test(t) && y > axisTop && y < axisEnd) {
+            points.push({ y, price: Number(t), dec: t.split('.')[1].length });
           }
         }
+        const axisModel = fitScreenshotAxis(points, h);
 
         // Patch 2: Highlighted live-price box with luminance contrast (> 55) for cyan/light-blue MT5 pills
         let live = null;
@@ -1513,19 +1553,27 @@
             if (y < h) for (let x = 0; x < axisW; x += 2) if (Math.abs(val((y * axisW + x) * 4) - bg) > 60) n++;
             const solid = n > axisW * 0.5 * 0.5;
             if (solid && start < 0) start = y;
-            if (!solid && start >= 0) { if (y - start >= 10 && y - start <= h * 0.04) boxes.push({ y0: start, hh: y - start }); start = -1; }
+            if (!solid && start >= 0) { if (y - start >= h * 0.012 && y - start <= h * 0.065) boxes.push({ y0: start, hh: y - start }); start = -1; }
           }
           boxes.sort((a, b) => Math.abs(a.y0 + a.hh / 2 - closeY) - Math.abs(b.y0 + b.hh / 2 - closeY));
           await worker.setParameters({ tessedit_pageseg_mode: '7' });
           for (const bx of boxes.slice(0, 3)) {
-            const sampleCol = Math.min(axisW - 2, 4);
-            const row = ((bx.y0 + 2) * axisW + sampleCol) * 4;
-            const fillLum = lumAt(row);
-            const text = (i) => Math.abs(lumAt(i) - fillLum) > 55 && Math.abs(val(i) - bg) > 30;
-            const out = await worker.recognize(paint(bx.y0, bx.hh, text, 4));
-            const found = out.data.text.replace(/\s/g, '').match(/\d{1,6}\.\d{1,5}/);
-            const y = bx.y0 + bx.hh / 2;
-            if (found && Math.abs(+found[0] - (axisModel.slope * y + axisModel.intercept)) <= -axisModel.slope * 14) { live = { y, price: +found[0] }; break; }
+            const sampleCol = Math.round(axisW * 0.78);
+            const fillLum = lumAt(((bx.y0 + Math.floor(bx.hh * 0.7)) * axisW + sampleCol) * 4);
+            const text = (i) => {
+              const x = (i / 4) % axisW;
+              const lum = lumAt(i);
+              return x > axisW * 0.032 && x < axisW * 0.97 &&
+                (fillLum > 128 ? lum < fillLum - 55 : lum > fillLum + 55);
+            };
+            const top = bx.y0 + Math.round(bx.hh * 0.10);
+            const out = await worker.recognize(paint(top, Math.round(bx.hh * 0.45), text, 3));
+            const found = out.data.text.trim().match(/^\d{1,6}\.\d{1,5}$/);
+            if (!found || found[0].split('.')[1].length !== axisModel.digits) continue;
+            const price = Number(found[0]), y = (price - axisModel.intercept) / axisModel.slope;
+            const pad = Math.max(4, Math.round(h * 0.007));
+            if (y >= bx.y0 - pad && y <= bx.y0 + bx.hh + pad &&
+                Math.abs(y - closeY) <= h * 0.07) { live = { y, price }; break; }
           }
         }
         await worker.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' });
@@ -1543,34 +1591,7 @@
         const tfMatch = hdrText.match(/\b(M1|M5|M15|M30|H1|H4|D1)\b/);
         if (tfMatch) detectedTf = tfMatch[1];
 
-        let ocrRescued = false;
-        if ((!axisModel || !detectedSymbol) && typeof getGeminiKey === 'function' && getGeminiKey()) {
-          const rescued = await rescueOcrWithGemini(source, w, h, axisX, axisW, !axisModel, !detectedSymbol);
-          if (rescued) {
-            if (!detectedSymbol && rescued.symbol) {
-              detectedSymbol = resolveSymbolFromHeader(rescued.symbol) || String(rescued.symbol).toUpperCase().replace(/[^A-Z0-9_]/g, '') || null;
-            }
-            if (!detectedTf && rescued.timeframe) {
-              const tfRes = String(rescued.timeframe).toUpperCase().match(/\b(M1|M5|M15|M30|H1|H4|D1)\b/);
-              if (tfRes) detectedTf = tfRes[1];
-            }
-            if (!axisModel && Number.isFinite(rescued.top_price) && Number.isFinite(rescued.bottom_price) && rescued.top_price > rescued.bottom_price) {
-              const yTop = h * 0.08, yBot = h * 0.90;
-              const slope = (rescued.bottom_price - rescued.top_price) / (yBot - yTop);
-              const intercept = rescued.top_price - slope * yTop;
-              const decTop = (String(rescued.top_price).split('.')[1] || '').length;
-              const decBot = (String(rescued.bottom_price).split('.')[1] || '').length;
-              axisModel = { slope, intercept, count: 2, digits: Math.min(5, Math.max(2, decTop, decBot)) };
-              if (Number.isFinite(rescued.live_price) && rescued.live_price <= rescued.top_price && rescued.live_price >= rescued.bottom_price) {
-                const liveY = (rescued.live_price - intercept) / slope;
-                live = { y: liveY, price: rescued.live_price };
-              }
-              ocrRescued = true;
-            }
-          }
-        }
-
-        return { axisModel, live, detectedSymbol, detectedTf, origHeight: h, ocrRescued };
+        return { axisModel, live, detectedSymbol, detectedTf, origHeight: h, ocrRescued: false };
       } catch (e) {
         return null;
       }
@@ -1584,6 +1605,12 @@
       primeSpeechEngine();
       const img = new Image();
       img.onload = () => { URL.revokeObjectURL(img.src); executeVisionScan(img); };
+      img.onerror = () => {
+        URL.revokeObjectURL(img.src);
+        document.getElementById('sphereStatusText').textContent = 'Could not open image. Try an MT5 PNG or JPEG.';
+        document.getElementById('resultCard').classList.remove('visible');
+        lastScanState = null;
+      };
       img.src = URL.createObjectURL(file);
       fileInput.value = '';
     };
@@ -1672,7 +1699,7 @@
       document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
       triggerEdgeSummary(a, true);
       const cp = a.computedPrices;
-      if (!isSample) saveHistory({
+      if (!isSample && a.bars.length >= 8) saveHistory({
         bias: a.bias, structure: `${sym || 'Unknown pair'} • ${a.structureLabel}`, confidence: a.confidence,
         date: new Date().toLocaleDateString([], { day: 'numeric', month: 'short' }),
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -1682,6 +1709,10 @@
     function lightPair(sym) {
       document.querySelectorAll('.pairs span').forEach((c) => c.classList.toggle('on', c.textContent === sym));
       document.getElementById('detectedSymbolBadge').textContent = sym || 'Standby';
+    }
+
+    function hasBreachedExtreme(bars, index, level, side) {
+      return bars.slice(index + 1).some((b) => side === 'low' ? b.low < level : b.high > level);
     }
 
     function applyRefinedLevels(res) {
@@ -1714,11 +1745,11 @@
       let sl;
       const sw = res.sweepEvent;
       if (dir === 'BULLISH') {
-        const lows = [res.swingsLow.filter((p) => p.low < entry).pop()?.low, ob?.bottom, sw?.bar.low].filter((v) => v < entry);
+        const lows = [res.swingsLow.filter((p) => p.low < entry && !hasBreachedExtreme(res.bars, p.index, p.low, 'low')).pop()?.low, ob?.bottom, sw?.bar.low].filter((v) => v < entry);
         const base = lows.length ? Math.min(...lows) : Math.min(...win.map((b) => b.low));
         sl = Math.min(base - atr * 0.35, entry - atr * 0.65);
       } else {
-        const highs = [res.swingsHigh.filter((p) => p.high > entry).pop()?.high, ob?.top, sw?.bar.high].filter((v) => v > entry);
+        const highs = [res.swingsHigh.filter((p) => p.high > entry && !hasBreachedExtreme(res.bars, p.index, p.high, 'high')).pop()?.high, ob?.top, sw?.bar.high].filter((v) => v > entry);
         const base = highs.length ? Math.max(...highs) : Math.max(...win.map((b) => b.high));
         sl = Math.max(base + atr * 0.35, entry + atr * 0.65);
       }
@@ -2154,8 +2185,14 @@
       if (m && a.levels && a.bars.length) {
         const k = o.origHeight / a.offCanvas.height, { minPx, maxPx } = a.bars[0], span = Math.max(10, maxPx - minPx);
         const digits = SYMBOL_SPECS[o.detectedSymbol] ? SYMBOL_SPECS[o.detectedSymbol].digits : m.digits;
-        const px = (pct) => (m.slope * (maxPx - (pct / 100) * span) * k + m.intercept).toFixed(digits);
-        a.computedPrices = { entry: o.live && a.levels.entry === a.lastClosePct ? o.live.price.toFixed(digits) : px(a.levels.entry), sl: px(a.levels.sl), tp: px(a.levels.tp) };
+        const px = (pct) => m.slope * (maxPx - (pct / 100) * span) * k + m.intercept;
+        const rawEntry = o.live && a.levels.entry === a.lastClosePct ? o.live.price : px(a.levels.entry);
+        const values = [rawEntry, px(a.levels.sl), px(a.levels.tp)];
+        if (values.every((v) => Number.isFinite(v) && v > 0)) {
+          const [entry, sl, tp] = values.map((v) => v.toFixed(digits));
+          const ordered = a.direction === 'BULLISH' ? +sl < +entry && +entry < +tp : +tp < +entry && +entry < +sl;
+          if (ordered) a.computedPrices = { entry, sl, tp };
+        }
       }
 
       const cp = a.computedPrices;
@@ -2180,9 +2217,12 @@
         ? { entry: cp.entry, sl: cp.sl, tp: cp.tp, all: `${sym} (${tf}) ${a.direction}\nEntry: ${cp.entry}\nSL: ${cp.sl}\nTP: ${cp.tp}` }
         : { entry: '', sl: '', tp: '', all: '' };
 
-      document.getElementById('priceNote').textContent = m
-        ? (o && o.ocrRescued ? 'Price scale rescued via Gemini Vision.' : '')
-        : "Couldn't read the price scale, so the labels have no prices. Try a clearer screenshot.";
+      const note = a.bars.length < 8
+        ? 'Not enough candles found. Use a full MT5 chart screenshot showing the candles and right-hand price scale.'
+        : !m
+          ? 'Price scale unreadable. Use an uncropped screenshot with at least three clear price labels on the right.'
+          : a.levels && !cp ? 'Numeric levels could not be verified for this screenshot.' : '';
+      document.getElementById('priceNote').textContent = note;
 
       if (typeof refreshLocalEdgeSummaryIfFallback === 'function') refreshLocalEdgeSummaryIfFallback(a);
       renderScanSteps(a);
@@ -2192,7 +2232,7 @@
     /* ---------- Chart Segmentation & SMC Math Engine ---------- */
     function analyzeChartImage(source) {
       const isPortrait = source.height > source.width;
-      const targetW = isPortrait ? 480 : 680;
+      const targetW = Math.min(source.width, isPortrait ? 840 : 980);
       const scale = targetW / source.width;
       const targetH = Math.max(260, Math.round(source.height * scale));
 
@@ -2229,12 +2269,21 @@
         if (maxRun > 26) dynamicTop = Math.max(dynamicTop, y + Math.round(targetH * 0.042));
       }
 
-      const roi = isPortrait
-        ? { left: Math.round(targetW * 0.02), right: Math.round(targetW * 0.75), top: dynamicTop, bottom: Math.round(targetH * 0.84) }
-        : { left: Math.round(targetW * 0.03), right: Math.round(targetW * 0.86), top: dynamicTop, bottom: Math.round(targetH * 0.88) };
-
-      const isWatermarkArea = (x, y) => isPortrait && y < roi.top + targetH * 0.045;
-      const validPixel = (x, y) => !isWatermarkArea(x, y) && isCandlePixel(x, y);
+      const edge = findChartAxisEdge(imgData, targetW, targetH);
+      const roi = {
+        left: Math.round(targetW * 0.004),
+        right: edge === null ? Math.round(targetW * (isPortrait ? 0.83 : 0.86)) : edge - 2,
+        top: Math.max(dynamicTop, Math.round(targetH * (isPortrait ? 0.182 : 0.10))),
+        bottom: Math.round(targetH * (isPortrait ? 0.85 : 0.88))
+      };
+      // Dotted quote lines otherwise mark almost every candle column as connected.
+      const quoteRows = new Uint8Array(targetH);
+      for (let y = roi.top; y <= roi.bottom; y++) {
+        let fg = 0;
+        for (let x = roi.left; x <= roi.right; x++) if (isCandlePixel(x, y)) fg++;
+        if (fg > (roi.right - roi.left) * 0.28) quoteRows[y] = 1;
+      }
+      const validPixel = (x, y) => !quoteRows[y] && isCandlePixel(x, y);
 
       const colActive = new Array(targetW).fill(false);
       for (let x = roi.left; x <= roi.right; x++) {
@@ -2244,10 +2293,10 @@
       }
 
       const clusters = []; let start = -1;
-      for (let x = roi.left; x <= roi.right; x++) {
+      for (let x = roi.left; x <= roi.right + 1; x++) {
         if (colActive[x] && start === -1) start = x;
         else if (!colActive[x] && start !== -1) {
-          if (x - start >= 1 && x - start <= 18) clusters.push({ x1: start, x2: x - 1 });
+          if (x - start >= 1 && x - start <= Math.max(18, targetW * 0.027)) clusters.push({ x1: start, x2: x - 1 });
           start = -1;
         }
       }
@@ -2289,7 +2338,7 @@
         });
       }
 
-      const filteredRaw = rejectVerticalOutliers(raw, targetH);
+      const filteredRaw = edge === null ? rejectVerticalOutliers(raw, targetH) : raw;
       const bars = buildBars(filteredRaw);
       return evaluateSmc(offCanvas, roi, bars);
     }
@@ -2371,7 +2420,7 @@
       const start = Math.max(fN, bars.length - 20);
       let sweepEvent = null;
       for (let i = start; i < bars.length; i++) {
-        const b = bars[i], pL = swingsLow.filter((s) => s.index < i - 1), pH = swingsHigh.filter((s) => s.index < i - 1);
+        const b = bars[i], pL = swingsLow.filter((s) => s.index + fN < i), pH = swingsHigh.filter((s) => s.index + fN < i);
         if (pL.length && b.low < pL[pL.length - 1].low && b.close > pL[pL.length - 1].low) {
           sweepEvent = { type: 'BULLISH_SSL', bar: b, refBar: pL[pL.length - 1], price: pL[pL.length - 1].low };
         }
@@ -2383,7 +2432,7 @@
       let structureEvent = null;
       for (let i = start; i < bars.length; i++) {
         const b = bars[i], imp = Math.abs(b.close - b.open) >= avgBody * impM;
-        const pH = swingsHigh.filter((s) => s.index < i), pL = swingsLow.filter((s) => s.index < i);
+        const pH = swingsHigh.filter((s) => s.index + fN < i), pL = swingsLow.filter((s) => s.index + fN < i);
 
         if (pH.length && b.close > pH[pH.length - 1].high && bars[i - 1].close <= pH[pH.length - 1].high) {
           const isReversal = pH.length >= 2 && pH[pH.length - 1].high < pH[pH.length - 2].high;
@@ -2397,12 +2446,12 @@
         }
       }
 
-      // Patch 3: Invalidate stale structureEvent / sweepEvent if a later candle closed past its SL extreme
+      // A later wick through the protected extreme is enough to invalidate an event.
       if (sweepEvent) {
         const laterBars = bars.slice(sweepEvent.bar.index + 1);
-        if (sweepEvent.type === 'BULLISH_SSL' && laterBars.some((b) => b.close < sweepEvent.bar.low)) {
+        if (sweepEvent.type === 'BULLISH_SSL' && laterBars.some((b) => b.low < sweepEvent.bar.low)) {
           sweepEvent = null;
-        } else if (sweepEvent.type === 'BEARISH_BSL' && laterBars.some((b) => b.close > sweepEvent.bar.high)) {
+        } else if (sweepEvent.type === 'BEARISH_BSL' && laterBars.some((b) => b.high > sweepEvent.bar.high)) {
           sweepEvent = null;
         }
       }
@@ -2412,10 +2461,10 @@
         const laterBars = bars.slice(structureEvent.bar.index + 1);
         if (structureEvent.type === 'BULLISH') {
           const slExtreme = Math.min(...legOrigin.map((b) => b.low));
-          if (laterBars.some((b) => b.close < slExtreme)) structureEvent = null;
+          if (laterBars.some((b) => b.low < slExtreme)) structureEvent = null;
         } else {
           const slExtreme = Math.max(...legOrigin.map((b) => b.high));
-          if (laterBars.some((b) => b.close > slExtreme)) structureEvent = null;
+          if (laterBars.some((b) => b.high > slExtreme)) structureEvent = null;
         }
       }
 
@@ -2435,8 +2484,9 @@
         const legMove = recentLeg[recentLeg.length - 1].close - recentLeg[0].open;
         const strongImpulses = recentLeg.filter((b) => Math.abs(b.close - b.open) >= avgBody * impM);
         const lastImpulse = strongImpulses.length ? strongImpulses[strongImpulses.length - 1] : null;
-        if (lastImpulse && Math.abs(legMove) >= atr * 0.9) {
-          const legDir = lastImpulse.bullish ? 'BULLISH' : 'BEARISH';
+        if (lastImpulse && Math.abs(legMove) >= atr * 0.9 &&
+            Math.sign(legMove) === Math.sign(lastImpulse.close - lastImpulse.open)) {
+          const legDir = legMove > 0 ? 'BULLISH' : 'BEARISH';
           if (dir !== legDir) {
             dir = legDir;
             if (structureEvent && structureEvent.type !== dir) structureEvent = null;
