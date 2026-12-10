@@ -412,13 +412,39 @@
 
     /* ---------- Brain Chip importer & ML grade (v7.3) — theme variables only ---------- */
     .chip-quickbar {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg);
-      font-size: 11px; font-weight: 700; color: var(--mut);
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 13px; border-radius: 18px; border: 1px solid var(--line);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--card) 92%, var(--acc) 8%), var(--bg));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .chip-quickbar.active { border-color: var(--acc); color: var(--fg); }
-    .chip-qlabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .chip-qbtns { display: flex; gap: 6px; flex-shrink: 0; }
+    .chip-quickbar.active {
+      border-color: color-mix(in srgb, var(--acc) 65%, transparent);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--glow) 45%, transparent), inset 0 1px 0 rgba(255,255,255,0.09);
+    }
+    .chip-mini-orb {
+      width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: block;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.65), 0 0 10px color-mix(in srgb, var(--glow) 35%, transparent);
+    }
+    .chip-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .chip-title {
+      font-size: 13.5px; font-weight: 800; color: var(--fg); letter-spacing: 0.01em;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .chip-sub {
+      font-size: 11px; color: var(--mut); font-weight: 600;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .chip-qbtns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .chip-live-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--line);
+      font-size: 10.5px; font-weight: 700; color: var(--mut);
+    }
+    .chip-live-pill.live { color: var(--fg); border-color: rgba(16, 185, 129, 0.45); }
+    .chip-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mut); display: inline-block; }
+    .chip-live-pill.live .chip-live-dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
     .chip-status { font-size: 11px; line-height: 1.4; color: var(--mut); }
     .chip-status:empty { display: none; }
     .chip-status.ok { color: var(--fg); }
@@ -545,12 +571,32 @@
       <div class="drawer-section-label">AI Edge &amp; Voice (Optional)</div>
       <div class="control-group">
         <label class="control-row">
-          <div class="control-row-top"><span>Groq API Key (Fast Summary &amp; Q&amp;A)</span></div>
-          <input type="password" class="edge-key-input" id="groqKeyInput" placeholder="gsk_..." autocomplete="off" />
+          <div class="control-row-top"><span>OpenRouter / Groq Key (Summary &amp; Q&amp;A)</span></div>
+          <input type="password" class="edge-key-input" id="groqKeyInput" placeholder="sk-or-v1-... or gsk_..." autocomplete="off" />
         </label>
         <label class="control-row">
-          <div class="control-row-top"><span>Gemini API Key (OCR Rescue &amp; Fallback)</span></div>
+          <div class="control-row-top"><span>OpenRouter Model</span></div>
+          <select id="openrouterModelSelect">
+            <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (Free)</option>
+            <option value="x-ai/grok-3-mini">Grok 3 Mini (OpenRouter)</option>
+            <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash (OpenRouter)</option>
+          </select>
+        </label>
+        <label class="control-row">
+          <div class="control-row-top"><span>AI Studio Gemini Key (OCR Rescue &amp; Fallback)</span></div>
           <input type="password" class="edge-key-input" id="geminiKeyInput" placeholder="AIza..." autocomplete="off" />
+        </label>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <button type="button" class="mini-btn" id="saveAiKeysBtn">Save API Keys</button>
+          <span id="aiKeysStatus" style="font-size:11px; color:var(--mut);"></span>
+        </div>
+        <label class="control-row">
+          <div class="control-row-top"><span>Voice Profile (Siri / Female)</span></div>
+          <select id="voiceSelect"><option value="auto">Auto (Best Female / Siri)</option></select>
+        </label>
+        <label class="control-row">
+          <div class="control-row-top"><span>Voice Speed</span><span id="voiceSpeedVal">0.98x</span></div>
+          <input type="range" id="voiceSpeedRange" min="0.75" max="1.45" step="0.05" value="0.98" />
         </label>
         <button type="button" class="mini-btn active" id="autoVoiceBtn" aria-pressed="true">Auto-Speak Summary: On</button>
         <div class="edge-key-note">Keys stay in localStorage on this device only. Offline &amp; local fallback work with zero keys.</div>
@@ -572,12 +618,17 @@
         <button class="btn-primary" id="uploadBtn">Scan MT5 Screenshot</button>
         <input type="file" id="chipFileInput" accept=".json,application/json" hidden />
         <div class="chip-quickbar" id="chipQuickBar">
-          <span class="chip-qlabel" id="chipQuickLabel">Brain Chip: None (Heuristic Mode)</span>
-          <span class="chip-qbtns">
-            <button type="button" class="mini-btn" id="chipQuickImportBtn">Import .json</button>
+          <canvas class="chip-mini-orb" id="chipMiniOrb" width="88" height="88" aria-hidden="true"></canvas>
+          <div class="chip-meta">
+            <div class="chip-title" id="chipQuickLabel">No Brain Chip</div>
+            <div class="chip-sub" id="chipQuickSub">Heuristic SMC Mode · Import .json</div>
+          </div>
+          <div class="chip-qbtns">
+            <span class="chip-live-pill" id="chipLivePill"><i class="chip-live-dot"></i><span id="chipLiveText">Heuristic</span></span>
+            <button type="button" class="mini-btn" id="chipQuickImportBtn">Import</button>
             <button type="button" class="mini-btn" id="chipInspectBtn" hidden>Inspect</button>
             <button type="button" class="mini-btn" id="chipSwitchBtn" hidden>Switch</button>
-          </span>
+          </div>
         </div>
         <div class="chip-status" id="chipQuickMsg" role="status" aria-live="polite"></div>
       </div>
@@ -669,6 +720,7 @@
             <span class="ocr-badge fallback" id="edgeModeBadge">LOCAL FALLBACK</span>
           </div>
           <div class="edge-actions">
+            <button type="button" class="mini-btn" id="edgeSpeedBtn" aria-label="Toggle voice speed">0.98x</button>
             <button type="button" class="mini-btn" id="edgeReplayBtn" aria-label="Replay voice summary">Replay</button>
             <button type="button" class="mini-btn" id="edgeMuteBtn" aria-pressed="false" aria-label="Mute voice readout">Mute</button>
           </div>
@@ -1723,8 +1775,12 @@
       const num = (v) => (v !== undefined && v !== null && Number.isFinite(Number(v)) ? Number(v) : null);
       const m = (c && c.metrics) || {};
       $('chipQuickBar').classList.toggle('active', !!c);
-      $('chipQuickLabel').textContent = c ? `Chip: ${c.chip_id} (${c.historical_files_trained} files)` : 'Brain Chip: None (Heuristic Mode)';
+      $('chipQuickLabel').textContent = c ? c.chip_id : 'No Brain Chip';
       $('chipQuickLabel').title = c ? c.chip_id : '';
+      const accVal = c && num(m.classifier_accuracy_pct) !== null ? ` · ${num(m.classifier_accuracy_pct)}% OOS` : '';
+      $('chipQuickSub').textContent = c ? `${c.historical_files_trained} datasets${accVal}` : 'Heuristic SMC Mode · Import .json';
+      $('chipLivePill').classList.toggle('live', !!c);
+      $('chipLiveText').textContent = c ? 'Live' : 'Heuristic';
       $('chipQuickImportBtn').hidden = !!c;
       $('chipInspectBtn').hidden = !c; $('chipSwitchBtn').hidden = !c;
       $('engineModeHud').textContent = c ? 'OCR + SMC • CHIP' : 'OCR + SMC';
@@ -2428,35 +2484,150 @@
     const LS_GEMINI_KEY = 'hv_gemini_key_v1';
     const LS_AUTO_VOICE = 'hv_auto_voice_v1';
     const LS_VOICE_MUTED = 'hv_voice_muted_v1';
+    const LS_VOICE_SPEED = 'hv_voice_speed_v1';
+    const LS_VOICE_NAME = 'hv_voice_name_v1';
 
     function getGroqKey() { try { return (localStorage.getItem(LS_GROQ_KEY) || '').trim(); } catch (e) { return ''; } }
     function getGeminiKey() { try { return (localStorage.getItem(LS_GEMINI_KEY) || '').trim(); } catch (e) { return ''; } }
 
     let autoVoiceEnabled = true;
     let voiceMuted = false;
+    let voiceSpeed = 0.98;
+    let preferredVoiceName = 'auto';
     try {
       const av = localStorage.getItem(LS_AUTO_VOICE);
       if (av === 'false') autoVoiceEnabled = false;
       const vm = localStorage.getItem(LS_VOICE_MUTED);
       if (vm === 'true') voiceMuted = true;
+      const vs = parseFloat(localStorage.getItem(LS_VOICE_SPEED));
+      if (Number.isFinite(vs) && vs >= 0.7 && vs <= 1.6) voiceSpeed = vs;
+      const vn = localStorage.getItem(LS_VOICE_NAME);
+      if (vn) preferredVoiceName = vn;
     } catch (e) {}
 
+    const LS_OR_MODEL = 'hv_openrouter_model_v1';
+    function getOpenRouterModel() {
+      try { return localStorage.getItem(LS_OR_MODEL) || 'meta-llama/llama-3.3-70b-instruct:free'; }
+      catch (e) { return 'meta-llama/llama-3.3-70b-instruct:free'; }
+    }
     const groqKeyInput = document.getElementById('groqKeyInput');
+    const openrouterModelSelect = document.getElementById('openrouterModelSelect');
     const geminiKeyInput = document.getElementById('geminiKeyInput');
+    const saveAiKeysBtn = document.getElementById('saveAiKeysBtn');
+    const aiKeysStatus = document.getElementById('aiKeysStatus');
     const autoVoiceBtn = document.getElementById('autoVoiceBtn');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const voiceSpeedRange = document.getElementById('voiceSpeedRange');
+    const voiceSpeedVal = document.getElementById('voiceSpeedVal');
+    const edgeSpeedBtn = document.getElementById('edgeSpeedBtn');
     const edgeMuteBtn = document.getElementById('edgeMuteBtn');
     const edgeReplayBtn = document.getElementById('edgeReplayBtn');
     const edgeModeBadge = document.getElementById('edgeModeBadge');
     const edgeSummaryText = document.getElementById('edgeSummaryText');
     const voiceQaTranscript = document.getElementById('voiceQaTranscript');
 
+    function persistAiKeys(showMsg) {
+      let ok = true;
+      try {
+        if (groqKeyInput) localStorage.setItem(LS_GROQ_KEY, groqKeyInput.value.trim());
+        if (geminiKeyInput) localStorage.setItem(LS_GEMINI_KEY, geminiKeyInput.value.trim());
+        if (openrouterModelSelect) localStorage.setItem(LS_OR_MODEL, openrouterModelSelect.value);
+      } catch (e) { ok = false; }
+      if (aiKeysStatus) {
+        const hasAny = Boolean(getGroqKey() || getGeminiKey());
+        if (showMsg) aiKeysStatus.textContent = ok ? 'Saved on device ✓' : 'Storage blocked';
+        else aiKeysStatus.textContent = hasAny ? 'Keys saved ✓' : 'No keys saved';
+      }
+    }
     if (groqKeyInput) {
       groqKeyInput.value = getGroqKey();
-      groqKeyInput.oninput = () => { try { localStorage.setItem(LS_GROQ_KEY, groqKeyInput.value.trim()); } catch (e) {} };
+      groqKeyInput.oninput = () => persistAiKeys(false);
     }
     if (geminiKeyInput) {
       geminiKeyInput.value = getGeminiKey();
-      geminiKeyInput.oninput = () => { try { localStorage.setItem(LS_GEMINI_KEY, geminiKeyInput.value.trim()); } catch (e) {} };
+      geminiKeyInput.oninput = () => persistAiKeys(false);
+    }
+    if (openrouterModelSelect) {
+      openrouterModelSelect.value = getOpenRouterModel();
+      openrouterModelSelect.onchange = () => persistAiKeys(true);
+    }
+    if (saveAiKeysBtn) {
+      saveAiKeysBtn.onclick = () => persistAiKeys(true);
+    }
+    persistAiKeys(false);
+
+    function scoreFemaleVoice(v) {
+      const n = (v.name || '').toLowerCase();
+      const lang = (v.lang || '').toLowerCase();
+      if (!lang.startsWith('en')) return -100;
+      let s = 0;
+      if (/samantha|ava|allison|nicky|siri|serena|karen|victoria|martha|tessa|moira|fiona/.test(n)) s += 50;
+      if (/aria|jenny|emma|sonia|libby|zira|hazel|susan|kate|google us english|google uk english female|female/.test(n)) s += 42;
+      if (/enhanced|premium|natural|neural|online/.test(n)) s += 25;
+      if (/en-us|en_us|en-gb|en_gb|en-za|en_za/.test(lang)) s += 10;
+      if (/daniel|alex|fred|aaron|albert|ralph|bruce|junior|male|google uk english male/.test(n)) s -= 60;
+      return s;
+    }
+
+    function pickPreferredFemaleVoice() {
+      if (typeof window.speechSynthesis === 'undefined' || !window.speechSynthesis.getVoices) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      if (preferredVoiceName && preferredVoiceName !== 'auto') {
+        const exact = voices.find((v) => v.name === preferredVoiceName);
+        if (exact) return exact;
+      }
+      const enVoices = voices.filter((v) => (v.lang || '').toLowerCase().startsWith('en'));
+      const pool = enVoices.length ? enVoices : voices;
+      return pool.slice().sort((a, b) => scoreFemaleVoice(b) - scoreFemaleVoice(a))[0] || null;
+    }
+
+    function populateVoiceSelect() {
+      if (!voiceSelect || typeof window.speechSynthesis === 'undefined' || !window.speechSynthesis.getVoices) return;
+      const voices = (window.speechSynthesis.getVoices() || []).filter((v) => (v.lang || '').toLowerCase().startsWith('en'));
+      voices.sort((a, b) => scoreFemaleVoice(b) - scoreFemaleVoice(a));
+      const cur = preferredVoiceName || 'auto';
+      voiceSelect.innerHTML = '<option value="auto">Auto (Best Female / Siri)</option>' +
+        voices.map((v) => `<option value="${escHtml(v.name)}">${escHtml(v.name)} (${escHtml(v.lang)})</option>`).join('');
+      voiceSelect.value = voices.some((v) => v.name === cur) ? cur : 'auto';
+    }
+    if (typeof window.speechSynthesis !== 'undefined') {
+      populateVoiceSelect();
+      if ('onvoiceschanged' in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = populateVoiceSelect;
+      }
+    }
+    if (voiceSelect) {
+      voiceSelect.onchange = () => {
+        preferredVoiceName = voiceSelect.value || 'auto';
+        try { localStorage.setItem(LS_VOICE_NAME, preferredVoiceName); } catch (e) {}
+      };
+    }
+
+    function syncVoiceSpeedUI() {
+      const label = `${voiceSpeed.toFixed(2)}x`;
+      if (voiceSpeedRange) voiceSpeedRange.value = String(voiceSpeed);
+      if (voiceSpeedVal) voiceSpeedVal.textContent = label;
+      if (edgeSpeedBtn) edgeSpeedBtn.textContent = label;
+    }
+    syncVoiceSpeedUI();
+
+    function setVoiceSpeed(val) {
+      voiceSpeed = Math.min(1.45, Math.max(0.75, Math.round(val * 20) / 20));
+      try { localStorage.setItem(LS_VOICE_SPEED, String(voiceSpeed)); } catch (e) {}
+      syncVoiceSpeedUI();
+    }
+    if (voiceSpeedRange) {
+      voiceSpeedRange.oninput = () => setVoiceSpeed(parseFloat(voiceSpeedRange.value));
+    }
+    if (edgeSpeedBtn) {
+      const SPEED_PRESETS = [0.85, 0.98, 1.10, 1.25];
+      edgeSpeedBtn.onclick = () => {
+        const next = SPEED_PRESETS.find((p) => p > voiceSpeed + 0.02) || SPEED_PRESETS[0];
+        setVoiceSpeed(next);
+        const txt = edgeSummaryText ? edgeSummaryText.textContent : '';
+        if (txt && txt !== 'Waiting for scan...' && !voiceMuted) speakText(txt, { force: true });
+      };
     }
 
     function syncVoiceButtons() {
@@ -2541,8 +2712,10 @@
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.rate = 1.04;
-        u.pitch = 1.0;
+        const chosenVoice = pickPreferredFemaleVoice();
+        if (chosenVoice) u.voice = chosenVoice;
+        u.rate = voiceSpeed;
+        u.pitch = 1.02;
         let finished = false;
         const finish = () => {
           if (finished) return;
@@ -2628,12 +2801,22 @@
       const timer = setTimeout(() => ctrl.abort(), timeoutMs || 1500);
       try {
         if (groqKey) {
-          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          const isGroq = groqKey.startsWith('gsk_');
+          const endpoint = isGroq
+            ? 'https://api.groq.com/openai/v1/chat/completions'
+            : 'https://openrouter.ai/api/v1/chat/completions';
+          const model = isGroq ? 'llama-3.3-70b-versatile' : getOpenRouterModel();
+          const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${groqKey}` };
+          if (!isGroq) {
+            headers['HTTP-Referer'] = (typeof location !== 'undefined' && location.href) ? location.href : 'https://hero-vision.app';
+            headers['X-Title'] = 'Hero Vision';
+          }
+          const res = await fetch(endpoint, {
             method: 'POST',
             signal: ctrl.signal,
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${groqKey}` },
+            headers,
             body: JSON.stringify({
-              model: 'llama-3.3-70b-versatile',
+              model,
               temperature: 0.2,
               max_tokens: maxTokens || 90,
               messages: [
@@ -2907,6 +3090,81 @@
       if (voiceSessionActive) stopVoiceQA();
       else startVoiceQA();
     };
+
+    (function initChipMiniOrb() {
+      const cv = document.getElementById('chipMiniOrb');
+      if (!cv || !cv.getContext) return;
+      const ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2, R = W * 0.46;
+      const specs = [];
+      for (let i = 0; i < 42; i++) {
+        specs.push({
+          lat: (Math.random() - 0.5) * Math.PI * 0.88,
+          lon: Math.random() * Math.PI * 2,
+          size: 0.7 + Math.random() * 1.45,
+          phase: Math.random() * Math.PI * 2,
+          gold: i % 3 !== 0
+        });
+      }
+      let ang = 0;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function draw(ts) {
+        const t = (ts || 0) * 0.001;
+        ang += activeBrainChip ? 0.016 : 0.008;
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Deep glossy black obsidian sphere base
+        const base = ctx.createRadialGradient(cx - R * 0.34, cy - R * 0.36, R * 0.06, cx, cy, R);
+        base.addColorStop(0, '#3a3e48');
+        base.addColorStop(0.28, '#17191f');
+        base.addColorStop(0.72, '#07080b');
+        base.addColorStop(1, '#010102');
+        ctx.fillStyle = base;
+        ctx.fillRect(0, 0, W, H);
+
+        // Rotating 3D starlight / gold glitters
+        for (let i = 0; i < specs.length; i++) {
+          const s = specs[i];
+          const lon = s.lon + ang;
+          const x3 = Math.cos(s.lat) * Math.sin(lon);
+          const y3 = Math.sin(s.lat);
+          const z3 = Math.cos(s.lat) * Math.cos(lon);
+          if (z3 <= 0.05) continue;
+          const px = cx + x3 * R * 0.92;
+          const py = cy + y3 * R * 0.92;
+          const tw = 0.45 + 0.55 * Math.sin(t * 3.4 + s.phase);
+          const alpha = Math.min(1, z3 * tw * (activeBrainChip ? 1.0 : 0.8));
+          ctx.fillStyle = s.gold
+            ? `rgba(253, 224, 130, ${alpha.toFixed(2)})`
+            : `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, s.size * (0.65 + z3 * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Curved glass reflection arc (top-left) + subtle rim bounce (bottom-right)
+        const refl = ctx.createRadialGradient(cx - R * 0.45, cy - R * 0.48, 1, cx - R * 0.32, cy - R * 0.35, R * 0.65);
+        refl.addColorStop(0, 'rgba(255, 255, 255, 0.48)');
+        refl.addColorStop(0.45, 'rgba(255, 255, 255, 0.08)');
+        refl.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = refl;
+        ctx.fillRect(0, 0, W, H);
+
+        const rim = ctx.createRadialGradient(cx + R * 0.55, cy + R * 0.55, 1, cx + R * 0.35, cy + R * 0.35, R * 0.6);
+        rim.addColorStop(0, activeBrainChip ? 'rgba(52, 211, 153, 0.25)' : 'rgba(148, 163, 184, 0.16)');
+        rim.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = rim;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.restore();
+        if (!reduced) requestAnimationFrame(draw);
+      }
+      draw(0);
+    })();
 
     initBrainChip();
   </script>

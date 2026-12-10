@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hero-vision-v10-1';
+const CACHE_NAME = 'hero-vision-v10-2a';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
