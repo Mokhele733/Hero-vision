@@ -405,6 +405,37 @@
     .step-heading { font-size: 12px; font-weight: 800; color: var(--fg); }
     .step-desc { font-size: 11.5px; line-height: 1.42; color: var(--mut); }
     .step-desc strong { color: var(--fg); font-weight: 700; }
+
+    /* ---------- Brain Chip importer & ML grade (v7.3) — theme variables only ---------- */
+    .chip-quickbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg);
+      font-size: 11px; font-weight: 700; color: var(--mut);
+    }
+    .chip-quickbar.active { border-color: var(--acc); color: var(--fg); }
+    .chip-qlabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chip-qbtns { display: flex; gap: 6px; flex-shrink: 0; }
+    .chip-status { font-size: 11px; line-height: 1.4; color: var(--mut); }
+    .chip-status:empty { display: none; }
+    .chip-status.ok { color: var(--fg); }
+    .chip-status.err { color: #f43f5e; font-weight: 700; }
+    .chip-card { gap: 8px; }
+    .chip-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 11px; color: var(--mut); }
+    .chip-kv strong { color: var(--fg); font-weight: 700; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+    .chip-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+    .chip-actions .mini-btn:disabled { opacity: 0.4; cursor: default; }
+    .integrity-badge { padding: 2px 8px; border-radius: 6px; border: 1px solid var(--acc); color: var(--acc); font-size: 10px; font-weight: 800; letter-spacing: 0.06em; }
+    .grade-badge {
+      padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;
+      background: var(--bg); border: 1px solid var(--line); color: var(--fg);
+    }
+    .grade-badge[hidden] { display: none; }
+    .grade-prime { background: var(--metal); color: var(--on); border-color: transparent; box-shadow: 0 0 12px var(--glow); }
+    .grade-strong { border-color: #10b981; color: #10b981; box-shadow: 0 0 12px rgba(16, 185, 129, 0.35); }
+    .grade-valid { border-color: var(--acc); color: var(--acc); }
+    .grade-reject { border-color: #f43f5e; color: #f43f5e; }
+    .grade-wait { color: var(--mut); border-color: var(--line); }
+    #symbolPairs span { min-width: 0; white-space: nowrap; overflow: hidden; }
   </style>
 </head>
 <body>
@@ -444,6 +475,24 @@
       </div>
     </div>
 
+    <div id="chipSection">
+      <div class="drawer-section-label">Brain Chip (.json)</div>
+      <div class="control-group chip-card">
+        <div class="chip-kv"><span>Chip</span><strong id="chipInfoId">None loaded</strong></div>
+        <div class="chip-kv"><span>Strategy</span><strong id="chipInfoStrategy">—</strong></div>
+        <div class="chip-kv"><span>Trained on</span><strong id="chipInfoDatasets">—</strong></div>
+        <div class="chip-kv"><span>Total samples</span><strong id="chipInfoSamples">—</strong></div>
+        <div class="chip-kv"><span>OOS accuracy</span><strong id="chipInfoAcc">—</strong></div>
+        <div class="chip-kv"><span>Confidence threshold</span><strong id="chipInfoThr">—</strong></div>
+        <div class="chip-kv"><span>SHA-256 integrity</span><strong id="chipInfoIntegrity">—</strong></div>
+        <div class="chip-actions">
+          <button type="button" class="mini-btn" id="chipImportBtn">Import Brain Chip (.json)</button>
+          <button type="button" class="mini-btn" id="chipUnloadBtn" disabled>Unload Chip</button>
+        </div>
+        <div class="chip-status" id="chipStatusMsg" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
     <div>
       <div class="drawer-section-label">SMC Structure &amp; Targets</div>
       <div class="control-group">
@@ -479,6 +528,16 @@
       <input type="file" id="fileInput" accept="image/*" hidden />
       <div class="bay-footer">
         <button class="btn-primary" id="uploadBtn">Scan MT5 Screenshot</button>
+        <input type="file" id="chipFileInput" accept=".json,application/json" hidden />
+        <div class="chip-quickbar" id="chipQuickBar">
+          <span class="chip-qlabel" id="chipQuickLabel">Brain Chip: None (Heuristic Mode)</span>
+          <span class="chip-qbtns">
+            <button type="button" class="mini-btn" id="chipQuickImportBtn">Import .json</button>
+            <button type="button" class="mini-btn" id="chipInspectBtn" hidden>Inspect</button>
+            <button type="button" class="mini-btn" id="chipSwitchBtn" hidden>Switch</button>
+          </span>
+        </div>
+        <div class="chip-status" id="chipQuickMsg" role="status" aria-live="polite"></div>
       </div>
     </section>
 
@@ -490,12 +549,13 @@
           <div class="badge-row">
             <span class="bias-badge bias-bullish" id="biasBadge">BULLISH SETUP</span>
             <span class="tf-badge" id="tfBadge">M15</span>
+            <span class="grade-badge" id="chipGradeBadge" hidden></span>
           </div>
           <div style="font-size:12px; color:var(--mut); margin-top:6px;" id="structureSummary">SSL Sweep + Displacement BOS</div>
         </div>
         <div>
           <div class="confidence-val" id="confidenceText">88%</div>
-          <div class="confidence-lbl">SMC Score</div>
+          <div class="confidence-lbl" id="confidenceLbl">SMC Score</div>
         </div>
       </div>
 
@@ -580,7 +640,7 @@
     </section>
     <section class="history-card">
       <div class="h-head"><strong>Detected symbol</strong><small id="detectedSymbolBadge">Standby</small></div>
-      <div class="pairs"><span>XAUUSD</span><span>XAGUSD</span><span>BTCUSD</span><span>NAS100</span><span>US30</span><span>EURUSD</span><span>USDJPY</span><span>GBPUSD</span></div>
+      <div class="pairs" id="symbolPairs"><span>XAUUSD</span><span>XAGUSD</span><span>BTCUSD</span><span>NAS100</span><span>US30</span><span>EURUSD</span><span>USDJPY</span><span>GBPUSD</span><span>V75</span><span>V100</span><span>BOOM1000</span><span>CRASH1000</span></div>
     </section>
   </main>
 
@@ -834,17 +894,59 @@
 
     /* ---------- Controls, Drawer & Risk State ---------- */
     const SYMBOL_SPECS = {
-      XAUUSD: { digits: 2, usdPerUnit: 100,    atrRatio: 0.0012 },
-      BTCUSD: { digits: 2, usdPerUnit: 1,      atrRatio: 0.0038 },
-      NAS100: { digits: 2, usdPerUnit: 1,      atrRatio: 0.0018 },
-      US30:   { digits: 2, usdPerUnit: 1,      atrRatio: 0.0014 },
-      EURUSD: { digits: 5, usdPerUnit: 100000, atrRatio: 0.0007 },
-      GBPUSD: { digits: 5, usdPerUnit: 100000, atrRatio: 0.0008 },
-      XAGUSD: { digits: 3, usdPerUnit: 5000,   atrRatio: 0.0022 },
-      USDJPY: { digits: 3, usdPerUnit: 'JPY',  atrRatio: 0.0009 },
-      V75:    { digits: 2, usdPerUnit: 1,      atrRatio: 0.0025 },
-      V100:   { digits: 2, usdPerUnit: 1,      atrRatio: 0.0025 }
+      XAUUSD:   { digits: 2, usdPerUnit: 100,    atrRatio: 0.0012 },
+      BTCUSD:   { digits: 2, usdPerUnit: 1,      atrRatio: 0.0038 },
+      NAS100:   { digits: 2, usdPerUnit: 1,      atrRatio: 0.0018 },
+      US30:     { digits: 2, usdPerUnit: 1,      atrRatio: 0.0014 },
+      EURUSD:   { digits: 5, usdPerUnit: 100000, atrRatio: 0.0007 },
+      GBPUSD:   { digits: 5, usdPerUnit: 100000, atrRatio: 0.0008 },
+      XAGUSD:   { digits: 3, usdPerUnit: 5000,   atrRatio: 0.0022 },
+      USDJPY:   { digits: 3, usdPerUnit: 'JPY',  atrRatio: 0.0009 },
+      V10:      { digits: 3, usdPerUnit: 1,      atrRatio: 0.0015 },
+      V25:      { digits: 3, usdPerUnit: 1,      atrRatio: 0.0018 },
+      V50:      { digits: 4, usdPerUnit: 1,      atrRatio: 0.0020 },
+      V75:      { digits: 2, usdPerUnit: 1,      atrRatio: 0.0025 },
+      V100:     { digits: 2, usdPerUnit: 1,      atrRatio: 0.0025 },
+      V75_1S:   { digits: 2, usdPerUnit: 1,      atrRatio: 0.0022 },
+      V100_1S:  { digits: 2, usdPerUnit: 1,      atrRatio: 0.0022 },
+      BOOM300:  { digits: 3, usdPerUnit: 1,      atrRatio: 0.0030 },
+      BOOM500:  { digits: 3, usdPerUnit: 1,      atrRatio: 0.0025 },
+      BOOM1000: { digits: 3, usdPerUnit: 1,      atrRatio: 0.0022 },
+      CRASH300: { digits: 3, usdPerUnit: 1,      atrRatio: 0.0030 },
+      CRASH500: { digits: 3, usdPerUnit: 1,      atrRatio: 0.0025 },
+      CRASH1000:{ digits: 3, usdPerUnit: 1,      atrRatio: 0.0022 },
+      STEP:     { digits: 1, usdPerUnit: 1,      atrRatio: 0.0010 },
+      JUMP75:   { digits: 2, usdPerUnit: 1,      atrRatio: 0.0035 },
+      RB100:    { digits: 2, usdPerUnit: 1,      atrRatio: 0.0020 }
     };
+
+    // Header alias table. Order matters: "(1S)" variants first, then longer numbers before shorter
+    // ones, and (?!\d) stops "VOLATILITY 10" from matching inside "VOLATILITY 100".
+    const SYMBOL_ALIASES = [
+      [/VOLATILITY\s*75\s*\(?\s*1\s*S\s*\)?|1HZ75V/, 'V75_1S'],
+      [/VOLATILITY\s*100\s*\(?\s*1\s*S\s*\)?|1HZ100V/, 'V100_1S'],
+      [/VOLATILITY\s*100(?!\d)/, 'V100'],
+      [/VOLATILITY\s*75(?!\d)/, 'V75'],
+      [/VOLATILITY\s*50(?!\d)/, 'V50'],
+      [/VOLATILITY\s*25(?!\d)/, 'V25'],
+      [/VOLATILITY\s*10(?!\d)/, 'V10'],
+      [/BOOM\s*1000(?!\d)/, 'BOOM1000'], [/BOOM\s*500(?!\d)/, 'BOOM500'], [/BOOM\s*300(?!\d)/, 'BOOM300'],
+      [/CRASH\s*1000(?!\d)/, 'CRASH1000'], [/CRASH\s*500(?!\d)/, 'CRASH500'], [/CRASH\s*300(?!\d)/, 'CRASH300'],
+      [/STEP\s*INDEX/, 'STEP'], [/JUMP\s*75(?!\d)/, 'JUMP75'], [/RANGE\s*BREAK\s*100(?!\d)/, 'RB100'],
+      [/US\s*TECH\s*100|USTEC/, 'NAS100'], [/WALL\s*STREET\s*30|DJ30/, 'US30']
+    ];
+    // Original substring matching (tolerates broker suffixes like XAUUSDm) for the classic symbols.
+    const CORE_HEADER_KEYS = ['XAUUSD', 'BTCUSD', 'NAS100', 'US30', 'EURUSD', 'GBPUSD', 'XAGUSD', 'USDJPY'];
+    function resolveSymbolFromHeader(hdrText) {
+      const t = String(hdrText || '').toUpperCase();
+      for (const [re, sym] of SYMBOL_ALIASES) if (re.test(t)) return sym;
+      for (const sym of CORE_HEADER_KEYS) if (t.includes(sym)) return sym;
+      if (t.includes('GOLD')) return 'XAUUSD';
+      if (t.includes('BITCOIN')) return 'BTCUSD';
+      if (t.includes('V75')) return 'V75';
+      if (t.includes('V100')) return 'V100';
+      return null;
+    }
 
     const sideDrawer = document.getElementById('sideDrawer');
     const drawerBackdrop = document.getElementById('drawerBackdrop');
@@ -1073,15 +1175,7 @@
         const hdrRes = await worker.recognize(hdrCanvas);
         const hdrText = ((hdrRes && hdrRes.data && hdrRes.data.text) || '').toUpperCase();
 
-        // Patch 4: Add VOLATILITY 75 / V75 detection
-        let detectedSymbol = null;
-        for (const sym of Object.keys(SYMBOL_SPECS)) {
-          if (hdrText.includes(sym)) { detectedSymbol = sym; break; }
-        }
-        if (!detectedSymbol && hdrText.includes('GOLD')) detectedSymbol = 'XAUUSD';
-        if (!detectedSymbol && hdrText.includes('BITCOIN')) detectedSymbol = 'BTCUSD';
-        if (!detectedSymbol && (hdrText.includes('VOLATILITY 75') || hdrText.includes('VOLATILITY75'))) detectedSymbol = 'V75';
-        if (!detectedSymbol && (hdrText.includes('VOLATILITY 100') || hdrText.includes('VOLATILITY100'))) detectedSymbol = 'V100';
+        const detectedSymbol = resolveSymbolFromHeader(hdrText);
 
         let detectedTf = null;
         const tfMatch = hdrText.match(/\b(M1|M5|M15|M30|H1|H4|D1)\b/);
@@ -1246,6 +1340,312 @@
       res.entryTag = entryTag;
     }
 
+    /* ---------- Brain Chip (.json) importer & ML setup scorer (v7.3) ---------- */
+    const CHIP_STORAGE_KEY = 'hero_vision_active_smc_chip_v1';
+    const CHIP_FEATURE_NAMES = ['body_ratio', 'sweep_occurred', 'rr_ratio', 'bos_displacement_atr', 'session_id'];
+    // Fields Python writes as ints (everything else numeric is a float, e.g. 30.0), used to rebuild Python's canonical JSON.
+    const CHIP_INT_KEYS = new Set(['historical_files_trained', 'bars_count', 'smc_trades', 'total_smc_samples', 'total_smc_trades']);
+    let activeBrainChip = null;
+
+    const escHtml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // Minimal JSON parser that keeps each number's literal text (JSON.parse loses "0.0" vs "0").
+    function parseJsonKeepLiterals(text) {
+      let i = 0;
+      const fail = () => { throw new Error('Malformed JSON'); };
+      const ws = () => { while (i < text.length && ' \n\r\t'.indexOf(text[i]) !== -1) i++; };
+      const numRe = /-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+      const str = () => {
+        let j = i + 1;
+        while (j < text.length && text[j] !== '"') { if (text[j] === '\\') j++; j++; }
+        if (j >= text.length) fail();
+        const sv = JSON.parse(text.slice(i, j + 1)); i = j + 1; return sv;
+      };
+      const val = () => {
+        ws();
+        const c = text[i];
+        if (c === '{') {
+          i++; const entries = []; ws();
+          if (text[i] === '}') { i++; return { t: 'o', entries }; }
+          for (;;) {
+            ws(); if (text[i] !== '"') fail();
+            const k = str(); ws(); if (text[i++] !== ':') fail();
+            entries.push([k, val()]); ws();
+            const d = text[i++]; if (d === '}') break; if (d !== ',') fail();
+          }
+          return { t: 'o', entries };
+        }
+        if (c === '[') {
+          i++; const items = []; ws();
+          if (text[i] === ']') { i++; return { t: 'a', items }; }
+          for (;;) { items.push(val()); ws(); const d = text[i++]; if (d === ']') break; if (d !== ',') fail(); }
+          return { t: 'a', items };
+        }
+        if (c === '"') return { t: 's', v: str() };
+        numRe.lastIndex = i;
+        const m = numRe.exec(text);
+        if (m) { i += m[0].length; return { t: 'n', lit: m[0], num: Number(m[0]) }; }
+        for (const w of ['true', 'false', 'null']) if (text.startsWith(w, i)) { i += w.length; return { t: 'l', lit: w }; }
+        return fail();
+      };
+      const root = val(); ws();
+      if (i !== text.length) fail();
+      return root;
+    }
+
+    const pyEscape = (sv) => JSON.stringify(sv).replace(/[\u0080-\uffff]/g, (ch) => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0'));
+
+    function pyFloatRepr(n) {
+      if (Object.is(n, -0)) return '-0.0';
+      const [mant, ex] = n.toExponential().split('e');
+      const exp = parseInt(ex, 10);
+      if (exp < -4 || exp >= 16) return `${mant}e${exp < 0 ? '-' : '+'}${String(Math.abs(exp)).padStart(2, '0')}`;
+      const t = String(n);
+      return /[.e]/.test(t) ? t : t + '.0';
+    }
+
+    // Canonical JSON = sorted keys + compact separators + ASCII-escaped strings (Python's json.dumps defaults).
+    // mode 'lit': numbers exactly as written in the file (true for any Python-written export)
+    // mode 'js' : JS number formatting
+    // mode 'py' : Python float repr rebuilt from the schema (for files re-saved by a JS tool: 0.0 -> 0)
+    function canonicalizeTree(node, mode, key) {
+      switch (node.t) {
+        case 's': return pyEscape(node.v);
+        case 'l': return node.lit;
+        case 'n':
+          if (mode === 'lit') return node.lit;
+          if (mode === 'js') return JSON.stringify(node.num);
+          return (Number.isInteger(node.num) && CHIP_INT_KEYS.has(key)) ? String(node.num) : pyFloatRepr(node.num);
+        case 'a': return '[' + node.items.map((x) => canonicalizeTree(x, mode, key)).join(',') + ']';
+        default:
+          return '{' + node.entries.slice().sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : 0))
+            .map(([k, v]) => pyEscape(k) + ':' + canonicalizeTree(v, mode, k)).join(',') + '}';
+      }
+    }
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Returns 'VERIFIED' (byte-exact), 'SIGNED' (matches only after Python float-format rebuild), 'UNVERIFIED' (no crypto.subtle), or null (mismatch).
+    async function verifyChipDigest(rawObj, rawText) {
+      if (!(window.crypto && crypto.subtle && window.TextEncoder)) return 'UNVERIFIED';
+      const want = String(rawObj.sha256).toLowerCase();
+      const tree = parseJsonKeepLiterals(rawText);
+      tree.entries = tree.entries.filter(([k]) => k !== 'sha256');
+      for (const [mode, status] of [['lit', 'VERIFIED'], ['js', 'VERIFIED'], ['py', 'SIGNED']]) {
+        if ((await sha256Hex(canonicalizeTree(tree, mode, ''))) === want) return status;
+      }
+      return null;
+    }
+
+    async function validateAndVerifyBrainChip(rawObj, rawText) {
+      const fail = (msg) => { throw new Error(msg); };
+      if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) fail('Not a Brain Chip: the file must contain a JSON object.');
+      if (rawObj.schema !== 'hero_vision_smc_v1' || rawObj.chip_type !== 'HERO_VISION_SMC_BRAIN_CHIP') fail('Not a Hero Vision Brain Chip (expected schema "hero_vision_smc_v1").');
+      const feats = rawObj.features;
+      if (!Array.isArray(feats) || feats.length < 5 || feats.some((f) => typeof f !== 'string')) fail('Chip feature list is missing or too short (need at least 5 features).');
+      const missing = CHIP_FEATURE_NAMES.filter((n) => feats.indexOf(n) === -1);
+      if (missing.length) fail(`Chip is missing required features: ${missing.join(', ')}.`);
+      const numArr = (arr) => Array.isArray(arr) && arr.length === feats.length && arr.every((v) => typeof v === 'number' && Number.isFinite(v));
+      const sc = rawObj.scaler, md = rawObj.model;
+      if (!sc || !numArr(sc.mean) || !numArr(sc.scale)) fail('Chip scaler is invalid (mean and scale must be numeric lists matching the features).');
+      if (!md || !numArr(md.weights) || typeof md.bias !== 'number' || !Number.isFinite(md.bias)) fail('Chip model is invalid (weights must match the features and bias must be a number).');
+      let thr = 0.58;
+      if (md.confidence_threshold !== undefined && md.confidence_threshold !== null) {
+        thr = md.confidence_threshold;
+        if (typeof thr !== 'number' || !Number.isFinite(thr) || thr <= 0 || thr >= 1) fail('Chip confidence_threshold must be a number between 0 and 1.');
+      }
+      const nFiles = Number(rawObj.historical_files_trained);
+      if (!(nFiles > 5)) fail(`Chip rejected: it was trained on only ${Number.isFinite(nFiles) ? nFiles : 0} historical file(s). A Brain Chip must be trained on more than 5.`);
+      if (typeof rawObj.chip_id !== 'string' || !rawObj.chip_id || rawObj.chip_id.length > 120) fail('Chip is missing a valid chip_id.');
+      if (typeof rawObj.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(rawObj.sha256)) fail('Chip is missing a valid SHA-256 signature.');
+      let status;
+      try { status = await verifyChipDigest(rawObj, rawText || JSON.stringify(rawObj)); }
+      catch (_) { status = null; }
+      if (!status) fail('Integrity check failed: the SHA-256 does not match the file contents. It was edited or corrupted, so export it again from Quant Foundry.');
+      return { ...rawObj, model: { ...md, confidence_threshold: thr }, integrityStatus: status };
+    }
+
+    function extractChipFeaturesFromScan(res) {
+      const bars = res.bars || [];
+      const b = (res.structureEvent && res.structureEvent.bar) || bars[bars.length - 1];
+      const body = b ? Math.min(1, Math.max(0, Math.abs(b.close - b.open) / Math.max(1e-6, b.high - b.low))) : 0;
+      const userRr = parseFloat(rrSelect.value) || 2.5;
+      let rr = userRr;
+      if (res.levels) {
+        const slDist = Math.abs(res.levels.entry - res.levels.sl), tpDist = Math.abs(res.levels.tp - res.levels.entry);
+        rr = Math.min(10.0, Math.max(0.5, slDist > 1e-6 ? tpDist / slDist : userRr));
+      }
+      let disp = 0;
+      if (res.structureEvent && res.atrPct > 1e-6) {
+        const se = res.structureEvent;
+        const raw = se.type === 'BULLISH' ? (se.bar.close - se.price) : (se.price - se.bar.close);
+        disp = Math.min(10.0, Math.max(0.0, raw / res.atrPct));
+      }
+      const h = new Date().getUTCHours();
+      return {
+        body_ratio: body,
+        sweep_occurred: res.sweepEvent ? 1.0 : 0.0,
+        rr_ratio: rr,
+        bos_displacement_atr: disp,
+        session_id: (h >= 12 && h < 16) ? 3.0 : (h >= 7 && h < 16) ? 1.0 : (h >= 12 && h < 21) ? 2.0 : 0.0
+      };
+    }
+
+    function scoreScanWithBrainChip(res, chip) {
+      if (!chip || !chip.model || !chip.scaler) return null;
+      const feat = extractChipFeaturesFromScan(res);
+      let z = Number(chip.model.bias) || 0;
+      const contributions = [];
+      for (let i = 0; i < chip.features.length; i++) {
+        const name = chip.features[i];
+        const known = Object.prototype.hasOwnProperty.call(feat, name);
+        const mean = Number(chip.scaler.mean[i]) || 0;
+        const rawScale = Number(chip.scaler.scale[i]);
+        const scale = Number.isFinite(rawScale) && Math.abs(rawScale) > 1e-6 ? rawScale : 1;
+        const weight = Number(chip.model.weights[i]) || 0;
+        const raw = known ? feat[name] : mean; // a feature this scanner cannot compute sits at its training mean
+        const xNorm = (raw - mean) / scale;
+        const contrib = weight * xNorm;
+        z += contrib;
+        contributions.push({ name, raw, zScore: xNorm, contrib });
+      }
+      const winProb = 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, z))));
+      const probPct = Math.round(winProb * 100);
+      const threshold = Number(chip.model.confidence_threshold) || 0.58;
+      const base = { chipId: chip.chip_id, winProb, probPct, thresholdPct: Math.round(threshold * 100), features: feat, contributions };
+
+      if (res.direction === 'NEUTRAL' || !res.levels) return { ...base, approved: false, grade: 'WAIT', gradeClass: 'grade-wait' };
+      if (winProb >= Math.max(0.72, threshold + 0.14)) return { ...base, approved: true, grade: 'A+ PRIME', gradeClass: 'grade-prime' };
+      if (winProb >= Math.max(0.64, threshold + 0.06)) return { ...base, approved: true, grade: 'A SETUP', gradeClass: 'grade-strong' };
+      if (winProb >= threshold) return { ...base, approved: true, grade: 'B VALID', gradeClass: 'grade-valid' };
+      return { ...base, approved: false, grade: 'LOW EDGE', gradeClass: 'grade-reject' };
+    }
+
+    // Scores the scan and refreshes the badge + confidence readout. Idempotent: also restores heuristic mode when no chip is loaded.
+    function evaluateBrainChip(a) {
+      a.chipEval = activeBrainChip ? scoreScanWithBrainChip(a, activeBrainChip) : null;
+      const ce = a.chipEval;
+      const badge = document.getElementById('chipGradeBadge');
+      const txt = document.getElementById('confidenceText'), lbl = document.getElementById('confidenceLbl');
+      if (ce) {
+        badge.hidden = false; badge.textContent = ce.grade; badge.className = `grade-badge ${ce.gradeClass}`;
+        txt.textContent = `${ce.probPct}%`; txt.title = `Heuristic SMC score: ${a.confidence}%`;
+        lbl.textContent = 'Chip Win Prob';
+      } else {
+        badge.hidden = true; badge.textContent = ''; badge.className = 'grade-badge';
+        txt.textContent = `${a.confidence}%`; txt.title = '';
+        lbl.textContent = 'SMC Score';
+      }
+    }
+
+    function chipStepHtml(a) {
+      const ce = a.chipEval; if (!ce) return null;
+      const f = ce.features;
+      const sess = { 3: 'London/NY Overlap', 1: 'London', 2: 'New York', 0: 'Asia' }[f.session_id];
+      const verdict = ce.grade === 'WAIT' ? 'no trade setup to filter (neutral bias)'
+        : ce.approved ? `<strong>APPROVED</strong> (${ce.grade})` : '<strong>FILTERED (LOW EDGE)</strong>';
+      return {
+        title: `Brain Chip ML Filter (${escHtml(ce.chipId)})`,
+        desc: `Standardized the 5 chip inputs: Body Ratio <strong>${f.body_ratio.toFixed(2)}</strong>, Sweep <strong>${f.sweep_occurred ? 'Yes' : 'No'}</strong>, R:R <strong>${f.rr_ratio.toFixed(2)}</strong>, BOS Displacement <strong>${f.bos_displacement_atr.toFixed(2)}x ATR</strong>, Session <strong>${sess}</strong>. Predicted win probability <strong>${ce.probPct}%</strong> vs <strong>${ce.thresholdPct}%</strong> threshold: ${verdict}. Heuristic SMC score: ${a.confidence}%.`
+      };
+    }
+
+    function setChipStatus(msg, kind) {
+      ['chipStatusMsg', 'chipQuickMsg'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.textContent = msg || ''; el.className = `chip-status${kind ? ' ' + kind : ''}`;
+      });
+    }
+
+    function renderChipUI() {
+      const c = activeBrainChip;
+      const $ = (id) => document.getElementById(id);
+      const num = (v) => (v !== undefined && v !== null && Number.isFinite(Number(v)) ? Number(v) : null);
+      const m = (c && c.metrics) || {};
+      $('chipQuickBar').classList.toggle('active', !!c);
+      $('chipQuickLabel').textContent = c ? `Chip: ${c.chip_id} (${c.historical_files_trained} files)` : 'Brain Chip: None (Heuristic Mode)';
+      $('chipQuickLabel').title = c ? c.chip_id : '';
+      $('chipQuickImportBtn').hidden = !!c;
+      $('chipInspectBtn').hidden = !c; $('chipSwitchBtn').hidden = !c;
+      $('engineModeHud').textContent = c ? 'OCR + SMC • CHIP' : 'OCR + SMC';
+      $('chipInfoId').textContent = c ? c.chip_id : 'None loaded';
+      $('chipInfoStrategy').textContent = c ? (c.strategy_id || c.strategy_name || '—') : '—';
+      $('chipInfoDatasets').textContent = c ? `${c.historical_files_trained} datasets` : '—';
+      $('chipInfoSamples').textContent = c && num(m.total_smc_samples) !== null ? num(m.total_smc_samples).toLocaleString() : '—';
+      $('chipInfoAcc').textContent = c && num(m.classifier_accuracy_pct) !== null ? `${num(m.classifier_accuracy_pct)}%` : '—';
+      $('chipInfoThr').textContent = c ? `${Math.round(c.model.confidence_threshold * 100)}%` : '—';
+      const ig = $('chipInfoIntegrity');
+      ig.textContent = c ? c.integrityStatus : '—';
+      if (c) { ig.className = 'integrity-badge'; } else { ig.className = ''; }
+      $('chipUnloadBtn').disabled = !c;
+    }
+
+    function readFileAsText(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result));
+        r.onerror = () => reject(new Error('Could not read that file.'));
+        r.readAsText(file);
+      });
+    }
+
+    async function importBrainChipFile(file) {
+      if (!file) return;
+      setChipStatus('Checking chip…', '');
+      try {
+        if (file.size > 2 * 1024 * 1024) throw new Error('That file is too large to be a Brain Chip (limit 2 MB).');
+        const text = (await readFileAsText(file)).replace(/^\uFEFF/, '');
+        let raw;
+        try { raw = JSON.parse(text); } catch (_) { throw new Error('That file is not valid JSON. Pick hero_vision_smc_chip.json.'); }
+        const chip = await validateAndVerifyBrainChip(raw, text);
+        activeBrainChip = chip;
+        let saved = true;
+        try { localStorage.setItem(CHIP_STORAGE_KEY, text); } catch (_) { saved = false; }
+        renderChipUI();
+        if (lastScanState) recalculateTicket();
+        setChipStatus(`Loaded ${chip.chip_id} (integrity ${chip.integrityStatus}).${saved ? '' : ' Could not save it for next launch because storage is unavailable.'}`, 'ok');
+      } catch (e) {
+        setChipStatus((e && e.message) || 'Could not load that chip.', 'err');
+      }
+    }
+
+    function unloadBrainChip() {
+      activeBrainChip = null;
+      try { localStorage.removeItem(CHIP_STORAGE_KEY); } catch (_) {}
+      renderChipUI();
+      if (lastScanState) recalculateTicket();
+      setChipStatus('Chip unloaded. Back to heuristic SMC scoring.', '');
+    }
+
+    async function initBrainChip() {
+      const input = document.getElementById('chipFileInput');
+      const pick = () => input.click();
+      ['chipQuickImportBtn', 'chipSwitchBtn', 'chipImportBtn'].forEach((id) => { document.getElementById(id).onclick = pick; });
+      input.onchange = () => { const f = input.files && input.files[0]; input.value = ''; importBrainChipFile(f); };
+      document.getElementById('chipUnloadBtn').onclick = unloadBrainChip;
+      document.getElementById('chipInspectBtn').onclick = () => {
+        sideDrawer.classList.add('open'); drawerBackdrop.classList.add('open');
+        const sec = document.getElementById('chipSection');
+        if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'start' });
+      };
+      renderChipUI();
+
+      let text = null;
+      try { text = localStorage.getItem(CHIP_STORAGE_KEY); } catch (_) {}
+      if (!text) return;
+      try {
+        activeBrainChip = await validateAndVerifyBrainChip(JSON.parse(text), text);
+        renderChipUI();
+        if (lastScanState) recalculateTicket();
+      } catch (e) {
+        try { localStorage.removeItem(CHIP_STORAGE_KEY); } catch (_) {}
+        setChipStatus(`The saved Brain Chip failed validation and was cleared: ${e.message}`, 'err');
+      }
+    }
+
     let ticketCopyStrings = { entry: '', sl: '', tp: '', all: '' };
 
     function copyTextSync(text) {
@@ -1334,6 +1734,8 @@
         { title: 'Market Structure Shift (BOS / CHoCH)', desc: s3 },
         { title: 'POI Refinement & Entry / SL / TP Math', desc: s4 }
       ];
+      const chipStep = chipStepHtml(a);
+      if (chipStep) steps.push(chipStep);
 
       list.innerHTML = steps.map((st, idx) => `
         <div class="step-item">
@@ -1348,6 +1750,7 @@
 
     function recalculateTicket() {
       const a = lastScanState; if (!a) return;
+      evaluateBrainChip(a);
       const o = a.ocrData, m = o && o.axisModel;
       a.computedPrices = null;
       if (m && a.levels && a.bars.length) {
@@ -1859,6 +2262,8 @@
       ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = fg; ctx.fillText(text, sx + 5.5, sy - 1);
     }
+
+    initBrainChip();
   </script>
 </body>
 </html>
