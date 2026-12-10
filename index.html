@@ -333,9 +333,105 @@
     @keyframes beam { to { transform: translateY(284px); } }
     [data-theme="solar-dusk"] .stage::before { display: block; inset: 0; background: radial-gradient(circle at 50% 74%, #fde047 0 34px, #f59e0b 62px, rgba(251,113,133,.55) 96px, transparent 190px), linear-gradient(#140b10 10%, #4a1830 65%, #9a3b2a); }
     [data-theme="solar-dusk"] .stage::after { display: block; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(#3a1520, #0b0806); clip-path: polygon(0 55%, 14% 22%, 27% 58%, 43% 38%, 56% 70%, 72% 18%, 86% 52%, 100% 30%, 100% 100%, 0 100%); }
-    [data-theme="ios-liquid"] body { background: radial-gradient(60% 40% at 0% 15%, rgba(56,189,248,.28), transparent), radial-gradient(60% 45% at 100% 70%, rgba(192,132,252,.28), transparent), var(--bg); background-attachment: fixed; }
-    [data-theme="ios-liquid"] :is(.scanner-bay, .result-card, .history-card, .sw) { box-shadow: inset 0 1px 1px rgba(255,255,255,.45), 0 18px 42px rgba(2,6,23,.5); border-radius: 28px; }
-    [data-theme="ios-liquid"] .side-drawer { background: #121a33; }
+    /* ---------- iOS 26 Liquid Glass + Animated Background Engine ---------- */
+    .liquid-bg-layer {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; display: none;
+    }
+    [data-theme="ios-liquid"] .liquid-bg-layer { display: block; }
+    .liquid-bg-media {
+      position: absolute; inset: -8%; width: 116%; height: 116%;
+      background-size: cover; background-position: center;
+      transition: filter 0.35s ease, background 0.35s ease;
+    }
+    .liquid-bg-media.animated {
+      animation: liquidLiveliness 16s ease-in-out infinite alternate;
+    }
+    .liquid-bg-shimmer {
+      position: absolute; inset: -25%; pointer-events: none; opacity: 0.48; mix-blend-mode: screen;
+      background: radial-gradient(45% 40% at 30% 30%, rgba(255,255,255,0.22), transparent 70%),
+                  radial-gradient(40% 45% at 75% 70%, rgba(56,189,248,0.24), transparent 72%);
+      animation: liquidShimmer 12s ease-in-out infinite alternate;
+    }
+    @keyframes liquidLiveliness {
+      0%   { transform: scale(1.03) translate3d(-1.5%, -1%, 0); }
+      50%  { transform: scale(1.09) translate3d(1.5%, 1.2%, 0); }
+      100% { transform: scale(1.05) translate3d(-0.8%, 1.8%, 0); }
+    }
+    @keyframes liquidShimmer {
+      0%   { transform: translate3d(-4%, -3%, 0) rotate(0deg); }
+      100% { transform: translate3d(4%, 3%, 0) rotate(8deg); }
+    }
+    [data-theme="ios-liquid"] body { background: transparent; }
+    [data-theme="ios-liquid"] .topbar {
+      background: rgba(18, 25, 48, 0.42);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-bottom: 1px solid rgba(255,255,255,0.22);
+    }
+    [data-theme="ios-liquid"] :is(.scanner-bay, .result-card, .history-card, .sw) {
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.48), inset 0 -1px 0 rgba(255,255,255,0.08), 0 18px 42px rgba(2,6,23,0.42);
+      border-radius: 26px;
+    }
+    [data-theme="ios-liquid"] :is(.ticket-box, .steps-box, .edge-box, .chip-quickbar, .control-group, .metric-cell) {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    [data-theme="ios-liquid"] .side-drawer {
+      background: rgba(14, 20, 40, 0.72);
+      backdrop-filter: blur(32px) saturate(190%);
+      -webkit-backdrop-filter: blur(32px) saturate(190%);
+    }
+    .liquid-tool-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .liquid-swatch-row { display: flex; gap: 8px; align-items: center; }
+
+    /* ---------- iOS 18 Theme (Authentic Light & Dark Mode + Toggle Switches) ---------- */
+    [data-theme="ios-18"] {
+      --bg: #f2f2f7; --card: #ffffff; --stage: #ffffff; --fg: #000000; --mut: #8e8e93;
+      --acc: #007aff; --on: #ffffff; --line: rgba(60, 60, 67, 0.14);
+      --metal: linear-gradient(135deg, #007aff, #34c759); --glow: rgba(0, 122, 255, 0.18);
+      --sh: 0 2px 12px rgba(0, 0, 0, 0.06); --bd: rgba(242, 242, 247, 0.85);
+    }
+    [data-theme="ios-18"][data-ios18-mode="dark"] {
+      --bg: #000000; --card: #1c1c1e; --stage: #1c1c1e; --fg: #ffffff; --mut: #8e8e93;
+      --acc: #0a84ff; --on: #ffffff; --line: rgba(84, 84, 88, 0.45);
+      --metal: linear-gradient(135deg, #0a84ff, #30d158); --glow: rgba(10, 132, 255, 0.24);
+      --sh: 0 4px 18px rgba(0, 0, 0, 0.55); --bd: rgba(0, 0, 0, 0.82);
+    }
+    [data-theme="ios-18"] :is(.scanner-bay, .result-card, .history-card, .control-group) {
+      border-radius: 14px; box-shadow: none;
+    }
+    [data-theme="ios-18"] .refine-bar {
+      border-radius: 9px; padding: 3px; background: color-mix(in srgb, var(--mut) 16%, transparent); border: 0;
+    }
+    [data-theme="ios-18"] .refine-pill.active {
+      background: var(--card); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,0.14);
+    }
+    [data-theme="ios-18"] .btn-primary {
+      background: var(--acc); color: #ffffff; border-radius: 12px; box-shadow: none; text-transform: none; letter-spacing: 0.01em;
+    }
+    /* Authentic iOS 18 Green UISwitch Toggle */
+    .ios-switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13px; font-weight: 600; color: var(--fg);
+    }
+    .ios-switch {
+      position: relative; width: 51px; height: 31px; border-radius: 999px; border: 0; padding: 0;
+      background: color-mix(in srgb, var(--mut) 32%, transparent);
+      cursor: pointer; transition: background-color 0.22s ease; flex-shrink: 0;
+    }
+    .ios-switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px;
+      border-radius: 50%; background: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.22);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-switch[aria-checked="true"] { background: #34c759; }
+    .ios-switch[aria-checked="true"]::after { transform: translateX(20px); }
     [data-theme="ios-liquid"] .stage::before, [data-theme="ios-liquid"] .stage::after { display: block; width: 230px; height: 230px; border-radius: 50%; animation: blob 11s ease-in-out infinite alternate; }
     [data-theme="ios-liquid"] .stage::before { left: -50px; top: -40px; background: radial-gradient(closest-side, rgba(56,189,248,.75), transparent); }
     [data-theme="ios-liquid"] .stage::after { right: -50px; bottom: -50px; background: radial-gradient(closest-side, rgba(192,132,252,.75), transparent); animation-delay: -5s; }
@@ -412,12 +508,14 @@
 
     /* ---------- Brain Chip importer & ML grade (v7.3) — theme variables only ---------- */
     .chip-quickbar {
-      display: flex; align-items: center; gap: 12px;
-      padding: 11px 13px; border-radius: 18px; border: 1px solid var(--line);
+      display: flex; align-items: center; gap: 13px; width: 100%;
+      padding: 11px 15px; border-radius: 18px; border: 1px solid var(--line);
       background: linear-gradient(135deg, color-mix(in srgb, var(--card) 92%, var(--acc) 8%), var(--bg));
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer; text-align: left;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.12s ease;
     }
+    .chip-quickbar:active { transform: scale(0.99); }
     .chip-quickbar.active {
       border-color: color-mix(in srgb, var(--acc) 65%, transparent);
       box-shadow: 0 0 18px color-mix(in srgb, var(--glow) 45%, transparent), inset 0 1px 0 rgba(255,255,255,0.09);
@@ -426,25 +524,23 @@
       width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: block;
       box-shadow: 0 4px 14px rgba(0,0,0,0.65), 0 0 10px color-mix(in srgb, var(--glow) 35%, transparent);
     }
-    .chip-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .chip-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
     .chip-title {
-      font-size: 13.5px; font-weight: 800; color: var(--fg); letter-spacing: 0.01em;
+      font-size: 14px; font-weight: 800; color: var(--fg); letter-spacing: 0.01em;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .chip-sub {
-      font-size: 11px; color: var(--mut); font-weight: 600;
+      font-size: 11.5px; color: var(--mut); font-weight: 600; line-height: 1.3;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .chip-qbtns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
-    .chip-live-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 9px; border-radius: 999px;
-      background: var(--card); border: 1px solid var(--line);
-      font-size: 10.5px; font-weight: 700; color: var(--mut);
+    .chip-status-dot {
+      width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0;
+      background: #f43f5e; box-shadow: 0 0 10px rgba(244, 63, 94, 0.75);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
     }
-    .chip-live-pill.live { color: var(--fg); border-color: rgba(16, 185, 129, 0.45); }
-    .chip-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mut); display: inline-block; }
-    .chip-live-pill.live .chip-live-dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .chip-status-dot.live {
+      background: #10b981; box-shadow: 0 0 12px rgba(16, 185, 129, 0.85);
+    }
     .chip-status { font-size: 11px; line-height: 1.4; color: var(--mut); }
     .chip-status:empty { display: none; }
     .chip-status.ok { color: var(--fg); }
@@ -491,6 +587,10 @@
   </style>
 </head>
 <body>
+  <div class="liquid-bg-layer" id="liquidBgLayer" aria-hidden="true">
+    <div class="liquid-bg-media animated" id="liquidBgMedia"></div>
+    <div class="liquid-bg-shimmer" id="liquidBgShimmer"></div>
+  </div>
   <!-- Clean Top Header: Brand Left + Settings Gear Top Right -->
   <header class="topbar">
     <span class="brand">HERO VISION</span>
@@ -520,6 +620,34 @@
       <div class="drawer-section-label">Neon Edge Colour</div>
       <input type="color" id="neonPicker" aria-label="Neon Edge colour" style="width:100%; height:40px; background:none; border:0; margin-bottom:14px;" />
       <button class="mini-btn" id="auraBtn" aria-pressed="false">Auto-Cycle Aura: Off</button>
+      <div class="drawer-section-label" style="margin-top:12px;">iOS 18 Appearance</div>
+      <div class="control-group" style="margin-bottom:12px;">
+        <div class="ios-switch-row">
+          <span>Dark Mode (iOS 18)</span>
+          <button type="button" class="ios-switch" id="ios18DarkSwitch" role="switch" aria-checked="false" aria-label="Toggle iOS 18 Dark Mode"></button>
+        </div>
+      </div>
+      <div class="drawer-section-label">iOS 26 Liquid Background</div>
+      <div class="control-group" id="liquidBgControls" style="margin-bottom:12px;">
+        <div class="liquid-tool-row">
+          <button type="button" class="mini-btn active" data-lbg="gradient">Gradient</button>
+          <button type="button" class="mini-btn" data-lbg="color">Color</button>
+          <button type="button" class="mini-btn" data-lbg="photo">Photo</button>
+        </div>
+        <input type="file" id="liquidPhotoInput" accept="image/*" hidden />
+        <div class="liquid-swatch-row">
+          <span style="font-size:11px; color:var(--mut); flex:1;">Tint / Accent</span>
+          <input type="color" id="liquidColorPicker" value="#8b5cf6" aria-label="Liquid Background Color" style="width:44px; height:28px; border:0; background:none; padding:0;" />
+        </div>
+        <div class="ios-switch-row">
+          <span>Wallpaper Blur</span>
+          <button type="button" class="ios-switch" id="liquidBlurSwitch" role="switch" aria-checked="true" aria-label="Toggle Liquid Background Blur"></button>
+        </div>
+        <div class="ios-switch-row">
+          <span>Liveliness Motion</span>
+          <button type="button" class="ios-switch" id="liquidMotionSwitch" role="switch" aria-checked="true" aria-label="Toggle Liquid Background Motion"></button>
+        </div>
+      </div>
       <div class="drawer-section-label">Fonts</div><div class="pairs" id="fonts"><button class="mini-btn" data-font="sf" style="font-family:-apple-system, BlinkMacSystemFont, sans-serif !important">SF Pro</button><button class="mini-btn" data-font="jakarta" style="font-family:'Plus Jakarta Sans', sans-serif !important">Plus Jakarta</button><button class="mini-btn" data-font="space" style="font-family:'Space Grotesk', sans-serif !important">Space Grotesk</button><button class="mini-btn" data-font="jetbrains" style="font-family:'JetBrains Mono', monospace !important">JetBrains Mono</button><button class="mini-btn" data-font="syne" style="font-family:'Syne', sans-serif !important">Syne</button><button class="mini-btn" data-font="inter" style="font-family:'Inter', sans-serif !important">Inter</button></div>
       <div class="drawer-section-label">Diagnostics &amp; Demo</div>
       <div class="control-group">
@@ -592,7 +720,7 @@
         </div>
         <label class="control-row">
           <div class="control-row-top"><span>Voice Profile (Siri / Female)</span></div>
-          <select id="voiceSelect"><option value="auto">Auto (Best Female / Siri)</option></select>
+          <div style="display:flex; gap:6px; align-items:center;"><select id="voiceSelect" style="flex:1; min-width:0;"><option value="auto">Auto (Best Female / Siri)</option></select><button type="button" class="mini-btn" id="testVoiceBtn">Test Voice</button></div>
         </label>
         <label class="control-row">
           <div class="control-row-top"><span>Voice Speed</span><span id="voiceSpeedVal">0.98x</span></div>
@@ -617,19 +745,14 @@
       <div class="bay-footer">
         <button class="btn-primary" id="uploadBtn">Scan MT5 Screenshot</button>
         <input type="file" id="chipFileInput" accept=".json,application/json" hidden />
-        <div class="chip-quickbar" id="chipQuickBar">
+        <button type="button" class="chip-quickbar" id="chipQuickBar">
           <canvas class="chip-mini-orb" id="chipMiniOrb" width="88" height="88" aria-hidden="true"></canvas>
           <div class="chip-meta">
             <div class="chip-title" id="chipQuickLabel">No Brain Chip</div>
-            <div class="chip-sub" id="chipQuickSub">Heuristic SMC Mode · Import .json</div>
+            <div class="chip-sub" id="chipQuickSub">Tap to import a .json Brain Chip</div>
           </div>
-          <div class="chip-qbtns">
-            <span class="chip-live-pill" id="chipLivePill"><i class="chip-live-dot"></i><span id="chipLiveText">Heuristic</span></span>
-            <button type="button" class="mini-btn" id="chipQuickImportBtn">Import</button>
-            <button type="button" class="mini-btn" id="chipInspectBtn" hidden>Inspect</button>
-            <button type="button" class="mini-btn" id="chipSwitchBtn" hidden>Switch</button>
-          </div>
-        </div>
+          <span class="chip-status-dot" id="chipStatusDot" aria-label="Disconnected"></span>
+        </button>
         <div class="chip-status" id="chipQuickMsg" role="status" aria-live="polite"></div>
       </div>
     </section>
@@ -767,9 +890,10 @@
       "neon-edge":  { kind: "neon", n: "Neon Edge",  s: "#00f5d4", c: 0x00f5d4, r: 0x00f5d4, d: 0xffffff, w: 0x00f5d4, o: [0, .96, .83], a: 1, l: 0x00f5d4, meta: "#030305" },
       "solar-dusk": { kind: "gem", n: "Solar Dusk", s: "linear-gradient(135deg,#F59E0B,#FB7185)", c: 0xffb25a, r: 0xfb7185, d: 0xfde047, w: 0xf59e0b, o: [.98, .55, .3], a: 1, l: 0xffa95c, meta: "#0b0806" },
       "ios-liquid": { kind: "liquid", n: "iOS Liquid", s: "linear-gradient(135deg,#E0F2FE,#38BDF8)", c: 0xe0f4ff, r: 0xffffff, d: 0xc084fc, w: 0x38bdf8, o: [.22, .74, .97], a: 1, l: 0xbae6fd, meta: "#090f1e" },
-      "ferro-glass": { kind: "ferro", n: "Ferro Glass", s: "linear-gradient(135deg,#22d3ee,#a855f7,#34d399)", c: 0xe2e8f0, r: 0x22d3ee, d: 0x34d399, w: 0xa855f7, o: [.22, .80, .96], a: 1, l: 0xc084fc, meta: "#060a0f" }
+      "ferro-glass": { kind: "ferro", n: "Ferro Glass", s: "linear-gradient(135deg,#22d3ee,#a855f7,#34d399)", c: 0xe2e8f0, r: 0x22d3ee, d: 0x34d399, w: 0xa855f7, o: [.22, .80, .96], a: 1, l: 0xc084fc, meta: "#060a0f" },
+      "ios-18": { kind: "ios18", n: "iOS 18", s: "linear-gradient(135deg,#f2f2f7,#007aff)", c: 0x4b5563, r: 0x8e8e93, d: 0x007aff, w: 0x007aff, o: [0, .48, 1], a: 0, l: 0xffffff, meta: "#f2f2f7" }
     };
-    const KS = ['aurora', 'obsidian', 'daylight', 'neon-edge', 'solar-dusk', 'ios-liquid', 'ferro-glass'];
+    const KS = ['aurora', 'obsidian', 'daylight', 'neon-edge', 'solar-dusk', 'ios-liquid', 'ferro-glass', 'ios-18'];
     const SW = document.getElementById('sw');
     let curTheme = "obsidian";
     let updateSceneTheme = null;
@@ -1775,14 +1899,15 @@
       const num = (v) => (v !== undefined && v !== null && Number.isFinite(Number(v)) ? Number(v) : null);
       const m = (c && c.metrics) || {};
       $('chipQuickBar').classList.toggle('active', !!c);
-      $('chipQuickLabel').textContent = c ? c.chip_id : 'No Brain Chip';
+      $('chipQuickLabel').textContent = c ? c.chip_id : 'No Brain Chip Connected';
       $('chipQuickLabel').title = c ? c.chip_id : '';
       const accVal = c && num(m.classifier_accuracy_pct) !== null ? ` · ${num(m.classifier_accuracy_pct)}% OOS` : '';
-      $('chipQuickSub').textContent = c ? `${c.historical_files_trained} datasets${accVal}` : 'Heuristic SMC Mode · Import .json';
-      $('chipLivePill').classList.toggle('live', !!c);
-      $('chipLiveText').textContent = c ? 'Live' : 'Heuristic';
-      $('chipQuickImportBtn').hidden = !!c;
-      $('chipInspectBtn').hidden = !c; $('chipSwitchBtn').hidden = !c;
+      $('chipQuickSub').textContent = c ? `${c.historical_files_trained} datasets${accVal} · Live` : 'Tap here to import a .json Brain Chip';
+      const dot = $('chipStatusDot');
+      if (dot) {
+        dot.classList.toggle('live', !!c);
+        dot.setAttribute('aria-label', c ? 'Live' : 'Disconnected');
+      }
       $('engineModeHud').textContent = c ? 'OCR + SMC • CHIP' : 'OCR + SMC';
       $('chipInfoId').textContent = c ? c.chip_id : 'None loaded';
       $('chipInfoStrategy').textContent = c ? (c.strategy_id || c.strategy_name || '—') : '—';
@@ -1836,14 +1961,15 @@
     async function initBrainChip() {
       const input = document.getElementById('chipFileInput');
       const pick = () => input.click();
-      ['chipQuickImportBtn', 'chipSwitchBtn', 'chipImportBtn'].forEach((id) => { document.getElementById(id).onclick = pick; });
-      input.onchange = () => { const f = input.files && input.files[0]; input.value = ''; importBrainChipFile(f); };
-      document.getElementById('chipUnloadBtn').onclick = unloadBrainChip;
-      document.getElementById('chipInspectBtn').onclick = () => {
+      document.getElementById('chipImportBtn').onclick = pick;
+      document.getElementById('chipQuickBar').onclick = () => {
+        if (!activeBrainChip) return pick();
         sideDrawer.classList.add('open'); drawerBackdrop.classList.add('open');
         const sec = document.getElementById('chipSection');
         if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'start' });
       };
+      input.onchange = () => { const f = input.files && input.files[0]; input.value = ''; importBrainChipFile(f); };
+      document.getElementById('chipUnloadBtn').onclick = unloadBrainChip;
       renderChipUI();
 
       let text = null;
@@ -2597,10 +2723,24 @@
         window.speechSynthesis.onvoiceschanged = populateVoiceSelect;
       }
     }
+    const testVoiceBtn = document.getElementById('testVoiceBtn');
+    function testSelectedVoice() {
+      speakText('Hero Vision ready. Bullish M15 Break of Structure on Gold, targeting one to two point five reward.', { force: true });
+    }
+    if (testVoiceBtn) {
+      testVoiceBtn.onclick = () => {
+        testVoiceBtn.classList.remove('active');
+        testSelectedVoice();
+      };
+    }
     if (voiceSelect) {
       voiceSelect.onchange = () => {
         preferredVoiceName = voiceSelect.value || 'auto';
         try { localStorage.setItem(LS_VOICE_NAME, preferredVoiceName); } catch (e) {}
+        if (testVoiceBtn) {
+          testVoiceBtn.textContent = 'Test Voice';
+          testVoiceBtn.classList.add('active');
+        }
       };
     }
 
@@ -3164,6 +3304,139 @@
         if (!reduced) requestAnimationFrame(draw);
       }
       draw(0);
+    })();
+
+    /* ---------- iOS 18 Light/Dark & iOS 26 Liquid Background Studio ---------- */
+    (function initAppearanceStudio() {
+      const LS_IOS18_DARK = 'hv_ios18_dark_v1';
+      const LS_LBG_MODE = 'hv_lbg_mode_v1';
+      const LS_LBG_COLOR = 'hv_lbg_color_v1';
+      const LS_LBG_BLUR = 'hv_lbg_blur_v1';
+      const LS_LBG_MOTION = 'hv_lbg_motion_v1';
+      const LS_LBG_PHOTO = 'hv_lbg_photo_v1';
+
+      let ios18Dark = false;
+      try { ios18Dark = localStorage.getItem(LS_IOS18_DARK) === 'true'; } catch (e) {}
+      const ios18Switch = document.getElementById('ios18DarkSwitch');
+      function applyIos18Mode() {
+        document.documentElement.dataset.ios18Mode = ios18Dark ? 'dark' : 'light';
+        if (ios18Switch) ios18Switch.setAttribute('aria-checked', String(ios18Dark));
+        TH['ios-18'].c = ios18Dark ? 0xd1d5db : 0x4b5563;
+        TH['ios-18'].l = ios18Dark ? 0x0a84ff : 0xffffff;
+        TH['ios-18'].d = ios18Dark ? 0x0a84ff : 0x007aff;
+        TH['ios-18'].w = ios18Dark ? 0x0a84ff : 0x007aff;
+        TH['ios-18'].a = ios18Dark ? 1 : 0;
+        TH['ios-18'].meta = ios18Dark ? '#000000' : '#f2f2f7';
+        if (curTheme === 'ios-18') applyTheme('ios-18');
+      }
+      if (ios18Switch) {
+        ios18Switch.onclick = () => {
+          ios18Dark = !ios18Dark;
+          try { localStorage.setItem(LS_IOS18_DARK, String(ios18Dark)); } catch (e) {}
+          applyIos18Mode();
+        };
+      }
+      applyIos18Mode();
+
+      let lbgMode = 'gradient', lbgColor = '#8b5cf6', lbgBlur = true, lbgMotion = true, lbgPhoto = '';
+      try {
+        lbgMode = localStorage.getItem(LS_LBG_MODE) || 'gradient';
+        lbgColor = localStorage.getItem(LS_LBG_COLOR) || '#8b5cf6';
+        if (localStorage.getItem(LS_LBG_BLUR) === 'false') lbgBlur = false;
+        if (localStorage.getItem(LS_LBG_MOTION) === 'false') lbgMotion = false;
+        lbgPhoto = localStorage.getItem(LS_LBG_PHOTO) || '';
+      } catch (e) {}
+
+      const mediaEl = document.getElementById('liquidBgMedia');
+      const shimmerEl = document.getElementById('liquidBgShimmer');
+      const colorPicker = document.getElementById('liquidColorPicker');
+      const blurSwitch = document.getElementById('liquidBlurSwitch');
+      const motionSwitch = document.getElementById('liquidMotionSwitch');
+      const photoInput = document.getElementById('liquidPhotoInput');
+      const modeBtns = document.querySelectorAll('#liquidBgControls [data-lbg]');
+
+      function renderLiquidBg() {
+        if (!mediaEl) return;
+        modeBtns.forEach((b) => b.classList.toggle('active', b.dataset.lbg === lbgMode));
+        if (colorPicker) colorPicker.value = lbgColor;
+        if (blurSwitch) blurSwitch.setAttribute('aria-checked', String(lbgBlur));
+        if (motionSwitch) motionSwitch.setAttribute('aria-checked', String(lbgMotion));
+
+        mediaEl.classList.toggle('animated', lbgMotion);
+        if (shimmerEl) shimmerEl.style.display = lbgMotion ? 'block' : 'none';
+        mediaEl.style.filter = lbgBlur ? 'blur(24px) saturate(135%)' : 'none';
+
+        if (lbgMode === 'photo' && lbgPhoto) {
+          mediaEl.style.backgroundImage = `url("${lbgPhoto}")`;
+          mediaEl.style.backgroundColor = '#050816';
+        } else if (lbgMode === 'color') {
+          mediaEl.style.backgroundImage = `radial-gradient(circle at 30% 25%, ${lbgColor}, #070b1d 85%)`;
+          mediaEl.style.backgroundColor = lbgColor;
+        } else {
+          mediaEl.style.backgroundImage = `radial-gradient(65% 55% at 15% 20%, ${lbgColor}cc, transparent), radial-gradient(60% 55% at 85% 75%, #38bdf8aa, transparent), linear-gradient(155deg, #090f1e, #1e1b4b 55%, #0f172a)`;
+          mediaEl.style.backgroundColor = '#090f1e';
+        }
+      }
+
+      modeBtns.forEach((b) => {
+        b.onclick = () => {
+          if (b.dataset.lbg === 'photo') {
+            if (photoInput) photoInput.click();
+            return;
+          }
+          lbgMode = b.dataset.lbg;
+          try { localStorage.setItem(LS_LBG_MODE, lbgMode); } catch (e) {}
+          renderLiquidBg();
+        };
+      });
+
+      if (colorPicker) {
+        colorPicker.oninput = () => {
+          lbgColor = colorPicker.value;
+          try { localStorage.setItem(LS_LBG_COLOR, lbgColor); } catch (e) {}
+          renderLiquidBg();
+        };
+      }
+      if (blurSwitch) {
+        blurSwitch.onclick = () => {
+          lbgBlur = !lbgBlur;
+          try { localStorage.setItem(LS_LBG_BLUR, String(lbgBlur)); } catch (e) {}
+          renderLiquidBg();
+        };
+      }
+      if (motionSwitch) {
+        motionSwitch.onclick = () => {
+          lbgMotion = !lbgMotion;
+          try { localStorage.setItem(LS_LBG_MOTION, String(lbgMotion)); } catch (e) {}
+          renderLiquidBg();
+        };
+      }
+      if (photoInput) {
+        photoInput.onchange = (e) => {
+          const f = e.target.files && e.target.files[0];
+          photoInput.value = '';
+          if (!f) return;
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(img.src);
+            const maxDim = 900;
+            const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * sc));
+            c.height = Math.max(1, Math.round(img.height * sc));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            lbgPhoto = c.toDataURL('image/jpeg', 0.78);
+            lbgMode = 'photo';
+            try {
+              localStorage.setItem(LS_LBG_PHOTO, lbgPhoto);
+              localStorage.setItem(LS_LBG_MODE, 'photo');
+            } catch (_) {}
+            renderLiquidBg();
+          };
+          img.src = URL.createObjectURL(f);
+        };
+      }
+      renderLiquidBg();
     })();
 
     initBrainChip();
