@@ -557,8 +557,17 @@
     .chip-status:empty { display: none; }
     .chip-status.ok { color: var(--fg); }
     .chip-status.err { color: #f43f5e; font-weight: 700; }
+    .screenshot-research { border-top: 1px solid var(--line); padding-top: 8px; }
+    .screenshot-research summary { cursor: pointer; font-weight: 650; }
+    .screenshot-research form { display: grid; gap: 8px; margin-top: 8px; }
+    .screenshot-research label { display: grid; gap: 4px; color: var(--mut); }
+    .screenshot-research input { width: 100%; min-width: 0; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px; }
+    .screenshot-ticks { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; }
+    .screenshot-preview { overflow: auto; max-height: 150px; border: 1px solid var(--line); }
+    .screenshot-preview canvas { display: block; cursor: crosshair; }
     .chip-card { gap: 8px; }
     .chip-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 11px; color: var(--mut); }
+    .chip-kv[hidden] { display: none; }
     .chip-kv strong { color: var(--fg); font-weight: 700; text-align: right; min-width: 0; overflow-wrap: anywhere; }
     .chip-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
     .chip-actions .mini-btn:disabled { opacity: 0.4; cursor: default; }
@@ -674,14 +683,55 @@
         <div class="chip-kv"><span>Strategy</span><strong id="chipInfoStrategy">—</strong></div>
         <div class="chip-kv"><span>Trained on</span><strong id="chipInfoDatasets">—</strong></div>
         <div class="chip-kv"><span>Total samples</span><strong id="chipInfoSamples">—</strong></div>
-        <div class="chip-kv"><span>OOS accuracy</span><strong id="chipInfoAcc">—</strong></div>
+        <div class="chip-kv"><span>Fit accuracy</span><strong id="chipInfoAcc">—</strong></div>
         <div class="chip-kv"><span>Confidence threshold</span><strong id="chipInfoThr">—</strong></div>
         <div class="chip-kv"><span>SHA-256 integrity</span><strong id="chipInfoIntegrity">—</strong></div>
+        <div class="chip-kv" id="chipCoverage" hidden><span>Coverage</span><strong id="chipInfoCoverage"></strong></div>
         <div class="chip-actions">
           <button type="button" class="mini-btn" id="chipImportBtn">Import Brain Chip (.json)</button>
           <button type="button" class="mini-btn" id="chipUnloadBtn" disabled>Unload Chip</button>
         </div>
         <div class="chip-status" id="chipStatusMsg" role="status" aria-live="polite"></div>
+        <div id="chipSetupPanel" hidden>
+          <p class="chip-status">Import a closed-candle setup exported by Hero Trading Bot for scoring.</p>
+          <div class="chip-actions">
+            <button type="button" class="mini-btn" id="chipSetupImportBtn">Import closed-candle setup</button>
+            <input type="file" id="chipSetupFile" accept=".json,application/json" hidden />
+          </div>
+          <output class="chip-status" id="chipSetupResult" aria-live="polite"></output>
+        </div>
+        <details id="chipScreenshotPanel" class="screenshot-research" hidden>
+          <summary>Volatility 25 M5 screenshot research</summary>
+          <form id="chipScreenshotForm">
+            <label>Native MT5 chart PNG
+              <input id="chipScreenshotFile" type="file" accept="image/png,.png" required />
+            </label>
+            <p class="chip-status">Use a full black MT5 chart with aqua and deep-pink candles. Enter the UTC times of two visible ticks that bracket all 50 candles through the signal. The chart must show the candle after the signal to confirm closure.</p>
+            <p class="chip-status">Scores close to the chip cutoff are marked inconclusive.</p>
+            <div id="chipScreenshotPreview" class="screenshot-preview" hidden>
+              <canvas id="chipScreenshotCanvas" aria-label="Original MT5 chart, scroll to find the time axis"></canvas>
+            </div>
+            <p class="chip-status">Click the two tick marks in order in the preview, or enter their x positions in pixels.</p>
+            <div class="screenshot-ticks">
+              <label>Left tick x<input id="chipTickLeftX" type="number" min="2" required /></label>
+              <label>Left tick UTC<input id="chipTickLeftTime" type="datetime-local" step="300" required /></label>
+              <label>Right tick x<input id="chipTickRightX" type="number" min="2" required /></label>
+              <label>Right tick UTC<input id="chipTickRightTime" type="datetime-local" step="300" required /></label>
+            </div>
+            <label>Signal candle open UTC<input id="chipScreenshotSignal" type="datetime-local" step="300" required /></label>
+            <button type="submit" class="mini-btn">Score research screenshot</button>
+          </form>
+          <output class="chip-status" id="chipScreenshotResult" aria-live="polite"></output>
+          <section id="chipScreenshotVerification" hidden>
+            <p class="chip-status">In Hero Trading Bot, open <strong>Verify a Vision screenshot</strong> with the same Brain Chip loaded. Paste the signal candle open and return the exported JSON to Vision.</p>
+            <p class="chip-status" id="chipVerificationTime"></p>
+            <button type="button" id="chipCopyVerificationTime" class="mini-btn">Copy signal time</button>
+            <label>Import Bot verification result
+              <input type="file" id="chipVerificationFile" accept=".json,application/json" />
+            </label>
+            <output class="chip-status" id="chipVerificationResult" aria-live="polite"></output>
+          </section>
+        </details>
       </div>
     </div>
 
@@ -1765,10 +1815,11 @@
 
     /* ---------- Brain Chip (.json) importer & ML setup scorer (v7.3) ---------- */
     const CHIP_STORAGE_KEY = 'hero_vision_active_smc_chip_v1';
-    const CHIP_FEATURE_NAMES = ['body_ratio', 'sweep_occurred', 'rr_ratio', 'bos_displacement_atr', 'session_id'];
     // Fields Python writes as ints (everything else numeric is a float, e.g. 30.0), used to rebuild Python's canonical JSON.
     const CHIP_INT_KEYS = new Set(['historical_files_trained', 'bars_count', 'smc_trades', 'total_smc_samples', 'total_smc_trades']);
     let activeBrainChip = null;
+    let chipRequest = 0;
+    let setupRequest = 0;
 
     const escHtml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1863,34 +1914,6 @@
       return null;
     }
 
-    async function validateAndVerifyBrainChip(rawObj, rawText) {
-      const fail = (msg) => { throw new Error(msg); };
-      if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) fail('Not a Brain Chip: the file must contain a JSON object.');
-      if (rawObj.schema !== 'hero_vision_smc_v1' || rawObj.chip_type !== 'HERO_VISION_SMC_BRAIN_CHIP') fail('Not a Hero Vision Brain Chip (expected schema "hero_vision_smc_v1").');
-      const feats = rawObj.features;
-      if (!Array.isArray(feats) || feats.length < 5 || feats.some((f) => typeof f !== 'string')) fail('Chip feature list is missing or too short (need at least 5 features).');
-      const missing = CHIP_FEATURE_NAMES.filter((n) => feats.indexOf(n) === -1);
-      if (missing.length) fail(`Chip is missing required features: ${missing.join(', ')}.`);
-      const numArr = (arr) => Array.isArray(arr) && arr.length === feats.length && arr.every((v) => typeof v === 'number' && Number.isFinite(v));
-      const sc = rawObj.scaler, md = rawObj.model;
-      if (!sc || !numArr(sc.mean) || !numArr(sc.scale)) fail('Chip scaler is invalid (mean and scale must be numeric lists matching the features).');
-      if (!md || !numArr(md.weights) || typeof md.bias !== 'number' || !Number.isFinite(md.bias)) fail('Chip model is invalid (weights must match the features and bias must be a number).');
-      let thr = 0.58;
-      if (md.confidence_threshold !== undefined && md.confidence_threshold !== null) {
-        thr = md.confidence_threshold;
-        if (typeof thr !== 'number' || !Number.isFinite(thr) || thr <= 0 || thr >= 1) fail('Chip confidence_threshold must be a number between 0 and 1.');
-      }
-      const nFiles = Number(rawObj.historical_files_trained);
-      if (!(nFiles > 5)) fail(`Chip rejected: it was trained on only ${Number.isFinite(nFiles) ? nFiles : 0} historical file(s). A Brain Chip must be trained on more than 5.`);
-      if (typeof rawObj.chip_id !== 'string' || !rawObj.chip_id || rawObj.chip_id.length > 120) fail('Chip is missing a valid chip_id.');
-      if (typeof rawObj.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(rawObj.sha256)) fail('Chip is missing a valid SHA-256 signature.');
-      let status;
-      try { status = await verifyChipDigest(rawObj, rawText || JSON.stringify(rawObj)); }
-      catch (_) { status = null; }
-      if (!status) fail('Integrity check failed: the SHA-256 does not match the file contents. It was edited or corrupted, so export it again from Quant Foundry.');
-      return { ...rawObj, model: { ...md, confidence_threshold: thr }, integrityStatus: status };
-    }
-
     function extractChipFeaturesFromScan(res) {
       const bars = res.bars || [];
       const b = (res.structureEvent && res.structureEvent.bar) || bars[bars.length - 1];
@@ -1949,7 +1972,7 @@
 
     // Scores the scan and refreshes the badge + confidence readout. Idempotent: also restores heuristic mode when no chip is loaded.
     function evaluateBrainChip(a) {
-      a.chipEval = activeBrainChip ? scoreScanWithBrainChip(a, activeBrainChip) : null;
+      a.chipEval = activeBrainChip && !activeBrainChip.portable ? scoreScanWithBrainChip(a, activeBrainChip) : null;
       const ce = a.chipEval;
       const badge = document.getElementById('chipGradeBadge');
       const txt = document.getElementById('confidenceText'), lbl = document.getElementById('confidenceLbl');
@@ -1988,27 +2011,40 @@
       const $ = (id) => document.getElementById(id);
       const num = (v) => (v !== undefined && v !== null && Number.isFinite(Number(v)) ? Number(v) : null);
       const m = (c && c.metrics) || {};
+      const portable = !!(c && c.portable);
+      const scope = portable ? c.supported_setups.map(({ market, timeframe }) => `${market} ${timeframe}`).join(', ') : '';
       $('chipQuickBar').classList.toggle('active', !!c);
       $('chipQuickLabel').textContent = c ? c.chip_id : 'No Brain Chip Connected';
       $('chipQuickLabel').title = c ? c.chip_id : '';
-      const accVal = c && num(m.classifier_accuracy_pct) !== null ? ` · ${num(m.classifier_accuracy_pct)}% OOS` : '';
-      $('chipQuickSub').textContent = c ? `${c.historical_files_trained} datasets${accVal} · Live` : 'Tap here to import a .json Brain Chip';
+      $('chipQuickSub').textContent = portable ? `${c.research_only ? 'Research only' : 'Closed-candle scoring'} · ${scope}`
+        : c ? `${c.historical_files_trained} datasets · Screenshot scoring` : 'Tap here to import a .json Brain Chip';
       const dot = $('chipStatusDot');
       if (dot) {
         dot.classList.toggle('live', !!c);
-        dot.setAttribute('aria-label', c ? 'Live' : 'Disconnected');
+        dot.setAttribute('aria-label', c ? 'Chip loaded' : 'No chip loaded');
       }
-      $('engineModeHud').textContent = c ? 'OCR + SMC • CHIP' : 'OCR + SMC';
+      $('engineModeHud').textContent = c && !portable ? 'OCR + SMC • CHIP' : 'OCR + SMC';
       $('chipInfoId').textContent = c ? c.chip_id : 'None loaded';
       $('chipInfoStrategy').textContent = c ? (c.strategy_id || c.strategy_name || '—') : '—';
-      $('chipInfoDatasets').textContent = c ? `${c.historical_files_trained} datasets` : '—';
+      $('chipInfoDatasets').textContent = portable ? `${c.training.start_date_utc} to ${c.training.end_date_utc} UTC`
+        : c ? `${c.historical_files_trained} datasets` : '—';
       $('chipInfoSamples').textContent = c && num(m.total_smc_samples) !== null ? num(m.total_smc_samples).toLocaleString() : '—';
       $('chipInfoAcc').textContent = c && num(m.classifier_accuracy_pct) !== null ? `${num(m.classifier_accuracy_pct)}%` : '—';
-      $('chipInfoThr').textContent = c ? `${Math.round(c.model.confidence_threshold * 100)}%` : '—';
+      $('chipInfoSamples').parentElement.hidden = portable;
+      $('chipInfoAcc').parentElement.hidden = portable;
+      const threshold = portable ? 1 / (1 + Math.exp(-c.model.cutoff_logit)) : c?.model.confidence_threshold;
+      $('chipInfoThr').textContent = c ? `${(threshold * 100).toFixed(portable ? 2 : 0)}%` : '—';
       const ig = $('chipInfoIntegrity');
       ig.textContent = c ? c.integrityStatus : '—';
       if (c) { ig.className = 'integrity-badge'; } else { ig.className = ''; }
       $('chipUnloadBtn').disabled = !c;
+      $('chipCoverage').hidden = !portable;
+      $('chipInfoCoverage').textContent = scope;
+      $('chipSetupPanel').hidden = !portable;
+      $('chipScreenshotPanel').hidden = !(portable && c.research_only
+        && c.supported_setups.some(({ market, timeframe }) => market === 'VOLATILITY 25 INDEX' && timeframe === 'M5'));
+      resetScreenshotResearch();
+      showSetupResult('');
     }
 
     function readFileAsText(file) {
@@ -2020,27 +2056,231 @@
       });
     }
 
+    async function readBrainChip(text) {
+      const reader = await import('./vision-chip.mjs');
+      const chip = await reader.loadChip(text, verifyChipDigest);
+      if (chip.schema === 'hero_vision_smc_v1') {
+        return { ...chip, portable: false, model: { ...chip.model, confidence_threshold: chip.legacy_cutoff }, integrityStatus: 'VERIFIED' };
+      }
+      return { ...chip, portable: true, integrityStatus: 'VERIFIED' };
+    }
+
+    function showSetupResult(message, result) {
+      const output = document.getElementById('chipSetupResult');
+      output.textContent = message;
+      output.className = `chip-status${result ? ' ok' : message ? ' err' : ''}`;
+      delete output.dataset.score;
+      delete output.dataset.decision;
+      if (result) {
+        output.dataset.score = String(result.score);
+        output.dataset.decision = result.decision;
+      }
+    }
+
+    function resetScreenshotResearch() {
+      const canvas = document.getElementById('chipScreenshotCanvas');
+      document.getElementById('chipScreenshotForm').reset();
+      document.getElementById('chipScreenshotPreview').hidden = true;
+      canvas.width = 0;
+      canvas.height = 0;
+      showScreenshotResult();
+    }
+
+    let screenshotReview;
+    let screenshotVerificationRequest = 0;
+
+    function showScreenshotResult(message = '', result, signalOpenUtc) {
+      const output = document.getElementById('chipScreenshotResult');
+      output.textContent = message;
+      output.className = `chip-status${result?.status === 'scored' ? ' ok' : message ? ' err' : ''}`;
+      output.dataset.status = result?.status || (message ? 'error' : '');
+      delete output.dataset.score;
+      delete output.dataset.decision;
+      if (result?.status === 'scored') {
+        output.dataset.score = String(result.score);
+        output.dataset.decision = result.decision;
+      }
+      screenshotReview = result?.decision === 'inconclusive'
+        ? { chip: activeBrainChip, signalOpenUtc, score: result.score } : null;
+      document.getElementById('chipScreenshotVerification').hidden = !screenshotReview;
+      document.getElementById('chipVerificationTime').textContent = screenshotReview
+        ? `Signal candle open ${signalOpenUtc.replace('T', ' ')} UTC` : '';
+      document.getElementById('chipCopyVerificationTime').textContent = 'Copy signal time';
+      document.getElementById('chipVerificationFile').value = '';
+      showScreenshotVerification();
+    }
+
+    function showScreenshotVerification(message = '', result) {
+      const output = document.getElementById('chipVerificationResult');
+      output.textContent = message;
+      output.className = `chip-status${result ? ' ok' : message ? ' err' : ''}`;
+      output.dataset.status = result?.status ?? (message ? 'error' : '');
+      delete output.dataset.score;
+      delete output.dataset.decision;
+      if (result?.status === 'verified') {
+        output.dataset.score = String(result.score);
+        output.dataset.decision = result.decision;
+      }
+    }
+
+    function initScreenshotResearch() {
+      const $ = (id) => document.getElementById(id);
+      const form = $('chipScreenshotForm');
+      const fileInput = $('chipScreenshotFile');
+      const canvas = $('chipScreenshotCanvas');
+      const preview = $('chipScreenshotPreview');
+      const left = $('chipTickLeftX');
+      const right = $('chipTickRightX');
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      $('chipCopyVerificationTime').onclick = async () => {
+        const review = screenshotReview;
+        if (!review) return;
+        try {
+          await navigator.clipboard.writeText(review.signalOpenUtc.replace('T', ' '));
+          if (review === screenshotReview) $('chipCopyVerificationTime').textContent = 'Copied signal time';
+        } catch (_) {
+          if (review === screenshotReview) $('chipCopyVerificationTime').textContent = 'Copy the UTC time above manually';
+        }
+      };
+      $('chipVerificationFile').onchange = async (event) => {
+        const file = event.target.files?.[0];
+        const review = screenshotReview;
+        const request = ++screenshotVerificationRequest;
+        event.target.value = '';
+        if (!file || !review) return;
+        showScreenshotVerification();
+        try {
+          if (file.size > 16 * 1024) throw new Error('Bot verification JSON exceeds 16 KiB.');
+          let evidence;
+          try {
+            evidence = JSON.parse((await readFileAsText(file)).replace(/^\uFEFF/, ''));
+          } catch (_) {
+            throw new Error('Select a valid Bot verification JSON.');
+          }
+          const { verifyClosedCandleResult } = await import('./screenshot-research.mjs');
+          const result = verifyClosedCandleResult(review.chip, review.signalOpenUtc, evidence);
+          if (review !== screenshotReview || request !== screenshotVerificationRequest) return;
+          const difference = (Math.abs(result.score - review.score) * 100).toFixed(4);
+          showScreenshotVerification(result.status === 'no_setup'
+            ? 'Research only · Bot found no SMC break of structure in the matching closed candles.'
+            : `Research only · Bot closed candles ${(result.score * 100).toFixed(4)}% · ${result.decision} · ${difference} percentage points from screenshot score`, result);
+        } catch (e) {
+          if (review === screenshotReview && request === screenshotVerificationRequest) showScreenshotVerification(e.message);
+        }
+      };
+      form.oninput = () => showScreenshotResult();
+      fileInput.onchange = async () => {
+        const file = fileInput.files?.[0];
+        canvas.width = 0;
+        canvas.height = 0;
+        preview.hidden = true;
+        left.value = '';
+        right.value = '';
+        $('chipTickLeftTime').value = '';
+        $('chipTickRightTime').value = '';
+        $('chipScreenshotSignal').value = '';
+        if (!file) return;
+        try {
+          if (file.size > 8 * 1024 * 1024 || !/\.png$/i.test(file.name)) throw new Error('Select a native PNG under 8 MiB.');
+          const bitmap = await createImageBitmap(file);
+          try {
+            if (file !== fileInput.files?.[0]) return;
+            if (bitmap.width * bitmap.height > 12000000) throw new Error('The chart PNG is too large for screenshot research.');
+            canvas.width = bitmap.width;
+            canvas.height = bitmap.height;
+            context.drawImage(bitmap, 0, 0);
+            preview.hidden = false;
+            preview.scrollTop = canvas.height;
+          } finally {
+            bitmap.close();
+          }
+        } catch (e) {
+          if (file === fileInput.files?.[0]) showScreenshotResult(e.message);
+        }
+      };
+      canvas.onclick = (event) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = Math.round((event.clientX - rect.left) * canvas.width / rect.width);
+        if (!left.value || right.value) {
+          left.value = x;
+          right.value = '';
+        } else {
+          right.value = x;
+        }
+        showScreenshotResult();
+      };
+      form.onsubmit = async (event) => {
+        event.preventDefault();
+        const chip = activeBrainChip;
+        const file = fileInput.files?.[0];
+        try {
+          if (!canvas.width) throw new Error('Choose a valid MT5 chart PNG first.');
+          const { readUtcMinute, scoreResearchScreenshot } = await import('./screenshot-research.mjs');
+          if (file !== fileInput.files?.[0] || chip !== activeBrainChip) return;
+          const ticks = [
+            { x: Number(left.value), time: readUtcMinute($('chipTickLeftTime').value) },
+            { x: Number(right.value), time: readUtcMinute($('chipTickRightTime').value) },
+          ];
+          const signalOpenUtc = $('chipScreenshotSignal').value;
+          const result = scoreResearchScreenshot(context.getImageData(0, 0, canvas.width, canvas.height),
+            ticks, readUtcMinute(signalOpenUtc), chip);
+          const decision = result.decision === 'inconclusive' ? 'Inconclusive' : result.decision;
+          const zone = result.review_zone;
+          const message = result.status === 'scored'
+            ? `Research only · ${(result.score * 100).toFixed(4)}% · ${decision} · Review zone ${(zone.lower * 100).toFixed(2)}%–${(zone.upper * 100).toFixed(2)}% · ${result.candles.length} candles recovered`
+            : `Skipped · ${result.reason}${result.missing ? ` (${result.missing.length} of ${result.window.count})` : ''}`;
+          showScreenshotResult(message, result, signalOpenUtc);
+        } catch (e) {
+          if (chip === activeBrainChip && file === fileInput.files?.[0]) showScreenshotResult(e.message);
+        }
+      };
+    }
+
+    async function importClosedCandleSetup(file) {
+      const chip = activeBrainChip;
+      if (!file || !chip?.portable) return;
+      const request = ++setupRequest;
+      try {
+        if (file.size > 16 * 1024) throw new Error('Closed-candle setup JSON exceeds 16 KiB.');
+        let setup;
+        try {
+          setup = JSON.parse((await readFileAsText(file)).replace(/^\uFEFF/, ''));
+        } catch (_) {
+          throw new Error('Select a valid closed-candle setup JSON exported by Hero Trading Bot.');
+        }
+        const { scoreSetup } = await import('./vision-chip.mjs');
+        const result = scoreSetup(chip, setup);
+        if (chip === activeBrainChip && request === setupRequest) {
+          const use = chip.research_only ? 'Research only · ' : '';
+          showSetupResult(`${use}${(result.score * 100).toFixed(2)}% · ${result.decision}`, result);
+        }
+      } catch (e) {
+        if (chip === activeBrainChip && request === setupRequest) showSetupResult(e.message);
+      }
+    }
+
     async function importBrainChipFile(file) {
       if (!file) return;
+      const request = ++chipRequest;
       setChipStatus('Checking chip…', '');
       try {
         if (file.size > 2 * 1024 * 1024) throw new Error('That file is too large to be a Brain Chip (limit 2 MB).');
         const text = (await readFileAsText(file)).replace(/^\uFEFF/, '');
-        let raw;
-        try { raw = JSON.parse(text); } catch (_) { throw new Error('That file is not valid JSON. Pick hero_vision_smc_chip.json.'); }
-        const chip = await validateAndVerifyBrainChip(raw, text);
+        const chip = await readBrainChip(text);
+        if (request !== chipRequest) return;
         activeBrainChip = chip;
         let saved = true;
         try { localStorage.setItem(CHIP_STORAGE_KEY, text); } catch (_) { saved = false; }
         renderChipUI();
         if (lastScanState) recalculateTicket();
-        setChipStatus(`Loaded ${chip.chip_id} (integrity ${chip.integrityStatus}).${saved ? '' : ' Could not save it for next launch because storage is unavailable.'}`, 'ok');
+        setChipStatus(`Loaded ${chip.chip_id} (integrity ${chip.integrityStatus}).${chip.research_only ? ' Research only.' : ''}${saved ? '' : ' Could not save it for next launch because storage is unavailable.'}`, 'ok');
       } catch (e) {
-        setChipStatus((e && e.message) || 'Could not load that chip.', 'err');
+        if (request === chipRequest) setChipStatus((e && e.message) || 'Could not load that chip.', 'err');
       }
     }
 
     function unloadBrainChip() {
+      chipRequest++;
       activeBrainChip = null;
       try { localStorage.removeItem(CHIP_STORAGE_KEY); } catch (_) {}
       renderChipUI();
@@ -2060,16 +2300,28 @@
       };
       input.onchange = () => { const f = input.files && input.files[0]; input.value = ''; importBrainChipFile(f); };
       document.getElementById('chipUnloadBtn').onclick = unloadBrainChip;
+      initScreenshotResearch();
+      const setupInput = document.getElementById('chipSetupFile');
+      document.getElementById('chipSetupImportBtn').onclick = () => setupInput.click();
+      setupInput.onchange = () => {
+        const file = setupInput.files?.[0];
+        setupInput.value = '';
+        importClosedCandleSetup(file);
+      };
       renderChipUI();
 
       let text = null;
       try { text = localStorage.getItem(CHIP_STORAGE_KEY); } catch (_) {}
       if (!text) return;
+      const request = ++chipRequest;
       try {
-        activeBrainChip = await validateAndVerifyBrainChip(JSON.parse(text), text);
+        const chip = await readBrainChip(text);
+        if (request !== chipRequest) return;
+        activeBrainChip = chip;
         renderChipUI();
         if (lastScanState) recalculateTicket();
       } catch (e) {
+        if (request !== chipRequest) return;
         try { localStorage.removeItem(CHIP_STORAGE_KEY); } catch (_) {}
         setChipStatus(`The saved Brain Chip failed validation and was cleared: ${e.message}`, 'err');
       }
