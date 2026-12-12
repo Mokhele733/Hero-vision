@@ -1,19 +1,19 @@
-# Hero Vision: iPhone fit update
+# Hero Vision: restore the iPhone scan-result layout
 
-This update is based on the current Hero Vision GitHub index (blob
-bd8c543ec8eaa423141a2b6918f4a86f23f810c5). It changes the viewport and small-screen
-layout only. JavaScript, scanner logic, chip scoring, local storage keys, and
-service worker are unchanged.
+This supersedes the earlier iPhone Fit patch. It uses the existing Hero Vision
+index (GitHub blob bd8c543ec8eaa423141a2b6918f4a86f23f810c5) and changes CSS and the
+viewport tag only. The app markup, theme selections, JavaScript, chart analysis,
+chip scoring and local storage keys are unchanged.
 
-## Update the existing app
-1. Extract this ZIP. It contains the replacement index.html.
-2. In your Hero-vision repo's GitHub Pages publishing folder, replace only
-   the existing index.html. Do not change the repository, origin, manifest,
-   service worker, or icons.
-3. After GitHub Pages finishes deploying, open the usual Hero Vision link
-   online. Close and reopen the existing Home Screen app. Do not delete it
-   or clear website data; those actions can erase locally stored scans.
+1. Replace only index.html in the same Hero-vision GitHub Pages publishing
+   folder. Leave the manifest, service worker and icons as they are.
+2. When Pages has deployed, open Hero Vision online and reopen its existing Home
+   Screen app. Don't clear website data or delete the app.
+3. Scan a portrait MT5 screenshot. The result should land below the sticky
+   header. The score and badges stay readable, and the full-width chart keeps
+   the original screenshot proportions (the result can scroll vertically).
 
-In a browser check at iPhone XS dimensions: the scanner and results fit without
-horizontal page scrolling, and opening Settings and running the built-in sample
-scan worked. This was not a physical iPhone or Safari test.
+The app's portrait sample scan was checked in a phone-sized Chrome view. The
+sticky header ended at 73 CSS pixels; the settled card started at 79. The chart
+kept its 2:1 height/width ratio with no horizontal scroll. Physical Safari was
+not tested.
