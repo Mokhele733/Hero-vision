@@ -554,6 +554,11 @@
       background: #10b981; box-shadow: 0 0 12px rgba(16, 185, 129, 0.85);
     }
     .chip-status { font-size: 11px; line-height: 1.4; color: var(--mut); }
+    .chip-mode-note { margin: 0; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); color: var(--fg); font-size: 12px; line-height: 1.45; }
+    #chipSetupPanel { border-top: 1px solid var(--line); padding-top: 10px; }
+    #chipSetupPanel p { margin: 0 0 6px; }
+    #chipSetupPanel .mini-btn { min-height: 44px; white-space: normal; text-align: left; }
+    #chipSetupResult:not(:empty) { display: block; margin-top: 8px; }
     .chip-status:empty { display: none; }
     .chip-status.ok { color: var(--fg); }
     .chip-status.err { color: #f43f5e; font-weight: 700; }
@@ -722,6 +727,7 @@
     <div id="chipSection">
       <div class="drawer-section-label">Brain Chip (.json)</div>
       <div class="control-group chip-card">
+        <p class="chip-mode-note" id="chipModeNote">Screenshot scans use Hero Vision’s built-in SMC score.</p>
         <div class="chip-kv"><span>Chip</span><strong id="chipInfoId">None loaded</strong></div>
         <div class="chip-kv"><span>Strategy</span><strong id="chipInfoStrategy">—</strong></div>
         <div class="chip-kv"><span>Trained on</span><strong id="chipInfoDatasets">—</strong></div>
@@ -736,9 +742,11 @@
         </div>
         <div class="chip-status" id="chipStatusMsg" role="status" aria-live="polite"></div>
         <div id="chipSetupPanel" hidden>
-          <p class="chip-status">Import a closed-candle setup exported by Hero Trading Bot for scoring.</p>
+          <p><strong>Closed-candle chip scoring</strong></p>
+          <p class="chip-status">Import a setup JSON for the same market and timeframe, or try the built-in example. The example is synthetic and does not test trading performance.</p>
           <div class="chip-actions">
             <button type="button" class="mini-btn" id="chipSetupImportBtn">Import closed-candle setup</button>
+            <button type="button" class="mini-btn" id="chipPracticeBtn">Run practice setup</button>
             <input type="file" id="chipSetupFile" accept=".json,application/json" hidden />
           </div>
           <output class="chip-status" id="chipSetupResult" aria-live="polite"></output>
@@ -2025,8 +2033,8 @@
         lbl.textContent = 'Chip Win Prob';
       } else {
         badge.hidden = true; badge.textContent = ''; badge.className = 'grade-badge';
-        txt.textContent = `${a.confidence}%`; txt.title = '';
-        lbl.textContent = 'SMC Score';
+        txt.textContent = `${a.confidence}%`; txt.title = activeBrainChip?.portable ? 'Built-in screenshot score. Portable chip not used.' : '';
+        lbl.textContent = activeBrainChip?.portable ? 'Photo SMC' : 'SMC Score';
       }
     }
 
@@ -2059,7 +2067,10 @@
       $('chipQuickBar').classList.toggle('active', !!c);
       $('chipQuickLabel').textContent = c ? c.chip_id : 'No Brain Chip Connected';
       $('chipQuickLabel').title = c ? c.chip_id : '';
-      $('chipQuickSub').textContent = portable ? `${c.research_only ? 'Research only' : 'Closed-candle scoring'} · ${scope}`
+      $('chipModeNote').textContent = portable
+        ? 'Your portable chip scores matching closed-candle setups here. Normal screenshot scans use built-in SMC, not this chip.'
+        : c ? 'This chip can score normal screenshot scans.' : 'Screenshot scans use Hero Vision’s built-in SMC score.';
+      $('chipQuickSub').textContent = portable ? `${c.research_only ? 'Research · ' : ''}Closed candles · ${scope}`
         : c ? `${c.historical_files_trained} datasets · Screenshot scoring` : 'Tap here to import a .json Brain Chip';
       const dot = $('chipStatusDot');
       if (dot) {
@@ -2289,13 +2300,32 @@
         try {
           setup = JSON.parse((await readFileAsText(file)).replace(/^\uFEFF/, ''));
         } catch (_) {
-          throw new Error('Select a valid closed-candle setup JSON exported by Hero Trading Bot.');
+          throw new Error('Select a valid closed-candle setup JSON, not a Brain Chip file or screenshot.');
         }
         const { scoreSetup } = await import('./vision-chip.mjs');
         const result = scoreSetup(chip, setup);
         if (chip === activeBrainChip && request === setupRequest) {
           const use = chip.research_only ? 'Research only · ' : '';
           showSetupResult(`${use}${(result.score * 100).toFixed(2)}% · ${result.decision}`, result);
+        }
+      } catch (e) {
+        if (chip === activeBrainChip && request === setupRequest) showSetupResult(e.message);
+      }
+    }
+
+    async function runChipPractice() {
+      const chip = activeBrainChip;
+      if (!chip?.portable) return;
+      const request = ++setupRequest;
+      try {
+        const { scoreSetup } = await import('./vision-chip.mjs');
+        const { market, timeframe } = chip.supported_setups[0];
+        const setup = { strategy_id: chip.strategy_id, market, timeframe, inputs: {
+          body_ratio: 0.7, sweep_occurred: 1, rr_ratio: 2.0, bos_displacement_atr: 1.1, session_id: 1
+        }};
+        const result = scoreSetup(chip, setup);
+        if (chip === activeBrainChip && request === setupRequest) {
+          showSetupResult(`Practice only · ${market} ${timeframe} · ${(result.score * 100).toFixed(2)}% · ${result.decision}`, result);
         }
       } catch (e) {
         if (chip === activeBrainChip && request === setupRequest) showSetupResult(e.message);
@@ -2346,6 +2376,7 @@
       initScreenshotResearch();
       const setupInput = document.getElementById('chipSetupFile');
       document.getElementById('chipSetupImportBtn').onclick = () => setupInput.click();
+      document.getElementById('chipPracticeBtn').onclick = runChipPractice;
       setupInput.onchange = () => {
         const file = setupInput.files?.[0];
         setupInput.value = '';

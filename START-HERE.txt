@@ -1,0 +1,17 @@
+HERO VISION | CHIP PRACTICE UPDATE
+
+This is an update for your existing Hero-vision GitHub Pages repository.
+Nothing has been published. There are no chip files, broker data or secrets in this ZIP.
+
+When you're ready to publish it yourself:
+1. Extract this ZIP. Keep a backup of the current site files.
+2. In your existing Mokhele733/Hero-vision repository, replace index.html and sw.js in the site root. Leave the other files in place, especially vision-chip.mjs and screenshot-research.mjs.
+3. Wait for GitHub Pages to finish deploying. Reopen Hero Vision on the same URL. No need to delete the Home Screen app, clear its data or unload your chip.
+4. Tap the loaded chip under the scanner (or open Settings and scroll to Brain Chip), then tap Run practice setup. If your portable chip is missing, first import its Brain Chip JSON.
+5. To check the Boom 1000 M5 sample sent separately in chat, tap Import closed-candle setup. With chip ending 153429Z the sample should read Research only · 37.53% · pass.
+
+The built-in practice setup uses synthetic inputs. Its score does not predict profitability. Normal screenshot scans with a portable chip still use the built-in photo SMC score. This update does not change the scoring model or add a NAS100 chip.
+
+Based on the Hero Vision site version whose original index SHA-256 is:
+f7e57f4a112534091a01f2e0b7bcbff0d010c5f072f6a07f396bfeb4513410c7
+If you edited the site after this version, merge rather than overwrite those edits.
