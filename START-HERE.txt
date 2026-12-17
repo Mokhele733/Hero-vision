@@ -1,17 +1,14 @@
-HERO VISION | CHIP PRACTICE UPDATE
+HERO VISION | CHART READ AND EARLIER-CANDLE CHECK
 
-This is an update for your existing Hero-vision GitHub Pages repository.
-Nothing has been published. There are no chip files, broker data or secrets in this ZIP.
+This ZIP replaces Hero-Vision-Chart-Read-Update.zip and the drawing-only ZIP.
+It preserves Run practice setup, the clearer drawing labels, and the WAIT / RESCAN checks for unreadable charts. Nothing has been published.
 
-When you're ready to publish it yourself:
-1. Extract this ZIP. Keep a backup of the current site files.
-2. In your existing Mokhele733/Hero-vision repository, replace index.html and sw.js in the site root. Leave the other files in place, especially vision-chip.mjs and screenshot-research.mjs.
-3. Wait for GitHub Pages to finish deploying. Reopen Hero Vision on the same URL. No need to delete the Home Screen app, clear its data or unload your chip.
-4. Tap the loaded chip under the scanner (or open Settings and scroll to Brain Chip), then tap Run practice setup. If your portable chip is missing, first import its Brain Chip JSON.
-5. To check the Boom 1000 M5 sample sent separately in chat, tap Import closed-candle setup. With chip ending 153429Z the sample should read Research only · 37.53% · pass.
+New: Hero Vision uses the earlier detected candles for photo setups. It leaves the rightmost detected candle out because a screenshot cannot reliably establish whether it has closed. If counting it changes the direction, structure break, or sweep, the app shows WAIT / RESCAN and hides direction and the entry, stop and target. Rescan after that candle closes. Estimated earlier-candle levels come from the chart price scale, not the live quote box. SMC points are not a win probability.
 
-The built-in practice setup uses synthetic inputs. Its score does not predict profitability. Normal screenshot scans with a portable chip still use the built-in photo SMC score. This update does not change the scoring model or add a NAS100 chip.
+To update your existing site yourself:
+1. Back up your current index.html and sw.js.
+2. Replace just those two files in the root of Mokhele733/Hero-vision. Leave the icons, manifest and other scripts in place.
+3. After GitHub Pages deploys, reopen the same link with internet access. Don't delete the Home Screen app or clear its data.
+4. Scan an original MT5 screenshot with the chart header, right price axis and time axis visible. Compare the drawings against the original MT5 chart.
 
-Based on the Hero Vision site version whose original index SHA-256 is:
-f7e57f4a112534091a01f2e0b7bcbff0d010c5f072f6a07f396bfeb4513410c7
-If you edited the site after this version, merge rather than overwrite those edits.
+This review is based on GitHub main commit bafd609fc118c27f76e35a1d209cb4006ef63fce and includes the earlier chart-read update. If you made later edits, merge rather than overwrite them. The unfinished-candle check passed in an iPhone-sized browser with controlled inputs. It is not broker-candle validation or a test on your physical iPhone.

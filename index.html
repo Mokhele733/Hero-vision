@@ -1514,7 +1514,7 @@
       $('moreBtn').textContent = showAll ? 'Show fewer' : `Show all ${items.length}`;
       $('historyList').innerHTML = items.slice(0, showAll ? items.length : 8).map((it) => `
         <div class="h-row">
-          <div><strong>${it.structure}</strong><small>${it.bias} · ${it.confidence}% · ${it.date || ''} ${it.time}</small><small>${it.levels || ''}</small></div>
+          <div><strong>${it.structure}</strong><small>${it.bias} · ${it.confidence}/100 · ${it.date || ''} ${it.time}</small><small>${it.levels || ''}</small></div>
           <div style="display:flex">${['win', 'loss'].map((r) => `<button class="mark ${r}${it.result === r ? ' on' : ''}" data-id="${it.id}" data-r="${r}" aria-label="Mark ${r}" aria-pressed="${it.result === r}">${r === 'win' ? '✓' : '✕'}</button>`).join('')}</div>
         </div>`).join('') || '<small style="color:var(--mut)">Scan a chart, then tap ✓ or ✕ once the trade closes.</small>';
     }
@@ -1781,17 +1781,13 @@
       lightPair('');
       const a = analyzeChartImage(sourceImage);
       const k = sourceImage.height / a.offCanvas.height;
-      const ocr = await extractOcrAxisData(sourceImage, a.lastClosePx * k);
-      if (ocr && ocr.live && a.bars.length) {
-        const { minPx, maxPx } = a.bars[0];
-        a.lastClosePx = ocr.live.y / k;
-        a.lastClosePct = ((maxPx - a.lastClosePx) / Math.max(10, maxPx - minPx)) * 100;
-      }
+      // The live quote is only a readout, never the earlier candle's close.
+      const ocr = await extractOcrAxisData(sourceImage, (a.rightmostClosePx ?? a.lastClosePx) * k);
       a.ocrData = ocr; lastScanState = a; showOverlay = true;
       document.getElementById('toggleOverlayBtn').textContent = 'Hide X-Ray';
       const sym = (ocr && ocr.detectedSymbol) || '';
       lightPair(sym);
-      document.getElementById('tfBadge').textContent = (ocr && ocr.detectedTf) || 'SMC';
+      document.getElementById('tfBadge').textContent = (ocr && ocr.detectedTf) || 'TF unread';
       applyRefinedLevels(a);
       updateResultsUI(a);
       document.getElementById('sphereStatusText').textContent = 'Scan Complete';
@@ -1800,7 +1796,7 @@
       document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
       triggerEdgeSummary(a, true);
       const cp = a.computedPrices;
-      if (!isSample && a.bars.length >= 8) saveHistory({
+      if (!isSample && !a.photoReadIssue) saveHistory({
         bias: a.bias, structure: `${sym || 'Unknown pair'} • ${a.structureLabel}`, confidence: a.confidence,
         date: new Date().toLocaleDateString([], { day: 'numeric', month: 'short' }),
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -1827,11 +1823,11 @@
       const lastClose = res.lastClosePct;
 
       let entry = lastClose;
-      let entryTag = 'Market Close';
+      let entryTag = 'Earlier Candle Close';
 
       if (activeEntryMode === 'market') {
         entry = lastClose;
-        entryTag = 'Market Execution';
+        entryTag = 'Earlier Candle Close';
       } else if (activeEntryMode === 'ob' && ob) {
         entry = ob.mid;
         entryTag = 'OB 50% Mean';
@@ -1839,7 +1835,7 @@
         entry = (fvg.top + fvg.bottom) / 2;
         entryTag = 'FVG 50% CE';
       } else {
-        entryTag = 'Live Price';
+        entryTag = 'Earlier Candle Close';
       }
 
       const win = res.bars.slice(-10);
@@ -2023,18 +2019,19 @@
 
     // Scores the scan and refreshes the badge + confidence readout. Idempotent: also restores heuristic mode when no chip is loaded.
     function evaluateBrainChip(a) {
-      a.chipEval = activeBrainChip && !activeBrainChip.portable ? scoreScanWithBrainChip(a, activeBrainChip) : null;
+      a.chipEval = !a.photoReadIssue && activeBrainChip && !activeBrainChip.portable ? scoreScanWithBrainChip(a, activeBrainChip) : null;
       const ce = a.chipEval;
       const badge = document.getElementById('chipGradeBadge');
       const txt = document.getElementById('confidenceText'), lbl = document.getElementById('confidenceLbl');
       if (ce) {
         badge.hidden = false; badge.textContent = ce.grade; badge.className = `grade-badge ${ce.gradeClass}`;
-        txt.textContent = `${ce.probPct}%`; txt.title = `Heuristic SMC score: ${a.confidence}%`;
+        txt.textContent = `${ce.probPct}%`; txt.title = `Heuristic SMC points: ${a.confidence}/100`;
         lbl.textContent = 'Chip Win Prob';
       } else {
         badge.hidden = true; badge.textContent = ''; badge.className = 'grade-badge';
-        txt.textContent = `${a.confidence}%`; txt.title = activeBrainChip?.portable ? 'Built-in screenshot score. Portable chip not used.' : '';
-        lbl.textContent = activeBrainChip?.portable ? 'Photo SMC' : 'SMC Score';
+        txt.textContent = a.photoReadIssue ? '—' : `${a.confidence}/100`;
+        txt.title = 'Screenshot setup points, not chart accuracy or win probability.';
+        lbl.textContent = a.photoReadIssue ? 'Read incomplete' : 'SMC points';
       }
     }
 
@@ -2046,7 +2043,7 @@
         : ce.approved ? `<strong>APPROVED</strong> (${ce.grade})` : '<strong>FILTERED (LOW EDGE)</strong>';
       return {
         title: `Brain Chip ML Filter (${escHtml(ce.chipId)})`,
-        desc: `Standardized the 5 chip inputs: Body Ratio <strong>${f.body_ratio.toFixed(2)}</strong>, Sweep <strong>${f.sweep_occurred ? 'Yes' : 'No'}</strong>, R:R <strong>${f.rr_ratio.toFixed(2)}</strong>, BOS Displacement <strong>${f.bos_displacement_atr.toFixed(2)}x ATR</strong>, Session <strong>${sess}</strong>. Predicted win probability <strong>${ce.probPct}%</strong> vs <strong>${ce.thresholdPct}%</strong> threshold: ${verdict}. Heuristic SMC score: ${a.confidence}%.`
+        desc: `Standardized the 5 chip inputs: Body Ratio <strong>${f.body_ratio.toFixed(2)}</strong>, Sweep <strong>${f.sweep_occurred ? 'Yes' : 'No'}</strong>, R:R <strong>${f.rr_ratio.toFixed(2)}</strong>, BOS Displacement <strong>${f.bos_displacement_atr.toFixed(2)}x ATR</strong>, Session <strong>${sess}</strong>. Predicted win probability <strong>${ce.probPct}%</strong> vs <strong>${ce.thresholdPct}%</strong> threshold: ${verdict}. Heuristic SMC points: ${a.confidence}/100.`
       };
     }
 
@@ -2450,6 +2447,7 @@
     function renderScanSteps(a) {
       const list = document.getElementById('stepsList');
       if (!list || !a) return;
+      if (a.photoReadIssue) { list.textContent = a.photoReadIssue; return; }
       const o = a.ocrData || {};
       const m = o.axisModel;
       const sym = o.detectedSymbol;
@@ -2470,8 +2468,8 @@
       const s2 = `Mapped the visible dealing range and <strong>50% Equilibrium</strong> (${a.zoneLabel}), scanning swing highs/lows for liquidity: <strong>${a.sweepLabel}</strong>.`;
 
       const s3 = neutral
-        ? `Recent impulse displacement did not confirm a clean shift (<strong>${a.structureLabel}</strong>), so Hero Vision is holding a <strong>NEUTRAL</strong> bias (${a.confidence}% SMC score).`
-        : `Evaluated recent impulse displacement against ATR to confirm <strong>${a.structureLabel}</strong>, establishing a <strong>${a.direction}</strong> bias (${a.confidence}% SMC score).`;
+        ? `Recent impulse displacement did not confirm a clean shift (<strong>${a.structureLabel}</strong>), so Hero Vision is holding a <strong>NEUTRAL</strong> bias (${a.confidence}/100 SMC points).`
+        : `Evaluated recent impulse displacement against ATR to confirm <strong>${a.structureLabel}</strong>, establishing a <strong>${a.direction}</strong> bias (${a.confidence}/100 SMC points).`;
 
       const slDirNote = bull
         ? 'below the protected swing low + 0.35x ATR buffer'
@@ -2503,16 +2501,28 @@
       `).join('');
     }
 
+    function screenReadIssue(a) {
+      const o = a.ocrData;
+      if (a.bars.length < Math.max(8, 2 * Number(fractalRange.value) + 4)) return 'Not enough readable earlier candles. Try a wider MT5 chart screenshot.';
+      if (!o?.detectedSymbol || !o?.detectedTf) return 'Symbol or timeframe unreadable. Include the full MT5 chart header.';
+      const ax = o.axisModel;
+      if (!ax || !Number.isFinite(ax.slope) || ax.slope >= 0 || !Number.isFinite(ax.intercept)) {
+        return 'Price scale unreadable. Include clear price labels on the right.';
+      }
+      if (a.newestCandleConflict) return 'The rightmost candle changes the setup and may still be forming. Wait for it to close, then rescan.';
+      return '';
+    }
+
     function recalculateTicket() {
       const a = lastScanState; if (!a) return;
-      evaluateBrainChip(a);
+      a.photoReadIssue = screenReadIssue(a);
       const o = a.ocrData, m = o && o.axisModel;
       a.computedPrices = null;
-      if (m && a.levels && a.bars.length) {
+      if (!a.photoReadIssue && a.levels) {
         const k = o.origHeight / a.offCanvas.height, { minPx, maxPx } = a.bars[0], span = Math.max(10, maxPx - minPx);
         const digits = SYMBOL_SPECS[o.detectedSymbol] ? SYMBOL_SPECS[o.detectedSymbol].digits : m.digits;
         const px = (pct) => m.slope * (maxPx - (pct / 100) * span) * k + m.intercept;
-        const rawEntry = o.live && a.levels.entry === a.lastClosePct ? o.live.price : px(a.levels.entry);
+        const rawEntry = px(a.levels.entry);
         const values = [rawEntry, px(a.levels.sl), px(a.levels.tp)];
         if (values.every((v) => Number.isFinite(v) && v > 0)) {
           const [entry, sl, tp] = values.map((v) => v.toFixed(digits));
@@ -2522,14 +2532,17 @@
       }
 
       const cp = a.computedPrices;
-      const noSetup = !a.levels;
+      if (!a.photoReadIssue && a.levels && !cp) a.photoReadIssue = 'The calculated price levels did not pass the chart check.';
+      updateResultsUI(a);
+      evaluateBrainChip(a);
+      const noSetup = !a.levels || !!a.photoReadIssue;
       const rr = parseFloat(rrSelect.value).toFixed(1);
       const sym = (o && o.detectedSymbol) || 'SETUP';
       const tf = (o && o.detectedTf) || 'SMC';
-      const unavailable = noSetup ? '—' : 'Axis N/A';
+      const unavailable = '—';
 
       document.getElementById('ticketEntryVal').textContent = cp ? cp.entry : unavailable;
-      document.getElementById('ticketEntrySub').textContent = a.entryTag || 'Auto POI';
+      document.getElementById('ticketEntrySub').textContent = a.photoReadIssue ? 'Chart read incomplete' : a.entryTag || 'Auto POI';
 
       document.getElementById('ticketSlVal').textContent = cp ? cp.sl : unavailable;
       document.getElementById('ticketSlSub').textContent = noSetup
@@ -2543,11 +2556,7 @@
         ? { entry: cp.entry, sl: cp.sl, tp: cp.tp, all: `${sym} (${tf}) ${a.direction}\nEntry: ${cp.entry}\nSL: ${cp.sl}\nTP: ${cp.tp}` }
         : { entry: '', sl: '', tp: '', all: '' };
 
-      const note = a.bars.length < 8
-        ? 'Not enough candles found. Use a full MT5 chart screenshot showing the candles and right-hand price scale.'
-        : !m
-          ? 'Price scale unreadable. Use an uncropped screenshot with at least three clear price labels on the right.'
-          : a.levels && !cp ? 'Numeric levels could not be verified for this screenshot.' : '';
+      const note = a.photoReadIssue || 'Photo estimate. The rightmost detected candle is excluded because its close can’t be verified. Check levels in MT5.';
       document.getElementById('priceNote').textContent = note;
 
       if (typeof refreshLocalEdgeSummaryIfFallback === 'function') refreshLocalEdgeSummaryIfFallback(a);
@@ -2664,9 +2673,23 @@
         });
       }
 
-      const filteredRaw = edge === null ? rejectVerticalOutliers(raw, targetH) : raw;
-      const bars = buildBars(filteredRaw);
-      return evaluateSmc(offCanvas, roi, bars);
+      return analyzePhotoCandles(offCanvas, roi, raw, edge === null);
+    }
+
+    function analyzePhotoCandles(offCanvas, roi, raw, useOutlierFilter) {
+      const filter = (items) => useOutlierFilter ? rejectVerticalOutliers(items, offCanvas.height) : items;
+      const newest = raw.at(-1);
+      // Exclude before filtering and normalizing so the newest candle cannot move the scale or the earlier-candle filter.
+      const earlier = evaluateSmc(offCanvas, roi, buildBars(filter(raw.slice(0, -1))));
+      if (!newest) return earlier;
+      earlier.rightmostClosePx = newest.bullish === false ? newest.bodyBotPx : newest.bodyTopPx;
+      const withNewest = evaluateSmc(offCanvas, roi, buildBars(filter(raw)));
+      const eventKey = (ev) => ev ? [ev.type, ev.tag, ev.bar.xCenter, ev.refBar?.xCenter].join('/') : '';
+      earlier.newestCandleConflict = earlier.direction !== withNewest.direction
+        || eventKey(earlier.structureEvent) !== eventKey(withNewest.structureEvent)
+        || eventKey(earlier.sweepEvent) !== eventKey(withNewest.sweepEvent);
+      // The gap/structure check is not proof that the picture matches broker candle data.
+      return earlier;
     }
 
     function rejectVerticalOutliers(raw, targetH) {
@@ -2886,8 +2909,17 @@
     }
 
     function updateResultsUI(res) {
-      const b = document.getElementById('biasBadge'); b.textContent = res.bias; b.className = `bias-badge ${res.biasClass}`;
-      document.getElementById('confidenceText').textContent = `${res.confidence}%`;
+      const b = document.getElementById('biasBadge');
+      b.textContent = res.photoReadIssue ? 'WAIT / RESCAN' : res.bias;
+      b.className = `bias-badge ${res.photoReadIssue ? 'bias-neutral' : res.biasClass}`;
+      if (res.photoReadIssue) {
+        document.getElementById('structureSummary').textContent = res.photoReadIssue;
+        document.getElementById('candleCountLabel').textContent = `${res.bars.length} bars found`;
+        for (const id of ['metricStructure', 'metricSweeps', 'metricFvg', 'metricZone']) document.getElementById(id).textContent = '—';
+        document.getElementById('checklistContainer').textContent = 'Chart checks did not pass.';
+        return;
+      }
+      document.getElementById('confidenceText').textContent = `${res.confidence}/100`;
       document.getElementById('structureSummary').textContent = `${res.sweepLabel} • ${res.structureLabel}`;
       document.getElementById('candleCountLabel').textContent = `${res.bars.length} bars • ${res.zoneLabel}`;
       document.getElementById('metricStructure').textContent = res.structureLabel;
@@ -2900,10 +2932,15 @@
     function renderOverlayCanvas(res, enabled) {
       const c = document.getElementById('overlayCanvas'); c.width = res.offCanvas.width; c.height = res.offCanvas.height;
       const ctx = c.getContext('2d'); ctx.drawImage(res.offCanvas, 0, 0);
-      if (!enabled || !res.bars.length) return;
+      if (!enabled || res.photoReadIssue || !res.bars.length) return;
       const minPx = res.bars[0].minPx, maxPx = res.bars[0].maxPx, span = Math.max(10, maxPx - minPx);
       const toPx = (pct) => maxPx - (pct / 100) * span;
 
+      const labels = [];
+      const tag = (x, y, text, bg, border, fg, ax, ay, rank = 2) =>
+        labels.push({ x, y: y - 4, text, bg, border, fg, ax, ay, rank, size: 11, height: 17 });
+      const swing = (x, y, text, ax, ay) =>
+        labels.push({ x, y: y - 4, text, fg: '#E4E4E7', ax, ay, rank: 4, size: 10, height: 13 });
       const yEq = toPx(res.eqPct);
       if (detailMode === 'all') {
         ctx.fillStyle = 'rgba(244, 63, 94, 0.055)';
@@ -2914,18 +2951,18 @@
 
       ctx.save(); ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(res.roi.left + 4, yEq); ctx.lineTo(res.roi.right - 4, yEq); ctx.stroke(); ctx.restore();
-      drawPillTag(ctx, res.roi.left + 6, yEq - 3, '50% EQ', '#18181B', '#A1A1AA', '#E4E4E7');
+      tag(res.roi.left + 6, yEq - 3, '50% EQ', '#18181B', '#A1A1AA', '#E4E4E7', res.roi.left + 4, yEq, 3);
 
       if (detailMode === 'all') {
         res.swingsHigh.slice(-4).forEach((s) => {
           const sy = toPx(s.high);
           ctx.fillStyle = '#E4E4E7'; ctx.beginPath(); ctx.arc(s.xCenter, sy - 3, 2, 0, Math.PI * 2); ctx.fill();
-          drawMiniText(ctx, s.xCenter - 7, sy - 6, s.label, '#A1A1AA');
+          swing(s.xCenter - 7, sy - 6, s.label, s.xCenter, sy - 3);
         });
         res.swingsLow.slice(-4).forEach((s) => {
           const sy = toPx(s.low);
           ctx.fillStyle = '#E4E4E7'; ctx.beginPath(); ctx.arc(s.xCenter, sy + 3, 2, 0, Math.PI * 2); ctx.fill();
-          drawMiniText(ctx, s.xCenter - 7, sy + 13, s.label, '#A1A1AA');
+          swing(s.xCenter - 7, sy + 13, s.label, s.xCenter, sy + 3);
         });
       }
 
@@ -2933,7 +2970,7 @@
         const yP = toPx(res.eqPool.price);
         ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.moveTo(res.eqPool.bar1.xCenter, yP); ctx.lineTo(res.eqPool.bar2.xCenter + 14, yP); ctx.stroke(); ctx.restore();
-        drawPillTag(ctx, res.eqPool.bar2.xCenter - 10, yP - 5, res.eqPool.type, '#18181B', '#FBBF24', '#FDE68A');
+        tag(res.eqPool.bar2.xCenter - 10, yP - 5, res.eqPool.type, '#18181B', '#FBBF24', '#FDE68A', res.eqPool.bar2.xCenter, yP);
       }
 
       if (detailMode === 'all' && res.orderBlock) {
@@ -2944,7 +2981,7 @@
         ctx.fillStyle = obGrad; ctx.fillRect(res.orderBlock.bar.xCenter, y1, res.roi.right - res.orderBlock.bar.xCenter, hBox);
         ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)'; ctx.lineWidth = 1;
         ctx.strokeRect(res.orderBlock.bar.xCenter, y1, res.roi.right - res.orderBlock.bar.xCenter, hBox);
-        drawPillTag(ctx, res.orderBlock.bar.xCenter + 4, y1 - 3, 'OB', '#18181B', '#FBBF24', '#FDE68A');
+        tag(res.orderBlock.bar.xCenter + 4, y1 - 3, 'OB', '#18181B', '#FBBF24', '#FDE68A', res.orderBlock.bar.xCenter, y1);
       }
 
       if (detailMode === 'all' && res.fvgZone) {
@@ -2953,7 +2990,7 @@
         const fvgGrad = ctx.createLinearGradient(res.fvgZone.startBar.xCenter, y1, res.roi.right, y1);
         fvgGrad.addColorStop(0, 'rgba(56, 189, 248, 0.26)'); fvgGrad.addColorStop(1, 'rgba(56, 189, 248, 0.06)');
         ctx.fillStyle = fvgGrad; ctx.fillRect(res.fvgZone.startBar.xCenter, y1, res.roi.right - res.fvgZone.startBar.xCenter, hFvg);
-        drawPillTag(ctx, res.fvgZone.startBar.xCenter + 4, y2 + 13, 'FVG', '#09090B', '#38BDF8', '#BAE6FD');
+        tag(res.fvgZone.startBar.xCenter + 4, y2 + 13, 'FVG', '#09090B', '#38BDF8', '#BAE6FD', res.fvgZone.startBar.xCenter, y2);
       }
 
       if (res.sweepEvent) {
@@ -2961,7 +2998,7 @@
         ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.7;
         ctx.beginPath(); ctx.moveTo(res.sweepEvent.refBar.xCenter, y); ctx.lineTo(res.sweepEvent.bar.xCenter + 14, y); ctx.stroke(); ctx.restore();
         ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(res.sweepEvent.bar.xCenter, y, 3, 0, Math.PI * 2); ctx.fill();
-        drawPillTag(ctx, res.sweepEvent.bar.xCenter - 16, y + (res.sweepEvent.type === 'BULLISH_SSL' ? 16 : -7), 'SWEEP', '#09090B', '#F59E0B', '#FDE68A');
+        tag(res.sweepEvent.bar.xCenter - 16, y + (res.sweepEvent.type === 'BULLISH_SSL' ? 16 : -7), 'SWEEP', '#09090B', '#F59E0B', '#FDE68A', res.sweepEvent.bar.xCenter, y, 1);
       }
 
       if (res.structureEvent) {
@@ -2969,7 +3006,7 @@
         ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.0;
         ctx.beginPath(); ctx.moveTo(res.structureEvent.refBar.xCenter, y); ctx.lineTo(res.structureEvent.bar.xCenter + 16, y); ctx.stroke();
         ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(res.structureEvent.bar.xCenter, y, 3.2, 0, Math.PI * 2); ctx.fill();
-        drawPillTag(ctx, res.structureEvent.bar.xCenter - 12, y - 6, res.structureEvent.kind, '#FFFFFF', '#09090B', '#09090B');
+        tag(res.structureEvent.bar.xCenter - 12, y - 6, res.structureEvent.kind, '#FFFFFF', '#09090B', '#09090B', res.structureEvent.bar.xCenter, y, 1);
       }
 
       if (res.levels) {
@@ -2996,48 +3033,77 @@
 
         ctx.strokeStyle = '#F43F5E'; ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.moveTo(res.roi.left, ySl); ctx.lineTo(x2, ySl); ctx.stroke();
-        drawLevelLabels(ctx, res);
+        const cp = res.computedPrices;
+        const cx = (res.roi.left + res.roi.right) / 2;
+        const levels = [['ENTRY', res.levels.entry, yEn, '#18181B'], ['SL', res.levels.sl, ySl, '#9F1239'], ['TP', res.levels.tp, yTp, '#065F46']];
+        for (const [name, pct, y, bg] of levels) {
+          const actual = toPx(pct);
+          const arrow = actual < res.roi.top ? ' ↑' : actual > res.roi.bottom ? ' ↓' : '';
+          labels.push({ x: cx, y, ax: cx, ay: y, center: true, text: `${name}${cp ? ' ' + cp[name.toLowerCase()] : ''}${arrow}`,
+            bg, border: '#fff', fg: '#fff', rank: 0, size: 14, height: 22 });
+        }
       }
+      drawOverlayLabels(ctx, res.roi, labels);
     }
 
-    function drawLevelLabels(ctx, res) {
-      const minPx = res.bars[0].minPx, maxPx = res.bars[0].maxPx, span = Math.max(10, maxPx - minPx), cp = res.computedPrices;
-      const list = [['TP', res.levels.tp, '#065F46'], ['ENTRY', res.levels.entry, '#18181B'], ['SL', res.levels.sl, '#9F1239']].map(([k, pct, bg]) => {
-        const y = maxPx - (pct / 100) * span;
-        const off = y < res.roi.top ? ' ↑' : y > res.roi.bottom ? ' ↓' : '';
-        return { bg, y: Math.max(res.roi.top, Math.min(res.roi.bottom, y)), text: `${k} ${cp ? cp[k.toLowerCase()] : ''}`.trim() + off };
-      }).sort((p, q) => p.y - q.y);
-      list.forEach((l, i) => { if (i) l.y = Math.max(l.y, list[i - 1].y + 24); });
-      const over = list[2].y - (ctx.canvas.height - 14);
-      if (over > 0) list.forEach((l) => { l.y -= over; });
-      ctx.font = '700 14px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      list.forEach((l) => {
-        const w = ctx.measureText(l.text).width + 20, x = ctx.canvas.width / 2;
-        ctx.fillStyle = l.bg; ctx.fillRect(x - w / 2, l.y - 11, w, 22);
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(x - w / 2, l.y - 11, w, 22);
-        ctx.fillStyle = '#fff'; ctx.fillText(l.text, x, l.y + 1);
-      });
-      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    // Move only label boxes, never the chart lines, candle anchors, or prices.
+    function layoutOverlayLabels(ctx, roi, labels) {
+      const left = Math.max(4, roi.left + 4), right = Math.min(ctx.canvas.width - 4, roi.right - 4);
+      const top = Math.max(4, roi.top + 4), bottom = Math.min(ctx.canvas.height - 4, roi.bottom - 4);
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const placed = [];
+      for (const label of labels.slice().sort((a, b) => a.rank - b.rank || a.y - b.y)) {
+        const font = `700 ${label.size}px -apple-system, sans-serif`;
+        ctx.font = font;
+        const width = Math.min(right - left, Math.ceil(ctx.measureText(label.text).width + (label.bg ? 14 : 4)));
+        const height = label.height;
+        if (width < 12 || bottom - top < height) continue;
+        const idealX = label.center ? label.x - width / 2 : label.x;
+        const idealY = label.y - height / 2;
+        const step = height + 4;
+        const tries = label.rank === 4 ? [0, -1, 1] : [0, -1, 1, -2, 2, -3, 3, -4, 4];
+        const xs = label.rank === 4 ? [idealX] : [idealX, label.ax - width - 9, label.ax + 9, left, right - width];
+        let best = null;
+        for (const x0 of xs) for (const offset of tries) {
+          const x = clamp(x0, left, right - width), y = clamp(idealY + offset * step, top, bottom - height);
+          if (placed.some(p => x < p.x + p.w + 3 && x + width + 3 > p.x && y < p.y + p.h + 3 && y + height + 3 > p.y)) continue;
+          const cost = Math.abs(y - idealY) + .8 * Math.abs(x - idealX);
+          if (!best || cost < best.cost) best = { ...label, x, y, w: width, h: height, font, cost };
+        }
+        if (best) placed.push(best);
+      }
+      return placed;
     }
 
-    function drawMiniText(ctx, x, y, text, color) {
-      ctx.font = '700 9px -apple-system, sans-serif';
-      ctx.fillStyle = color;
-      ctx.fillText(text, Math.max(6, x), Math.max(12, y));
-    }
-
-    function drawPillTag(ctx, x, y, text, bg, border, fg) {
-      ctx.font = '700 10px -apple-system, sans-serif';
-      const w = ctx.measureText(text).width + 11;
-      const sx = Math.max(6, Math.min(ctx.canvas.width - w - 6, x));
-      const sy = Math.max(16, Math.min(ctx.canvas.height - 6, y));
-      ctx.fillStyle = bg;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(sx, sy - 11, w, 14, 4);
-      else ctx.rect(sx, sy - 11, w, 14);
-      ctx.fill();
-      ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = fg; ctx.fillText(text, sx + 5.5, sy - 1);
+    function drawOverlayLabels(ctx, roi, labels) {
+      ctx.save();
+      const placed = layoutOverlayLabels(ctx, roi, labels);
+      ctx.setLineDash([]);
+      for (const p of placed) {
+        if (!p.bg || !Number.isFinite(p.ax) || !Number.isFinite(p.ay)) continue;
+        const x = Math.max(p.x, Math.min(p.x + p.w, p.ax));
+        const y = Math.max(p.y, Math.min(p.y + p.h, p.ay));
+        if (Math.hypot(x - p.ax, y - p.ay) < 5) continue;
+        ctx.globalAlpha = .7; ctx.strokeStyle = p.border; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(p.ax, p.ay); ctx.lineTo(x, y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (const p of placed) {
+        if (p.bg) {
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(p.x, p.y, p.w, p.h, 4);
+          else ctx.rect(p.x, p.y, p.w, p.h);
+          ctx.fillStyle = p.bg; ctx.fill();
+          ctx.strokeStyle = p.border; ctx.lineWidth = 1; ctx.stroke();
+        } else {
+          ctx.font = p.font; ctx.lineWidth = 2; ctx.strokeStyle = '#09090B';
+          ctx.strokeText(p.text, p.x + p.w / 2, p.y + p.h / 2, p.w - 2);
+        }
+        ctx.font = p.font; ctx.fillStyle = p.fg;
+        ctx.fillText(p.text, p.x + p.w / 2, p.y + p.h / 2, p.w - (p.bg ? 8 : 2));
+      }
+      ctx.restore();
     }
 
     /* ---------- v10: AI Edge Summary, Voice Readout, 3D Sphere Q&A & OCR Auto-Rescue ---------- */
@@ -3362,6 +3428,7 @@
 
     function refreshLocalEdgeSummaryIfFallback(a) {
       if (!a || !edgeSummaryText || !edgeModeBadge) return;
+      if (a.photoReadIssue) { showIncompletePhoto(a); return; }
       if (edgeModeBadge.classList.contains('fallback')) {
         edgeSummaryText.textContent = buildLocalEdgeSummary(a);
       }
@@ -3431,8 +3498,15 @@
       return null;
     }
 
+    function showIncompletePhoto(a) {
+      edgeSummaryText.textContent = a.photoReadIssue;
+      edgeModeBadge.textContent = 'READ INCOMPLETE';
+      edgeModeBadge.classList.add('fallback');
+    }
+
     async function triggerEdgeSummary(a, shouldSpeak) {
       if (!a || !edgeSummaryText || !edgeModeBadge) return;
+      if (a.photoReadIssue) { showIncompletePhoto(a); return; }
       const fallback = buildLocalEdgeSummary(a);
       edgeSummaryText.textContent = fallback;
       edgeModeBadge.textContent = 'LOCAL FALLBACK';
@@ -3444,6 +3518,7 @@
         const ctxJson = JSON.stringify(buildScanContextJson(a));
         const sys = 'You are Hero Vision, a concise trading setup analyst. Write a 2-sentence brief under 35 words explaining why the setup has or lacks edge using ONLY the provided JSON. Never invent prices.';
         const aiText = await fetchAiText(sys, `Setup JSON: ${ctxJson}`, 1500, 90);
+        if (a !== lastScanState || a.photoReadIssue) return;
         if (aiText) {
           finalSummary = aiText.replace(/\s+/g, ' ').trim();
           edgeSummaryText.textContent = finalSummary;
@@ -3549,8 +3624,8 @@
         voiceQaTranscript.classList.add('visible');
         voiceQaTranscript.innerHTML = `<strong>You:</strong> ${escHtml(q)}`;
       }
-      let reply = answerVoiceQuestionLocally(q, lastScanState);
-      if (lastScanState && (getGroqKey() || getGeminiKey())) {
+      let reply = lastScanState?.photoReadIssue || answerVoiceQuestionLocally(q, lastScanState);
+      if (lastScanState && !lastScanState.photoReadIssue && (getGroqKey() || getGeminiKey())) {
         const ctxJson = JSON.stringify(buildScanContextJson(lastScanState));
         const sys = 'Answer in under 30 words using ONLY the provided scan JSON. Never invent prices not present in the context. If asked for 1-to-1 break-even, compute entry +/- |entry - sl| in the trade direction.';
         const aiReply = await fetchAiText(sys, `Scan JSON: ${ctxJson}\nQuestion: ${q}`, 1500, 80);
