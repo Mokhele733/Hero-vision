@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hero-vision-v10-9-earlier-candle-check';
+const CACHE_NAME = 'hero-vision-v10-10-reference-fit';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png', './apple-touch-icon.png', './vision-chip.mjs', './screenshot-research.mjs'];
 
 self.addEventListener('install', (e) => {

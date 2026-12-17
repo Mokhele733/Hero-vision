@@ -611,47 +611,37 @@
     }
     .edge-key-note { font-size: 10.5px; color: var(--mut); line-height: 1.35; }
 
-    /* Portrait scan result: reference proportions on iPhone without affecting desktop. */
+    /* Use the compact proportions of the supplied index on iPhone.
+       Keep safe areas and the scan-result scroll offset without locking zoom. */
     @media (max-width: 600px) and (orientation: portrait) {
-      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: hidden; }
-      body { width: 100%; }
+      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       .container {
-        width: 100%; max-width: none; min-width: 0;
-        padding-inline: max(clamp(14px, 5.3vw, 20px), env(safe-area-inset-left))
-                        max(clamp(14px, 5.3vw, 20px), env(safe-area-inset-right));
+        width: 100%; min-width: 0;
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-right: max(16px, env(safe-area-inset-right));
       }
       .container > * { min-width: 0; max-width: 100%; }
       .topbar {
-        padding: calc(14px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
-                 14px max(20px, env(safe-area-inset-left));
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-right: max(16px, env(safe-area-inset-right));
       }
-      .brand { font-size: clamp(16px, 5.1vw, 21px); }
-      .topbar .gear-btn { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 14px; }
-      .topbar .gear-btn svg { width: 24px; height: 24px; }
-      #resultCard {
-        padding: clamp(12px, 4.8vw, 18px);
-        gap: 16px;
-        scroll-margin-top: calc(79px + env(safe-area-inset-top));
-      }
-      #resultCard > .smc-title {
-        position: absolute; width: 1px; height: 1px; padding: 0;
-        overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-      }
-      .result-header { align-items: flex-start; gap: 10px; }
-      .result-header > :first-child { flex: 1; min-width: 0; }
-      .result-header > :last-child { flex: 0 0 auto; align-self: center; }
-      .result-header .badge-row { flex-direction: column; align-items: flex-start; gap: 7px; }
-      .result-header .bias-badge { max-width: 100%; font-size: 14px; line-height: 1.2; padding: 8px 13px; }
-      .result-header .tf-badge { font-size: 12px; padding: 6px 10px; }
-      .result-header .confidence-val { font-size: 25px; line-height: 1.05; }
-      .result-header .confidence-lbl { font-size: 11px; max-width: 6ch; }
-      #structureSummary { font-size: 13px !important; line-height: 1.35; overflow-wrap: anywhere; }
-      .canvas-wrapper { width: 100%; min-width: 0; border-radius: 15px; }
-      #overlayCanvas { display: block; width: 100%; max-width: 100%; height: auto; }
+      .topbar .gear-btn { flex: 0 0 40px; }
+      #resultCard { scroll-margin-top: calc(69px + env(safe-area-inset-top)); }
+      .result-header > :first-child { min-width: 0; }
+      .result-header > :last-child { flex: 0 0 auto; }
+      .result-header .bias-badge { max-width: 100%; overflow-wrap: anywhere; }
+      #structureSummary, #priceNote, .copy-value { overflow-wrap: anywhere; }
+      .canvas-wrapper { min-width: 0; }
+      #overlayCanvas { max-width: 100%; }
       .overlay-toolbar .toolbar-btns { flex-wrap: wrap; }
-      .copy-meta { min-width: 0; }
-      .copy-value, #priceNote { overflow-wrap: anywhere; }
       .pairs { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    }
+    @media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+      .container, .topbar {
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-right: max(16px, env(safe-area-inset-right));
+      }
+      #resultCard { scroll-margin-top: calc(69px + env(safe-area-inset-top)); }
     }
   </style>
 </head>
