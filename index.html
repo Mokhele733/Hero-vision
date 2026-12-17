@@ -2,7 +2,7 @@
 <html lang="en" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hero Vision" />
@@ -642,6 +642,39 @@
         padding-right: max(16px, env(safe-area-inset-right));
       }
       #resultCard { scroll-margin-top: calc(69px + env(safe-area-inset-top)); }
+    }
+    /* Large, nearly edge-to-edge phone layout at normal browser scale. */
+    @media (max-width: 600px) and (orientation: portrait) {
+      html { overflow-x: clip; }
+      body { width: 100%; overflow-wrap: break-word; touch-action: pan-y; }
+      .topbar {
+        padding-top: calc(3px + env(safe-area-inset-top));
+        padding-bottom: 4px;
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
+        gap: 8px;
+      }
+      .brand { min-width: 0; font-size: clamp(15px, 4.8vw, 19px); }
+      .topbar .gear-btn { width: 44px; height: 44px; flex-basis: 44px; }
+      .container {
+        padding-top: 10px;
+        padding-left: max(6px, env(safe-area-inset-left));
+        padding-right: max(6px, env(safe-area-inset-right));
+        gap: 12px;
+      }
+      .stage { height: clamp(204px, 60vw, 264px); }
+      .bay-footer { padding: 10px 11px 11px; gap: 7px; }
+      .bay-footer .btn-primary { min-height: 44px; padding: 11px 8px; font-size: 14.5px; white-space: normal; }
+      .chip-quickbar { padding: 8px 10px; gap: 9px; }
+      .chip-mini-orb { width: 32px; height: 32px; }
+      .chip-title { font-size: 14px; }
+      .chip-sub { font-size: 11px; }
+      #resultCard { padding: 11px; gap: 11px; scroll-margin-top: calc(60px + env(safe-area-inset-top)); }
+      #resultCard .smc-title { font-size: 14px; }
+      #structureSummary { font-size: 13.5px !important; line-height: 1.32; }
+      .confidence-val { font-size: 22px; }
+      .confidence-lbl { font-size: 10px; }
+      .canvas-wrapper { border-radius: 12px; }
     }
   </style>
 </head>
