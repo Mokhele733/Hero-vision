@@ -464,10 +464,10 @@
     @keyframes tapglow { 40% { box-shadow: 0 0 18px 4px var(--glow); } }
     .smc-title { font-size: 12px; font-weight: 800; }
     #priceNote { color: var(--mut); }
-    .pairs { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-top: 10px; }
+
     #fonts { grid-template-columns: 1fr 1fr; }
-    .pairs span { pointer-events: none; text-align: center; padding: 9px 2px; font-size: 11px; font-weight: 700; color: var(--mut); border: 1px solid var(--line); border-radius: 10px; }
-    .pairs span.on { color: var(--fg); border-color: var(--acc); box-shadow: 0 0 14px var(--glow); }
+
+
     .side-drawer .sw { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; }
     .side-drawer > * { flex-shrink: 0; }
 
@@ -623,6 +623,22 @@
     #multiDialog input::file-selector-button{border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:8px 12px;border-radius:9px}
     #multiDialog p,#multiSummary{margin:12px 0}
     #multiClose{min-height:36px}
+    #chartZoomBtn { margin: 8px 0 4px; min-height: 38px; }
+    #zoomDialog { padding:0; box-sizing:border-box; width:min(96vw,820px); max-width:96vw; max-height:92vh; border:1px solid var(--line); border-radius:16px; background:#101013; color:#fafafa; overflow:hidden; }
+    #zoomDialog::backdrop { background:rgba(0,0,0,.82); }
+    .zoom-panel { display:flex; flex-direction:column; height:86vh; height:86dvh; min-height:220px; }
+    .zoom-tools { display:flex; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid var(--line); }
+    .zoom-tools strong { flex:1; }
+    .zoom-tools button { min-width:44px; min-height:44px; }
+    #zoomLevel { margin-left:auto; font-variant-numeric:tabular-nums; }
+    #zoomViewport { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; touch-action:pan-x pan-y; background:#050505; }
+    #zoomCanvas { display:block; max-width:none; height:auto; }
+    #aboutHeroVision summary { cursor:pointer; padding:4px 0; min-height:36px; line-height:28px; }
+    #aboutHeroVision .about-copy { color:var(--mut); font-size:13px; line-height:1.55; }
+    #aboutHeroVision .about-copy p { margin:10px 0 0; }
+    #confirmPanel { margin:12px 0; }
+    #confirmPanel .h-head { flex-wrap:wrap; gap:4px 10px; }
+    #confirmPanel p, #confirmPanel small { color:var(--mut); line-height:1.45; }
   </style>
 </head>
 <body>
@@ -695,6 +711,11 @@
     </div>
 
     <div id="chipSection">
+      <div class="drawer-section-label">SMC Confirmation Chip</div>
+      <input type="file" accept=".json,application/json" id="confirmFile" hidden>
+      <button type="button" class="mini-btn" id="confirmImport">Import SMC Confirmation (.json)</button>
+      <button type="button" class="mini-btn" id="confirmRemove" hidden>Remove confirmation chip</button>
+      <p class="chip-status" id="confirmChipStatus" role="status">No confirmation chip loaded</p>
       <div class="drawer-section-label">Brain Chip (.json)</div>
       <div class="control-group chip-card">
         <div class="chip-kv"><span>Chip</span><strong id="chipInfoId">None loaded</strong></div>
@@ -798,10 +819,10 @@
           <button type="button" class="mini-btn" id="saveAiKeysBtn">Save API Keys</button>
           <span id="aiKeysStatus" style="font-size:11px; color:var(--mut);"></span>
         </div>
-        <label class="control-row">
-          <div class="control-row-top"><span>Voice Profile (Siri / Female)</span></div>
-          <div style="display:flex; gap:6px; align-items:center;"><select id="voiceSelect" style="flex:1; min-width:0;"><option value="auto">Auto (Best Female / Siri)</option></select><button type="button" class="mini-btn" id="testVoiceBtn">Test Voice</button></div>
-        </label>
+        <div class="control-row">
+          <div class="control-row-top"><span>Hero Vision voice</span><span id="voiceProfileName">Device English</span></div>
+          <button type="button" class="mini-btn" id="testVoiceBtn">Test Voice</button>
+        </div>
         <label class="control-row">
           <div class="control-row-top"><span>Voice Speed</span><span id="voiceSpeedVal">0.98x</span></div>
           <input type="range" id="voiceSpeedRange" min="0.75" max="1.45" step="0.05" value="0.98" />
@@ -856,6 +877,12 @@
         </div>
       </div>
 
+      <section id="confirmPanel" class="history-card" aria-label="SMC confirmation" hidden>
+        <div class="h-head"><strong>SMC Confirmation</strong><small id="confirmVerdict"></small></div>
+        <p id="confirmReason" role="status"></p>
+        <button type="button" class="mini-btn" id="confirmReplay">Read reason aloud</button>
+        <small>Screenshot rule check only. It does not change the SMC score, drawings, or another chip.</small>
+      </section>
       <section id="goldPanel" hidden aria-label="Gold Brain Chip" data-ran="no">
         <div class="gold-head"><span>Gold Brain Chip · M5</span><strong id="goldState">WAIT</strong></div>
         <div id="goldNote" role="status"></div>
@@ -870,12 +897,13 @@
         <small>Research only. PASS accepts the setup. SKIP filters it out. Neither changes Photo SMC levels or authorizes a trade.</small>
       </section>
       <div class="canvas-wrapper"><canvas id="overlayCanvas"></canvas></div>
+      <button class="mini-btn" type="button" id="chartZoomBtn" aria-haspopup="dialog">Zoom chart</button>
       <small id="priceNote"></small>
 
       <div class="overlay-toolbar">
         <span id="candleCountLabel">0 bars</span>
         <div class="toolbar-btns">
-          <button class="mini-btn active" id="toggleLayersBtn">All Layers</button>
+          <button class="mini-btn" id="toggleLayersBtn">Clean SMC</button>
           <button class="mini-btn" id="toggleOverlayBtn">Hide X-Ray</button>
           <button class="mini-btn" id="shareBtn" aria-label="Share chart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10H6v11h12V10h-2M12 15V3M8 7l4-4 4 4"/></svg></button>
         </div>
@@ -954,6 +982,14 @@
         <div class="metric-cell"><div class="metric-k">Dealing Range</div><div class="metric-v" id="metricZone">—</div></div>
       </div>
 
+      <details class="checklist" style="padding:12px;text-align:left">
+        <summary>Plain SMC chart book</summary>
+        <p id="chartBookEvidence" aria-live="polite">Scan a full chart to check its candles.</p>
+        <p><strong>FVG:</strong> Three closed candles with a gap between the first and third wicks. A wick that fills it removes the ordinary box.</p>
+        <p><strong>IFVG:</strong> A later candle closes beyond the far edge, flipping the original zone. A wick alone does not flip it.</p>
+        <p><strong>CHoCH:</strong> A candle closes through the last confirmed swing against a sequence of higher highs and lows, or lower highs and lows.</p>
+        <p>The newest candle is excluded. Unclear candle runs are not marked. These are screenshot annotations, not trade signals or verified prices.</p>
+      </details>
       <div class="checklist" id="checklistContainer"></div>
     </section>
     <section class="history-card">
@@ -965,14 +1001,38 @@
       <div id="historyList"></div>
       <button class="mini-btn" id="moreBtn" hidden>Show all</button>
     </section>
-    <section class="history-card">
-      <div class="h-head"><strong>Detected symbol</strong><small id="detectedSymbolBadge">Standby</small></div>
-      <div class="pairs" id="symbolPairs"><span>XAUUSD</span><span>XAGUSD</span><span>BTCUSD</span><span>NAS100</span><span>US30</span><span>EURUSD</span><span>USDJPY</span><span>GBPUSD</span><span>V75</span><span>V100</span><span>BOOM1000</span><span>CRASH1000</span></div>
-    </section>
+    <details class="history-card" id="aboutHeroVision">
+      <summary><strong>About Hero Vision</strong></summary>
+      <div class="about-copy">
+        <p>Hero Vision reads MT5 screenshots and marks visible price structure, including fair value gaps, inverse gaps, and changes of character (CHoCH). If the candles aren't clear enough, it leaves those marks off.</p>
+        <p><strong>SMC score:</strong> How strongly the visible setup fits the scanner's rules. It isn't a win probability or a prediction.</p>
+        <p><strong>Multi-Chart:</strong> Compare H1 context and M15 setup, with optional M5 detail. <strong>Brain Chips:</strong> Import a compatible chip in Settings. Its result is separate from the standard screenshot scan.</p>
+      </div>
+      <details id="workflowGuide">
+        <summary><strong>More info: Our SMC workflow</strong></summary>
+        <div class="about-copy">
+          <p>A Pablo-inspired workflow, adapted for Hero Vision. The app marks what is visible; it does not run or execute the full strategy.</p>
+          <ol>
+            <li>On M15, mark the nearby confirmed swing high and swing low. Use H1 in Multi-Chart if you want broader context.</li>
+            <li>Watch for price to wick beyond a level and close back inside. A close that stays beyond the level is not that sweep.</li>
+            <li>Check M1 for the inverse gap: first find the original three-candle fair value gap, then wait for a later candle to close through its far edge. A wick alone does not flip the gap.</li>
+            <li>Check the sequence on the same market. If the swing, close, or gap is not readable, wait and rescan instead of guessing.</li>
+          </ol>
+          <p>For a clean MT5 screenshot, keep the market, timeframe, price scale, and wicks visible. Try cyan and magenta candles on a dark background, with your markings in amber or gray.</p>
+        </div>
+      </details>
+    </details>
   </main>
+  <dialog id="zoomDialog" aria-labelledby="zoomTitle">
+    <div class="zoom-panel">
+      <div class="zoom-tools"><strong id="zoomTitle">Annotated chart</strong><button type="button" class="mini-btn" id="zoomClose">Close</button></div>
+      <div class="zoom-tools"><button type="button" class="mini-btn" id="zoomOut" aria-label="Zoom out">−</button><button type="button" class="mini-btn" id="zoomFit">Fit</button><button type="button" class="mini-btn" id="zoomIn" aria-label="Zoom in">+</button><output id="zoomLevel" aria-live="polite">100%</output></div>
+      <div id="zoomViewport" tabindex="0" aria-label="Pan the annotated chart"><canvas id="zoomCanvas" aria-label="Enlarged chart with the scan drawings"></canvas></div>
+    </div>
+  </dialog>
   <dialog id="multiDialog" aria-labelledby="multiTitle">
     <div class="gold-head"><strong id="multiTitle">Multi-Chart · Photo SMC</strong><button type="button" id="multiClose" class="mini-btn">Close</button></div>
-    <p>Compare the same market at the same time. H1 and M15 provide visual context only. Neither enters the Gold chip.</p>
+    <p>Compare screenshots of the same market taken close together. H1 shows context, M15 shows the setup, and M5 is optional detail. This view does not run a Brain Chip.</p>
     <label>H1 · Context<input type="file" accept="image/*" id="multiH1"><small id="summaryH1">No image</small></label>
     <label>M15 · Setup<input type="file" accept="image/*" id="multiM15"><small id="summaryM15">No image</small></label>
     <label>M5 · Optional detail<input type="file" accept="image/*" id="multiM5"><small id="summaryM5">No image</small></label>
@@ -1410,7 +1470,7 @@
     const rrSelect = document.getElementById('rrSelect');
 
     let activeEntryMode = 'auto';
-    let detailMode = 'all';
+    let detailMode = 'clean';
     let lastScanState = null;
     let showOverlay = true;
 
@@ -1440,9 +1500,45 @@
       };
     });
 
+    {
+      const by=id=>document.getElementById(id);
+      const dlg=by('zoomDialog'), view=by('zoomViewport'), canvas=by('zoomCanvas');
+      let scale=1,pinch=null;
+      const size=(next,x=view.clientWidth/2,y=view.clientHeight/2)=>{
+        const before=canvas.getBoundingClientRect().width || view.clientWidth;
+        const ax=(view.scrollLeft+x)/before, ay=(view.scrollTop+y)/before;
+        scale=Math.min(4,Math.max(1,next));
+        const width=Math.round(view.clientWidth*scale);
+        canvas.style.width=width+'px';
+        view.scrollLeft=Math.max(0,ax*width-x);view.scrollTop=Math.max(0,ay*width-y);
+        by('zoomLevel').value=Math.round(scale*100)+'%';
+        by('zoomIn').disabled=scale>=4;by('zoomOut').disabled=scale<=1;
+      };
+      by('chartZoomBtn').onclick=()=>{
+        if(!lastScanState||dlg.open)return;
+        const src=by('overlayCanvas');
+        canvas.width=src.width;canvas.height=src.height;canvas.getContext('2d').drawImage(src,0,0);
+        dlg.showModal();size(1);view.scrollTo(0,0);by('zoomClose').focus();
+      };
+      by('zoomIn').onclick=()=>size(scale*1.5);
+      by('zoomOut').onclick=()=>size(scale/1.5);
+      by('zoomFit').onclick=()=>{size(1);view.scrollTo(0,0);};
+      by('zoomClose').onclick=()=>dlg.close();
+      dlg.addEventListener('close',()=>{pinch=null;by('chartZoomBtn').focus({preventScroll:true});});
+      const span=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+      view.addEventListener('touchstart',e=>{if(e.touches.length===2){if(e.cancelable)e.preventDefault();pinch={d:span(e.touches),s:scale};}},{passive:false});
+      view.addEventListener('touchmove',e=>{
+        if(e.touches.length!==2||!pinch||pinch.d<8)return;
+        if(e.cancelable)e.preventDefault();
+        const a=e.touches[0],b=e.touches[1], q=view.getBoundingClientRect();
+        size(pinch.s*span(e.touches)/pinch.d,(a.clientX+b.clientX)/2-q.left,(a.clientY+b.clientY)/2-q.top);
+      },{passive:false});
+      for(const ev of ['touchend','touchcancel'])view.addEventListener(ev,()=>{pinch=null;});
+      window.addEventListener('resize',()=>{if(dlg.open)size(scale);});
+    }
     document.getElementById('toggleLayersBtn').onclick = function () {
       detailMode = detailMode === 'all' ? 'clean' : 'all';
-      this.textContent = detailMode === 'all' ? 'All Layers' : 'Clean Levels';
+      this.textContent = detailMode === 'all' ? 'All Layers' : 'Clean SMC';
       this.classList.toggle('active', detailMode === 'all');
       if (lastScanState) renderOverlayCanvas(lastScanState, showOverlay);
     };
@@ -1773,6 +1869,10 @@
       try{
         multiReady??=import('./multi-chart-review.mjs').then(api=>api.bindReview({
           analyze:analyzeChartImage,ocr:extractOcrAxisData,openSingle:startPhoneImage,
+          readEvidence:a=>{
+            const b=readChartBook(a.bars,a.roi,fractalRange.value);
+            return [b.choch&&b.choch.side+' CHoCH',b.fvg&&b.fvg.side+' FVG',b.inverse&&b.inverse.side+' IFVG'].filter(Boolean);
+          },
           busy:()=>scanning||goldEl('goldNote').textContent.includes('Checking candle file')
         }));
         await multiReady;
@@ -1867,7 +1967,6 @@
 
     async function runScan(sourceImage, isSample) {
       sphereScanBoost = 85;
-      lightPair('');
       const a = analyzeChartImage(sourceImage);
       const k = sourceImage.height / a.offCanvas.height;
       const ocr = await extractOcrAxisData(sourceImage, a.lastClosePx * k);
@@ -1880,8 +1979,7 @@
       a.goldSource=sourceImage;a.goldSample=!!isSample;resetGold();
       document.getElementById('toggleOverlayBtn').textContent = 'Hide X-Ray';
       const sym = (ocr && ocr.detectedSymbol) || '';
-      lightPair(sym);
-      document.getElementById('tfBadge').textContent = (ocr && ocr.detectedTf) || 'SMC';
+      document.getElementById('tfBadge').textContent = [sym, ocr && ocr.detectedTf].filter(Boolean).join(' · ') || 'SMC';
       applyRefinedLevels(a);
       updateResultsUI(a);
       document.getElementById('sphereStatusText').textContent = 'Scan Complete';
@@ -1896,10 +1994,6 @@
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         levels: cp ? `EN ${cp.entry} · SL ${cp.sl} · TP ${cp.tp}` : ''
       });
-    }
-    function lightPair(sym) {
-      document.querySelectorAll('.pairs span').forEach((c) => c.classList.toggle('on', c.textContent === sym));
-      document.getElementById('detectedSymbolBadge').textContent = sym || 'Standby';
     }
 
     function hasBreachedExtreme(bars, index, level, side) {
@@ -2620,6 +2714,15 @@
 
       if (typeof refreshLocalEdgeSummaryIfFallback === 'function') refreshLocalEdgeSummaryIfFallback(a);
       renderScanSteps(a);
+      const book = a.roi && a.bars ? readChartBook(a.bars,a.roi,fractalRange.value) : {};
+      const labels = [book.fvg && book.fvg.side+' FVG',book.inverse && book.inverse.side+' IFVG',book.choch && book.choch.side+' CHoCH'].filter(Boolean);
+      const evidence = labels.length ? labels.join(' · ') : 'No clear FVG, IFVG or CHoCH to mark. This does not rule out a setup.';
+      document.getElementById('chartBookEvidence').textContent = evidence;
+      renderSmcConfirmation(a,book);
+      const closedSweep=findClosedSweep(a);
+      document.getElementById('metricSweeps').textContent=closedSweep ? (closedSweep.type==='BULLISH_SSL'?'Low swept · closed':'High swept · closed') : 'No clear closed sweep';
+      document.getElementById('metricFvg').textContent = [book.fvg && book.fvg.side+' FVG',book.inverse && book.inverse.side+' IFVG'].filter(Boolean).join(' · ') || 'No clear gap';
+      document.getElementById('metricStructure').textContent = book.choch ? book.choch.side+' CHoCH' : a.structureEvent?.kind === 'BOS' ? a.structureLabel : 'No clear CHoCH';
       renderOverlayCanvas(a, showOverlay);
     }
 
@@ -2965,6 +3068,102 @@
       document.getElementById('checklistContainer').innerHTML = res.checklist.map((c) => `<div class="check-row"><span>${c.ok ? '■' : '□'} ${c.label}</span><strong>${c.note}</strong></div>`).join('');
     }
 
+
+    /* Plain SMC chart book: these rules annotate observed geometry, never a trade. */
+    function readChartBook(bars, roi, depth) {
+      const empty = { fvg:null, inverse:null, choch:null };
+      const closed = bars.slice(0, -1); // Screenshot can't prove the rightmost candle closed.
+      if (closed.length < 8) return empty;
+      const dx = closed.slice(1).map((b,i)=>b.xCenter-closed[i].xCenter).sort((a,b)=>a-b);
+      const step = dx[Math.floor(dx.length/2)];
+      if (!(step >= 2)) return empty;
+      const eps = 2; // Ignore wick gaps and breaks smaller than two source-canvas pixels.
+      const valid = b => !b.goldUnclear && [b.xCenter,b.highPx,b.lowPx,b.closePx].every(Number.isFinite)
+        && b.xCenter>roi.left && b.xCenter<roi.right && b.highPx>roi.top+1 && b.lowPx<roi.bottom-1
+        && b.highPx <= b.closePx && b.closePx <= b.lowPx && b.highPx < b.lowPx;
+      const run = (a,z) => closed.slice(a,z+1).every((b,j)=>valid(b) && (!j ||
+        Math.abs(b.xCenter-closed[a+j-1].xCenter-step)<=Math.max(1.5,step*.28)));
+      const out={...empty};
+      const first=Math.max(0,closed.length-34);
+      for(let i=first+2;i<closed.length;i++){
+        if (!run(i-2,closed.length-1)) continue;
+        const a=closed[i-2], c=closed[i];
+        const bull=a.highPx-c.lowPx>=eps, bear=c.highPx-a.lowPx>=eps;
+        if(!bull&&!bear) continue;
+        const top=bull?c.lowPx:a.lowPx, bottom=bull?a.highPx:c.highPx;
+        let flip=null, filled=false, invalid=false;
+        for(let j=i+1;j<closed.length;j++){
+          const b=closed[j];
+          if(!flip){
+            if(bull?b.lowPx>=bottom:b.highPx<=top) filled=true;
+            if(bull?b.closePx>bottom+eps:b.closePx<top-eps) flip=b;
+          }else if(bull?b.closePx<top-eps:b.closePx>bottom+eps){
+            invalid=true;break; // Never recycle a failed inverse as an active zone.
+          }
+        }
+        if(flip && !invalid && (!out.inverse || flip.index>=out.inverse.at.index))
+          out.inverse={top,bottom,at:flip,side:bull?'Bearish':'Bullish'};
+        if(!flip&&!filled) out.fvg={top,bottom,at:c,side:bull?'Bullish':'Bearish'};
+      }
+      const highs=[], lows=[];
+      const n=Math.max(1,Math.min(5,Number(depth)||2));
+      let bias=0;
+      for(let i=first+2*n;i<closed.length;i++){
+        if(!run(i-2*n,i)) { highs.length=0;lows.length=0;bias=0;out.choch=null;continue; }
+        const k=i-n,b=closed[k], peers=closed.slice(k-n,k+n+1).filter(x=>x!==b);
+        if(peers.every(p=>b.highPx+eps<=p.highPx)) highs.push(b);
+        if(peers.every(p=>b.lowPx-eps>=p.lowPx)) lows.push(b);
+        if(highs.length<2||lows.length<2) continue;
+        const h=highs[highs.length-1], hp=highs[highs.length-2], l=lows[lows.length-1], lp=lows[lows.length-2];
+        if(!bias){
+          if(h.highPx<hp.highPx-eps&&l.lowPx<lp.lowPx-eps) bias=1;
+          if(h.highPx>hp.highPx+eps&&l.lowPx>lp.lowPx+eps) bias=-1;
+        }
+        const now=closed[i], prev=closed[i-1];
+        if(bias===-1&&now.closePx<h.highPx-eps&&prev.closePx>=h.highPx){
+          out.choch={at:now,ref:h,y:h.highPx,side:'Bullish'};bias=1;
+        }else if(bias===1&&now.closePx>l.lowPx+eps&&prev.closePx<=l.lowPx){
+          out.choch={at:now,ref:l,y:l.lowPx,side:'Bearish'};bias=-1;
+        }
+      }
+      return out;
+    }
+
+    function drawChartBook(ctx,res,book) {
+      ctx.save();
+      ctx.beginPath();ctx.rect(res.roi.left,res.roi.top,res.roi.right-res.roi.left,res.roi.bottom-res.roi.top);ctx.clip();
+      const occupied=[];
+      const tag=(x,y,label,color)=>{
+        ctx.font='700 10px -apple-system, sans-serif';
+        const w=ctx.measureText(label).width+13;
+        x=Math.max(res.roi.left+2,Math.min(res.roi.right-w-2,x));
+        y=Math.max(res.roi.top+14,Math.min(res.roi.bottom-4,y));
+        const orig=y;
+        for(const d of [0,-17,17,-34,34,-51,51]){
+          const yy=orig+d;
+          if(yy<res.roi.top+14||yy>res.roi.bottom-4||occupied.some(o=>Math.abs(o.y-yy)<16&&x<o.x+o.w&&x+w>o.x)) continue;
+          occupied.push({x,y:yy,w});
+          if(d){ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,orig);ctx.lineTo(x,yy-3);ctx.stroke();}
+          drawPillTag(ctx,x,yy,label,'#09090B',color,'#FFFFFF');break;
+        }
+      };
+      for(const [z,name,color,fill] of [[book.fvg,'FVG','#38BDF8','rgba(56,189,248,.15)'],[book.inverse,'IFVG','#C084FC','rgba(192,132,252,.18)']]){
+        if(!z) continue;
+        const x=z.at.xCenter, w=res.roi.right-x-1;
+        if(w<=0) continue;
+        ctx.fillStyle=fill;ctx.fillRect(x,z.top,w,z.bottom-z.top);
+        ctx.strokeStyle=color;ctx.lineWidth=1;ctx.strokeRect(x,z.top,w,z.bottom-z.top);
+        tag(x+4,z.top-4,(z.side==='Bullish'?'Bull ':'Bear ')+name,color);
+      }
+      if(book.choch){
+        const v=book.choch;
+        ctx.strokeStyle='#F4F4F5';ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(v.ref.xCenter,v.y);ctx.lineTo(v.at.xCenter,v.y);ctx.stroke();
+        tag(v.at.xCenter+3,v.y-4,(v.side==='Bullish'?'Bull ':'Bear ')+'CHoCH','#F4F4F5');
+      }
+      ctx.restore();
+    }
+
     function renderOverlayCanvas(res, enabled) {
       const c = document.getElementById('overlayCanvas'); c.width = res.offCanvas.width; c.height = res.offCanvas.height;
       const ctx = c.getContext('2d'); ctx.drawImage(res.offCanvas, 0, 0);
@@ -2972,6 +3171,7 @@
       const minPx = res.bars[0].minPx, maxPx = res.bars[0].maxPx, span = Math.max(10, maxPx - minPx);
       const toPx = (pct) => maxPx - (pct / 100) * span;
 
+      const book = readChartBook(res.bars,res.roi,fractalRange.value);
       const yEq = toPx(res.eqPct);
       if (detailMode === 'all') {
         ctx.fillStyle = 'rgba(244, 63, 94, 0.055)';
@@ -2980,10 +3180,12 @@
         ctx.fillRect(res.roi.left, yEq, res.roi.right - res.roi.left, Math.max(0, res.roi.bottom - yEq));
       }
 
+      if (detailMode === 'all') {
       ctx.save(); ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(res.roi.left + 4, yEq); ctx.lineTo(res.roi.right - 4, yEq); ctx.stroke(); ctx.restore();
       drawPillTag(ctx, res.roi.left + 6, yEq - 3, '50% EQ', '#18181B', '#A1A1AA', '#E4E4E7');
 
+      }
       if (detailMode === 'all') {
         res.swingsHigh.slice(-4).forEach((s) => {
           const sy = toPx(s.high);
@@ -3015,24 +3217,16 @@
         drawPillTag(ctx, res.orderBlock.bar.xCenter + 4, y1 - 3, 'OB', '#18181B', '#FBBF24', '#FDE68A');
       }
 
-      if (detailMode === 'all' && res.fvgZone) {
-        const y1 = toPx(res.fvgZone.top), y2 = toPx(res.fvgZone.bottom);
-        const hFvg = Math.max(5, y2 - y1);
-        const fvgGrad = ctx.createLinearGradient(res.fvgZone.startBar.xCenter, y1, res.roi.right, y1);
-        fvgGrad.addColorStop(0, 'rgba(56, 189, 248, 0.26)'); fvgGrad.addColorStop(1, 'rgba(56, 189, 248, 0.06)');
-        ctx.fillStyle = fvgGrad; ctx.fillRect(res.fvgZone.startBar.xCenter, y1, res.roi.right - res.fvgZone.startBar.xCenter, hFvg);
-        drawPillTag(ctx, res.fvgZone.startBar.xCenter + 4, y2 + 13, 'FVG', '#09090B', '#38BDF8', '#BAE6FD');
+      const sweep=findClosedSweep(res);
+      if(sweep){
+        const y=sweep.y,x=sweep.bar.xCenter;
+        ctx.save();ctx.strokeStyle='#F59E0B';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+        ctx.beginPath();ctx.moveTo(sweep.refBar.xCenter,y);ctx.lineTo(x,y);ctx.stroke();ctx.restore();
+        ctx.fillStyle='#F59E0B';ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill();
+        drawPillTag(ctx,x+4,y+(sweep.type==='BULLISH_SSL'?16:-6),sweep.type==='BULLISH_SSL'?'LOW SWEEP':'HIGH SWEEP','#09090B','#F59E0B','#FDE68A');
       }
 
-      if (res.sweepEvent) {
-        const y = toPx(res.sweepEvent.price);
-        ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.7;
-        ctx.beginPath(); ctx.moveTo(res.sweepEvent.refBar.xCenter, y); ctx.lineTo(res.sweepEvent.bar.xCenter + 14, y); ctx.stroke(); ctx.restore();
-        ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(res.sweepEvent.bar.xCenter, y, 3, 0, Math.PI * 2); ctx.fill();
-        drawPillTag(ctx, res.sweepEvent.bar.xCenter - 16, y + (res.sweepEvent.type === 'BULLISH_SSL' ? 16 : -7), 'SWEEP', '#09090B', '#F59E0B', '#FDE68A');
-      }
-
-      if (res.structureEvent) {
+      if (detailMode === 'all' && res.structureEvent && res.structureEvent.kind === 'BOS') {
         const y = toPx(res.structureEvent.price);
         ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.0;
         ctx.beginPath(); ctx.moveTo(res.structureEvent.refBar.xCenter, y); ctx.lineTo(res.structureEvent.bar.xCenter + 16, y); ctx.stroke();
@@ -3040,7 +3234,7 @@
         drawPillTag(ctx, res.structureEvent.bar.xCenter - 12, y - 6, res.structureEvent.kind, '#FFFFFF', '#09090B', '#09090B');
       }
 
-      if (res.levels) {
+      if (detailMode === 'all' && res.levels) {
         const x1 = res.bars[res.bars.length - 1].xCenter - 26;
         const x2 = res.roi.right;
         const boxW = Math.max(24, x2 - x1);
@@ -3066,6 +3260,7 @@
         ctx.beginPath(); ctx.moveTo(res.roi.left, ySl); ctx.lineTo(x2, ySl); ctx.stroke();
         drawLevelLabels(ctx, res);
       }
+      drawChartBook(ctx,res,book);
     }
 
     function drawLevelLabels(ctx, res) {
@@ -3145,7 +3340,7 @@
     const saveAiKeysBtn = document.getElementById('saveAiKeysBtn');
     const aiKeysStatus = document.getElementById('aiKeysStatus');
     const autoVoiceBtn = document.getElementById('autoVoiceBtn');
-    const voiceSelect = document.getElementById('voiceSelect');
+    const voiceProfileName = document.getElementById('voiceProfileName');
     const voiceSpeedRange = document.getElementById('voiceSpeedRange');
     const voiceSpeedVal = document.getElementById('voiceSpeedVal');
     const edgeSpeedBtn = document.getElementById('edgeSpeedBtn');
@@ -3185,67 +3380,22 @@
     }
     persistAiKeys(false);
 
-    function scoreFemaleVoice(v) {
-      const n = (v.name || '').toLowerCase();
-      const lang = (v.lang || '').toLowerCase();
-      if (!lang.startsWith('en')) return -100;
-      let s = 0;
-      if (/samantha|ava|allison|nicky|siri|serena|karen|victoria|martha|tessa|moira|fiona/.test(n)) s += 50;
-      if (/aria|jenny|emma|sonia|libby|zira|hazel|susan|kate|google us english|google uk english female|female/.test(n)) s += 42;
-      if (/enhanced|premium|natural|neural|online/.test(n)) s += 25;
-      if (/en-us|en_us|en-gb|en_gb|en-za|en_za/.test(lang)) s += 10;
-      if (/daniel|alex|fred|aaron|albert|ralph|bruce|junior|male|google uk english male/.test(n)) s -= 60;
-      return s;
+    function pickHeroVoice() {
+      const voices=window.speechSynthesis?.getVoices?.() || [];
+      const english=voices.filter(v=>/^en(?:[-_]|$)/i.test(v.lang||''));
+      const local=english.filter(v=>v.localService!==false);
+      const list=local.length?local:english;
+      const quality=v=>/premium|enhanced|natural/i.test(v.name||'')?1:0;
+      const best=arr=>arr.slice().sort((a,b)=>quality(b)-quality(a)||Number(!!b.default)-Number(!!a.default)||(a.name||'').localeCompare(b.name||''))[0];
+      return best(list.filter(v=>/tessa/i.test(v.name))) || best(list.filter(v=>/samantha/i.test(v.name))) || best(list) || null;
     }
-
-    function pickPreferredFemaleVoice() {
-      if (typeof window.speechSynthesis === 'undefined' || !window.speechSynthesis.getVoices) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (!voices.length) return null;
-      if (preferredVoiceName && preferredVoiceName !== 'auto') {
-        const exact = voices.find((v) => v.name === preferredVoiceName);
-        if (exact) return exact;
-      }
-      const enVoices = voices.filter((v) => (v.lang || '').toLowerCase().startsWith('en'));
-      const pool = enVoices.length ? enVoices : voices;
-      return pool.slice().sort((a, b) => scoreFemaleVoice(b) - scoreFemaleVoice(a))[0] || null;
+    function showHeroVoice() {
+      const v=pickHeroVoice();
+      if(voiceProfileName)voiceProfileName.textContent=v?.name||'Device English';
     }
-
-    function populateVoiceSelect() {
-      if (!voiceSelect || typeof window.speechSynthesis === 'undefined' || !window.speechSynthesis.getVoices) return;
-      const voices = (window.speechSynthesis.getVoices() || []).filter((v) => (v.lang || '').toLowerCase().startsWith('en'));
-      voices.sort((a, b) => scoreFemaleVoice(b) - scoreFemaleVoice(a));
-      const cur = preferredVoiceName || 'auto';
-      voiceSelect.innerHTML = '<option value="auto">Auto (Best Female / Siri)</option>' +
-        voices.map((v) => `<option value="${escHtml(v.name)}">${escHtml(v.name)} (${escHtml(v.lang)})</option>`).join('');
-      voiceSelect.value = voices.some((v) => v.name === cur) ? cur : 'auto';
-    }
-    if (typeof window.speechSynthesis !== 'undefined') {
-      populateVoiceSelect();
-      if ('onvoiceschanged' in window.speechSynthesis) {
-        window.speechSynthesis.onvoiceschanged = populateVoiceSelect;
-      }
-    }
-    const testVoiceBtn = document.getElementById('testVoiceBtn');
-    function testSelectedVoice() {
-      speakText('Hero Vision ready. Bullish M15 Break of Structure on Gold, targeting one to two point five reward.', { force: true });
-    }
-    if (testVoiceBtn) {
-      testVoiceBtn.onclick = () => {
-        testVoiceBtn.classList.remove('active');
-        testSelectedVoice();
-      };
-    }
-    if (voiceSelect) {
-      voiceSelect.onchange = () => {
-        preferredVoiceName = voiceSelect.value || 'auto';
-        try { localStorage.setItem(LS_VOICE_NAME, preferredVoiceName); } catch (e) {}
-        if (testVoiceBtn) {
-          testVoiceBtn.textContent = 'Test Voice';
-          testVoiceBtn.classList.add('active');
-        }
-      };
-    }
+    showHeroVoice();
+    window.speechSynthesis?.addEventListener?.('voiceschanged',showHeroVoice);
+    document.getElementById('testVoiceBtn').onclick=()=>speakText('Hero Vision ready. The chart confirmation explains what supports the setup and what is unclear.',{force:true});
 
     function syncVoiceSpeedUI() {
       const label = `${voiceSpeed.toFixed(2)}x`;
@@ -3308,7 +3458,7 @@
     if (edgeReplayBtn) {
       edgeReplayBtn.onclick = () => {
         const txt = edgeSummaryText ? edgeSummaryText.textContent : '';
-        if (txt && txt !== 'Waiting for scan...') speakText(txt, { force: true });
+        if (txt && txt !== 'Waiting for scan...') speakText(txt + spokenConfirmation(), { force: true });
       };
     }
 
@@ -3355,10 +3505,11 @@
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        const chosenVoice = pickPreferredFemaleVoice();
+        const chosenVoice = pickHeroVoice();
+        u.lang = chosenVoice?.lang || "en-ZA";
         if (chosenVoice) u.voice = chosenVoice;
         u.rate = voiceSpeed;
-        u.pitch = 1.02;
+        u.pitch = 1;
         let finished = false;
         const finish = () => {
           if (finished) return;
@@ -3520,7 +3671,7 @@
         }
       }
       if (shouldSpeak && autoVoiceEnabled && !voiceMuted) {
-        speakText(finalSummary);
+        if (a === lastScanState) speakText(finalSummary + spokenConfirmation());
       }
     }
 
@@ -3943,6 +4094,113 @@
     })();
 
     initBrainChip();
-  </script>
+  
+function spokenConfirmation() {
+  const by=id=>document.getElementById(id);
+  if(by('confirmPanel').hidden||!by('confirmReason').textContent)return '';
+  return ' S M C confirmation: '+by('confirmVerdict').textContent+'. '+by('confirmReason').textContent.replace(/CHoCH/g,'change of character').replace(/FVG/g,'fair value gap');
+}
+function findClosedSweep(a) {
+  const bars=a.bars||[], end=bars.length-2, roi=a.roi;
+  if(end<8||!roi)return null;
+  const closed=bars.slice(0,-1), f=Math.max(1,Math.min(6,Number(fractalRange.value)||2));
+  const ds=closed.slice(1).map((b,i)=>b.xCenter-closed[i].xCenter).sort((x,y)=>x-y), step=ds[Math.floor(ds.length/2)];
+  if(!(step>=2))return null;
+  const clean=(from,to)=>from>=0&&from<=to&&to<=end&&closed.slice(from,to+1).every((b,j)=>
+    !b.goldUnclear && [b.xCenter,b.highPx,b.lowPx,b.closePx].every(Number.isFinite)
+    && b.xCenter>roi.left&&b.xCenter<roi.right&&b.highPx>roi.top+1&&b.lowPx<roi.bottom-1
+    && b.highPx<=b.closePx&&b.closePx<=b.lowPx&&(!j||Math.abs(b.xCenter-closed[from+j-1].xCenter-step)<=Math.max(1.5,step*.28)));
+  const lows=[],highs=[];
+  let latest=null;
+  for(let i=2*f;i<=end;i++){
+    const k=i-f,p=closed[k],c=closed[i];
+    if(!clean(k-f,i)){lows.length=0;highs.length=0;latest=null;continue;}
+    const peers=closed.slice(k-f,i+1).filter(x=>x!==p);
+    if(peers.every(q=>p.lowPx>=q.lowPx+2))lows.push(p);
+    if(peers.every(q=>p.highPx<=q.highPx-2))highs.push(p);
+    if(i<end-19)continue;
+    const l=lows.filter(q=>q.index+f<i).at(-1),h=highs.filter(q=>q.index+f<i).at(-1);
+    const ssl=l&&c.lowPx>=l.lowPx+2&&c.closePx<=l.lowPx-2&&clean(l.index,i)
+      && !closed.slice(l.index+f+1,i).some(b=>b.lowPx>=l.lowPx+2);
+    const bsl=h&&c.highPx<=h.highPx-2&&c.closePx>=h.highPx+2&&clean(h.index,i)
+      && !closed.slice(h.index+f+1,i).some(b=>b.highPx<=h.highPx-2);
+    if(ssl&&bsl){latest=null;continue;}
+    if(ssl||bsl)latest={bar:c,refBar:ssl?l:h,type:ssl?'BULLISH_SSL':'BEARISH_BSL',y:ssl?l.lowPx:h.highPx};
+  }
+  return latest&&clean(latest.bar.index,end)?latest:null;
+}
+function parseConfirmationChip(raw) {
+  if (!raw || Array.isArray(raw) || Object.keys(raw).sort().join(',') !== 'id,kind,max_bars,version'
+      || raw.kind !== 'hero_smc_confirmation' || raw.id !== 'SMC-CONFIRM-V1' || raw.version !== 1
+      || !Number.isInteger(raw.max_bars) || raw.max_bars < 6 || raw.max_bars > 20)
+    throw new Error('Choose the SMC Confirmation v1 JSON. Existing Brain Chips use their own importer.');
+  return {kind:raw.kind,id:raw.id,version:1,max_bars:raw.max_bars};
+}
+function reviewConfirmation(profile, direction, bars, roi, book, sweep, identity) {
+  const wait=reason=>['Not enough evidence',reason];
+  if (!identity?.detectedSymbol || !identity?.detectedTf) return wait('Market or timeframe not readable. Rescan with the full header.');
+  if (!['BULLISH','BEARISH'].includes(direction)) return wait('Plain SMC did not show a clear direction.');
+  const end=bars.length-2;
+  if (end<8) return wait('Too few readable candles.');
+  const d=bars.slice(1,end+1).map((b,i)=>b.xCenter-bars[i].xCenter).sort((a,b)=>a-b), step=d[Math.floor(d.length/2)];
+  const recent=x=>Number.isInteger(x?.at?.index)&&x.at.index>=end-profile.max_bars+1&&x.at.index<=end;
+  const clean=(a,z)=>a>=0&&z<=end&&a<=z&&step>=2&&bars.slice(a,z+1).every((b,j)=>[b.highPx,b.lowPx,b.closePx,b.xCenter].every(Number.isFinite)
+      && !b.goldUnclear&&b.xCenter>roi.left&&b.xCenter<roi.right&&b.highPx>roi.top+1&&b.lowPx<roi.bottom-1
+      && b.highPx<=b.closePx&&b.closePx<=b.lowPx&&(!j||Math.abs(b.xCenter-bars[a+j-1].xCenter-step)<=Math.max(1.5,step*.28)));
+  const known=[['CHoCH',book.choch],['inverse FVG',book.inverse]].filter(([,x])=>recent(x)&&clean(x.at.index,end));
+  const oppose=known.filter(([,x])=>x.side.toUpperCase()!==direction);
+  if(oppose.length)return ['Conflicts','Recent '+oppose.map(([name])=>name).join(' and ')+' point against Plain SMC.'];
+  if(known.length<2)return wait('Both a recent closed-candle CHoCH and inverse FVG must support Plain SMC.');
+  const i=sweep?.bar?.index,k=sweep?.refBar?.index;
+  if(!Number.isInteger(i)||!Number.isInteger(k)||k>=i||i<end-profile.max_bars+1||!clean(k,end))
+    return wait('No recent, readable liquidity sweep supports this sequence.');
+  if(known.some(([,x])=>x.at.index<=i))
+    return wait('The CHoCH and inverse FVG must come after the sweep.');
+  const b=bars[i], ref=bars[k];
+  const good=direction==='BULLISH'
+    ? sweep.type==='BULLISH_SSL'&&b.lowPx>=ref.lowPx+2&&b.closePx<=ref.lowPx-2
+    : sweep.type==='BEARISH_BSL'&&b.highPx<=ref.highPx-2&&b.closePx>=ref.highPx+2;
+  return good ? ['Supports','A liquidity sweep was followed by a closed-candle CHoCH and inverse FVG in the same direction.']
+    : wait('The sweep wick and close did not confirm a clean reclaim.');
+}
+
+    {
+      const by=id=>document.getElementById(id), key='hv_smc_confirmation_v1';
+      let chip=null;
+      try {const saved=localStorage.getItem(key);if(saved)chip=parseConfirmationChip(JSON.parse(saved));} catch {}
+      window.renderSmcConfirmation=(a,book)=>{
+        const panel=by('confirmPanel');panel.hidden=!chip;
+        if(!chip)return;
+        const waiting=['Not enough evidence','Scan a readable chart to run this chip.'];
+        let result=waiting;
+        if(a?.bars?.length>=10 && a.roi && book) {
+          result=reviewConfirmation(chip,a.direction,a.bars,a.roi,book,findClosedSweep(a),a.ocrData);
+        }else if(a){
+          result=['Not enough evidence','Too few readable candles.'];
+        }
+        by('confirmVerdict').textContent=result[0];by('confirmReason').textContent=result[1];
+      };
+      const refresh=()=>{
+        by('confirmChipStatus').textContent=chip?'SMC Confirmation v1 loaded':'No confirmation chip loaded';
+        by('confirmRemove').hidden=!chip;
+        const a=lastScanState;
+        renderSmcConfirmation(a,a?.roi&&a.bars?readChartBook(a.bars,a.roi,fractalRange.value):null);
+      };
+      by('confirmReplay').onclick=()=>{const line=spokenConfirmation();if(line)speakText(line.trim(),{force:true});};
+      by('confirmImport').onclick=()=>by('confirmFile').click();
+      by('confirmFile').onchange=async(e)=>{
+        const f=e.target.files[0];e.target.value='';if(!f)return;
+        try {
+          if(f.size>4096)throw Error('Confirmation profile must be under 4 KB.');
+          const next=parseConfirmationChip(JSON.parse(await f.text()));
+          localStorage.setItem(key,JSON.stringify(next));chip=next;refresh();
+        }catch(err){by('confirmChipStatus').textContent=err.message||'Could not import the confirmation profile.';}
+      };
+      by('confirmRemove').onclick=()=>{
+        localStorage.removeItem(key);chip=null;refresh();
+      };
+      refresh();
+    }
+</script>
 </body>
 </html>

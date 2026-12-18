@@ -1,5 +1,19 @@
+
+export function summarizeReview(results){
+ if(results.length<2)return 'WAIT: Add both H1 and M15.';
+ if(results.some(r=>r.market!==results[0].market))return 'WAIT: Charts are from different markets.';
+ const [h,s,m]=results;
+ const usable=r=>r&&['BULLISH','BEARISH'].includes(r.bias)&&r.evidence.length>0;
+ if(!usable(h)||!usable(s))return 'H1 or M15 unclear: not enough readable structure to confirm alignment.';
+ if(h.bias!==s.bias)return 'H1 and M15 disagree: '+h.bias.toLowerCase()+' context, '+s.bias.toLowerCase()+' setup.';
+ const lead='H1 and M15 align '+h.bias.toLowerCase()+'.';
+ if(!m)return lead+' M5 detail not supplied.';
+ if(!usable(m))return lead+' M5 detail is unclear.';
+ if(m.bias!==h.bias)return lead+' M5 leans '+m.bias.toLowerCase()+' against them.';
+ return lead+' M5 agrees.';
+}
 // This review never scores a chip. Opening M5 starts a fresh normal scan.
-export function bindReview({analyze,ocr,openSingle,busy}) {
+export function bindReview({analyze,ocr,openSingle,busy,readEvidence}) {
  const el=id=>document.getElementById(id), dlg=el('multiDialog');
  const fields=['H1','M15','M5'];
  let snapshot=null,run=0;
@@ -36,7 +50,7 @@ export function bindReview({analyze,ocr,openSingle,busy}) {
    const o=await ocr(c,a.lastClosePx*c.height/a.offCanvas.height);
    if(!o?.detectedSymbol||o.detectedTf!==tf||a.bars.length<8)
     throw Error('Cannot confirm '+tf+' and its market. Check the chart header and candles.');
-   return {market:o.detectedSymbol,bias:a.direction,detail:a.structureLabel,count:a.bars.length};
+   return {market:o.detectedSymbol,bias:a.direction,evidence:readEvidence(a)};
   }finally{URL.revokeObjectURL(url)}
  }
  el('multiRun').onclick=async()=>{
@@ -51,13 +65,11 @@ export function bindReview({analyze,ocr,openSingle,busy}) {
     summary.textContent='Reading '+tf+'…';
     const result=await inspect(file,tf,key);
     if(key!==run)return;
-    el('summary'+tf).textContent=result.market+' · '+result.bias+' · '+result.detail+' · '+result.count+' bars';
+    el('summary'+tf).textContent=result.bias.toLowerCase()+' • '+(result.evidence.join(' • ') || 'No clear FVG, IFVG or CHoCH');
     if(results.length&&result.market!==results[0].market)throw Error('Charts are from different markets. Use one symbol.');
     results.push(result);
    }
-   const dirs=new Set(results.map(r=>r.bias));
-   summary.textContent=results[0].market+' · '+(dirs.has('NEUTRAL')?'Unclear direction':dirs.size===1?'Directions agree':'Mixed directions')+
-    '. Photo context only. Capture times are unverified. No chip ran here.';
+   summary.textContent=results[0].market+' · '+summarizeReview(results)+' Screenshot context only; capture times are unverified. No Brain Chip ran here.';
    snapshot=input('M5').files[0];el('multiOpen').hidden=!snapshot;
   }catch(e){if(key===run)summary.textContent='WAIT · '+e.message;}
   finally{lock(false)}
