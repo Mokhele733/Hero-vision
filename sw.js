@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hero-vision-v10-11-locked-phone-fit';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png', './apple-touch-icon.png', './vision-chip.mjs', './screenshot-research.mjs'];
+const CACHE_NAME = 'hero-vision-v11-gold-phone-multi-20261218';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png', './apple-touch-icon.png', './vision-chip.mjs', './screenshot-research.mjs', './gold-scan.mjs', './gold-contract.mjs', './gold-checks.mjs', './multi-chart-review.mjs'];
 
 self.addEventListener('install', (e) => {
   // cache:'reload' bypasses the browser/GitHub Pages HTTP cache so a stale index.html is never re-stored
@@ -8,7 +8,7 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("hero-vision-") && k !== CACHE_NAME).map((k) => caches.delete(k)))));
   self.clients.claim();
 });
 

@@ -2,7 +2,7 @@
 <html lang="en" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hero Vision" />
@@ -554,11 +554,6 @@
       background: #10b981; box-shadow: 0 0 12px rgba(16, 185, 129, 0.85);
     }
     .chip-status { font-size: 11px; line-height: 1.4; color: var(--mut); }
-    .chip-mode-note { margin: 0; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); color: var(--fg); font-size: 12px; line-height: 1.45; }
-    #chipSetupPanel { border-top: 1px solid var(--line); padding-top: 10px; }
-    #chipSetupPanel p { margin: 0 0 6px; }
-    #chipSetupPanel .mini-btn { min-height: 44px; white-space: normal; text-align: left; }
-    #chipSetupResult:not(:empty) { display: block; margin-top: 8px; }
     .chip-status:empty { display: none; }
     .chip-status.ok { color: var(--fg); }
     .chip-status.err { color: #f43f5e; font-weight: 700; }
@@ -610,72 +605,24 @@
       font-size: 12px; font-family: inherit;
     }
     .edge-key-note { font-size: 10.5px; color: var(--mut); line-height: 1.35; }
-
-    /* Use the compact proportions of the supplied index on iPhone.
-       Keep safe areas and the scan-result scroll offset without locking zoom. */
-    @media (max-width: 600px) and (orientation: portrait) {
-      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-      .container {
-        width: 100%; min-width: 0;
-        padding-left: max(16px, env(safe-area-inset-left));
-        padding-right: max(16px, env(safe-area-inset-right));
-      }
-      .container > * { min-width: 0; max-width: 100%; }
-      .topbar {
-        padding-left: max(16px, env(safe-area-inset-left));
-        padding-right: max(16px, env(safe-area-inset-right));
-      }
-      .topbar .gear-btn { flex: 0 0 40px; }
-      #resultCard { scroll-margin-top: calc(69px + env(safe-area-inset-top)); }
-      .result-header > :first-child { min-width: 0; }
-      .result-header > :last-child { flex: 0 0 auto; }
-      .result-header .bias-badge { max-width: 100%; overflow-wrap: anywhere; }
-      #structureSummary, #priceNote, .copy-value { overflow-wrap: anywhere; }
-      .canvas-wrapper { min-width: 0; }
-      #overlayCanvas { max-width: 100%; }
-      .overlay-toolbar .toolbar-btns { flex-wrap: wrap; }
-      .pairs { grid-template-columns: repeat(4,minmax(0,1fr)); }
-    }
-    @media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
-      .container, .topbar {
-        padding-left: max(16px, env(safe-area-inset-left));
-        padding-right: max(16px, env(safe-area-inset-right));
-      }
-      #resultCard { scroll-margin-top: calc(69px + env(safe-area-inset-top)); }
-    }
-    /* Large, nearly edge-to-edge phone layout at normal browser scale. */
-    @media (max-width: 600px) and (orientation: portrait) {
-      html { overflow-x: clip; }
-      body { width: 100%; overflow-wrap: break-word; touch-action: pan-y; }
-      .topbar {
-        padding-top: calc(3px + env(safe-area-inset-top));
-        padding-bottom: 4px;
-        padding-left: max(12px, env(safe-area-inset-left));
-        padding-right: max(12px, env(safe-area-inset-right));
-        gap: 8px;
-      }
-      .brand { min-width: 0; font-size: clamp(15px, 4.8vw, 19px); }
-      .topbar .gear-btn { width: 44px; height: 44px; flex-basis: 44px; }
-      .container {
-        padding-top: 10px;
-        padding-left: max(6px, env(safe-area-inset-left));
-        padding-right: max(6px, env(safe-area-inset-right));
-        gap: 12px;
-      }
-      .stage { height: clamp(204px, 60vw, 264px); }
-      .bay-footer { padding: 10px 11px 11px; gap: 7px; }
-      .bay-footer .btn-primary { min-height: 44px; padding: 11px 8px; font-size: 14.5px; white-space: normal; }
-      .chip-quickbar { padding: 8px 10px; gap: 9px; }
-      .chip-mini-orb { width: 32px; height: 32px; }
-      .chip-title { font-size: 14px; }
-      .chip-sub { font-size: 11px; }
-      #resultCard { padding: 11px; gap: 11px; scroll-margin-top: calc(60px + env(safe-area-inset-top)); }
-      #resultCard .smc-title { font-size: 14px; }
-      #structureSummary { font-size: 13.5px !important; line-height: 1.32; }
-      .confidence-val { font-size: 22px; }
-      .confidence-lbl { font-size: 10px; }
-      .canvas-wrapper { border-radius: 12px; }
-    }
+    #resultCard{scroll-margin-top:72px}
+    #goldPanel[hidden],#multiOpen[hidden],#goldValues[hidden]{display:none!important}
+    #goldPanel{border:1px solid var(--line);border-radius:14px;display:grid;gap:8px;padding:13px;min-width:0;background:var(--bg)}
+    #goldPanel .gold-head,#multiDialog .gold-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;font-weight:800}
+    #goldState{border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--fg)}
+    #goldPanel[data-ran=yes] #goldState{background:var(--acc);color:var(--on)}
+    #goldNote,#goldValues,#multiSummary,#multiDialog label small{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+    #goldPanel small,#multiDialog p,#multiDialog small{line-height:1.45;font-size:11px;color:var(--mut)}
+    #goldPanel details{font-size:11px;line-height:1.55;color:var(--mut)}
+    #goldPanel summary{font-weight:700;color:var(--fg);cursor:pointer}
+    #multiBtn{position:absolute;z-index:5;bottom:10px;left:12px;min-height:36px;border-radius:20px;backdrop-filter:blur(8px);background:var(--bg);border:1px solid var(--line);padding:6px 12px;color:var(--fg);font-size:11px;font-weight:700;cursor:pointer}
+    #multiDialog{margin:auto;width:min(92vw,420px);max-height:87vh;overflow:auto;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:20px;padding:18px}
+    #multiDialog::backdrop{background:rgba(0,0,0,.72)}
+    #multiDialog label{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line);font-size:12px;font-weight:700}
+    #multiDialog input{display:block;width:100%;min-width:0;color:var(--fg);font-size:12px}
+    #multiDialog input::file-selector-button{border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:8px 12px;border-radius:9px}
+    #multiDialog p,#multiSummary{margin:12px 0}
+    #multiClose{min-height:36px}
   </style>
 </head>
 <body>
@@ -750,7 +697,6 @@
     <div id="chipSection">
       <div class="drawer-section-label">Brain Chip (.json)</div>
       <div class="control-group chip-card">
-        <p class="chip-mode-note" id="chipModeNote">Screenshot scans use Hero Vision’s built-in SMC score.</p>
         <div class="chip-kv"><span>Chip</span><strong id="chipInfoId">None loaded</strong></div>
         <div class="chip-kv"><span>Strategy</span><strong id="chipInfoStrategy">—</strong></div>
         <div class="chip-kv"><span>Trained on</span><strong id="chipInfoDatasets">—</strong></div>
@@ -765,11 +711,9 @@
         </div>
         <div class="chip-status" id="chipStatusMsg" role="status" aria-live="polite"></div>
         <div id="chipSetupPanel" hidden>
-          <p><strong>Closed-candle chip scoring</strong></p>
-          <p class="chip-status">Import a setup JSON for the same market and timeframe, or try the built-in example. The example is synthetic and does not test trading performance.</p>
+          <p class="chip-status">Import a closed-candle setup exported by Hero Trading Bot for scoring.</p>
           <div class="chip-actions">
             <button type="button" class="mini-btn" id="chipSetupImportBtn">Import closed-candle setup</button>
-            <button type="button" class="mini-btn" id="chipPracticeBtn">Run practice setup</button>
             <input type="file" id="chipSetupFile" accept=".json,application/json" hidden />
           </div>
           <output class="chip-status" id="chipSetupResult" aria-live="polite"></output>
@@ -876,6 +820,7 @@
         <div class="hud tl">Vision core<b id="sphereStatusText">Armed // Idle</b></div>
         <div class="hud tr">Engine<b id="engineModeHud">OCR + SMC</b></div>
         <div class="hud br">v7 Ultra</div>
+        <button id="multiBtn" type="button" aria-haspopup="dialog">Multi-Chart</button>
       </div>
       <input type="file" id="fileInput" accept="image/*" hidden />
       <div class="bay-footer">
@@ -895,7 +840,7 @@
 
     <!-- Analysis Result & Auto-OCR Ticket Card -->
     <section class="result-card" id="resultCard">
-      <div class="smc-title">SMC Structure Overlay</div>
+      <div class="smc-title" id="goldHeading">SMC Structure Overlay</div>
       <div class="result-header">
         <div>
           <div class="badge-row">
@@ -911,8 +856,22 @@
         </div>
       </div>
 
+      <section id="goldPanel" hidden aria-label="Gold Brain Chip" data-ran="no">
+        <div class="gold-head"><span>Gold Brain Chip · M5</span><strong id="goldState">WAIT</strong></div>
+        <div id="goldNote" role="status"></div>
+        <div id="goldValues" hidden></div>
+        <input id="goldFile" type="file" accept=".json,application/json" hidden>
+        <button class="btn-secondary" type="button" id="goldAttach">Attach candle JSON from Files</button>
+        <details><summary>Which file matches?</summary>
+          Use Save candles in the private Gold M5 replay. Select the 240-bar JSON at the pictured close, not a practice setup or chip.
+          The matching XAUUSD M5 chart needs its next candle, a price scale and two UTC time labels with a date.
+          Only reviewed October–December 2026 setups can be verified. Other dates stay on WAIT.
+        </details>
+        <small>Research only. PASS accepts the setup. SKIP filters it out. Neither changes Photo SMC levels or authorizes a trade.</small>
+      </section>
       <div class="canvas-wrapper"><canvas id="overlayCanvas"></canvas></div>
       <small id="priceNote"></small>
+
       <div class="overlay-toolbar">
         <span id="candleCountLabel">0 bars</span>
         <div class="toolbar-btns">
@@ -1011,6 +970,16 @@
       <div class="pairs" id="symbolPairs"><span>XAUUSD</span><span>XAGUSD</span><span>BTCUSD</span><span>NAS100</span><span>US30</span><span>EURUSD</span><span>USDJPY</span><span>GBPUSD</span><span>V75</span><span>V100</span><span>BOOM1000</span><span>CRASH1000</span></div>
     </section>
   </main>
+  <dialog id="multiDialog" aria-labelledby="multiTitle">
+    <div class="gold-head"><strong id="multiTitle">Multi-Chart · Photo SMC</strong><button type="button" id="multiClose" class="mini-btn">Close</button></div>
+    <p>Compare the same market at the same time. H1 and M15 provide visual context only. Neither enters the Gold chip.</p>
+    <label>H1 · Context<input type="file" accept="image/*" id="multiH1"><small id="summaryH1">No image</small></label>
+    <label>M15 · Setup<input type="file" accept="image/*" id="multiM15"><small id="summaryM15">No image</small></label>
+    <label>M5 · Optional detail<input type="file" accept="image/*" id="multiM5"><small id="summaryM5">No image</small></label>
+    <button type="button" id="multiRun" class="btn-primary">Review charts</button>
+    <div id="multiSummary" role="status">Select H1 and M15 from the same market. M5 is optional.</div>
+    <button type="button" id="multiOpen" class="btn-secondary" hidden>Open M5 in normal scan</button>
+  </dialog>
 
   <script>
     if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
@@ -1537,7 +1506,7 @@
       $('moreBtn').textContent = showAll ? 'Show fewer' : `Show all ${items.length}`;
       $('historyList').innerHTML = items.slice(0, showAll ? items.length : 8).map((it) => `
         <div class="h-row">
-          <div><strong>${it.structure}</strong><small>${it.bias} · ${it.confidence}/100 · ${it.date || ''} ${it.time}</small><small>${it.levels || ''}</small></div>
+          <div><strong>${it.structure}</strong><small>${it.bias} · ${it.confidence}% · ${it.date || ''} ${it.time}</small><small>${it.levels || ''}</small></div>
           <div style="display:flex">${['win', 'loss'].map((r) => `<button class="mark ${r}${it.result === r ? ' on' : ''}" data-id="${it.id}" data-r="${r}" aria-label="Mark ${r}" aria-pressed="${it.result === r}">${r === 'win' ? '✓' : '✕'}</button>`).join('')}</div>
         </div>`).join('') || '<small style="color:var(--mut)">Scan a chart, then tap ✓ or ✕ once the trade closes.</small>';
     }
@@ -1715,29 +1684,124 @@
         const tfMatch = hdrText.match(/\b(M1|M5|M15|M30|H1|H4|D1)\b/);
         if (tfMatch) detectedTf = tfMatch[1];
 
-        return { axisModel, live, detectedSymbol, detectedTf, origHeight: h, ocrRescued: false };
+        return { axisModel, live, detectedSymbol, detectedTf, goldHeader:hdrText, origHeight: h, ocrRescued: false };
       } catch (e) {
         return null;
       }
     }
 
+    // The result is local to one image and chip. Never feed it to sizing,
+    // history, spoken commentary, remote summaries or the Photo SMC score.
+    let goldRequest=0, imageRequest=0;
+    const goldEl=id=>document.getElementById(id);
+    function goldSelected() {
+      const c=activeBrainChip;
+      return c?.portable&&c.research_only&&c.chip_id==='HERO-GOLD-M5-FROZEN-RESEARCH-20261217'
+        &&c.payload_sha256==='a72d070e035a3e6d0c93201e3347c401007f57ece9a1e8dd00831ce9a18ed2b9';
+    }
+    function goldStatus(message, result) {
+      const block=goldEl('goldPanel'),state=goldEl('goldState');
+      block.dataset.ran=result?'yes':'no';
+      state.textContent=result?result.decision.toUpperCase():'WAIT';
+      goldEl('goldNote').textContent=(result?'Ran · ':'Did not run · ')+message;
+      delete block.dataset.score;
+      goldEl('goldValues').hidden=!result;
+      goldEl('goldValues').textContent='';
+      if(result) {
+        block.dataset.score=String(result.score);
+        goldEl('goldValues').textContent='Model logit '+result.logit.toFixed(6)+'  /  Cutoff '+result.cutoff.toFixed(6)
+          +' · Max chart error '+result.error.toFixed(2)+' px';
+      }
+    }
+    function resetGold() {
+      ++goldRequest;
+      const on=!!goldSelected(),a=lastScanState;
+      goldEl('goldPanel').hidden=!on||!a;
+      goldEl('goldFile').value='';
+      goldEl('goldAttach').disabled=false;
+      goldEl('goldHeading').textContent=on?'Photo SMC · Screenshot only':'SMC Structure Overlay';
+      goldEl('ticketBox').querySelector('.ticket-title').textContent=on?'Photo SMC · Illustrative levels':'Ready-to-Copy Trade Levels';
+      if(on&&a)goldEl('confidenceLbl').textContent='Photo SMC';
+      if(on&&a?.ocrData?.detectedTf!=='M5')goldEl('goldAttach').disabled=true;
+      const o=a?.ocrData;
+      let reason='Screenshot alone lacks the verified 240 closed bars. Attach the matching candle file.';
+      if(a?.goldSample)reason='Sample charts cannot verify a closed setup.';
+      else if(o?.detectedSymbol==='XAUUSD'&&['H1','M15'].includes(o.detectedTf))reason=o.detectedTf+' is context only. No verified Gold model for this timeframe. M5 weights are never reused.';
+      else if(o?.detectedSymbol!=='XAUUSD'||o?.detectedTf!=='M5')reason='Need a clear XAUUSD M5 header. Check the symbol, timeframe and OCR availability.';
+      else if(!o.axisModel)reason='The price axis could not be read. Include three clear labels.';
+      else if(a.bars.length<21||a.direction==='NEUTRAL')reason='Need 21 clear candles and a Photo SMC direction.';
+      goldStatus(reason);
+    }
+    goldEl('goldAttach').onclick=()=>goldEl('goldFile').click();
+    goldEl('goldFile').onchange=async event=>{
+      const file=event.target.files[0],a=lastScanState,c=activeBrainChip;
+      event.target.value='';
+      if(!file||!a||!goldSelected()||scanning)return;
+      const key=++goldRequest, current=()=>key===goldRequest&&a===lastScanState&&c===activeBrainChip&&!scanning;
+      goldStatus('Checking candle file and chart alignment…');
+      goldEl('goldAttach').disabled=true;
+      try{
+        if(file.size>65536)throw Error('Choose a closed-candle JSON under 64 KiB.');
+        let d;
+        try{ d=JSON.parse((await readFileAsText(file)).replace(/^\uFEFF/,'')); }
+        catch{ throw Error('Choose a readable closed-candle JSON from Files.'); }
+        if(!current())return;
+        const api=await import('./gold-scan.mjs');
+        if(!current())return;
+        let timer;
+        try{
+          const worker=await Promise.race([getOcrWorker(),new Promise(resolve=>setTimeout(()=>resolve(null),3500))]);
+          if(!current())return;
+          const r=await Promise.race([api.review(c,a,d,worker,current),new Promise((_,fail)=>{
+            timer=setTimeout(()=>fail(Error('Time check timed out. Retry with clearer labels.')),12000);
+          })]);
+          if(current())goldStatus('240 Deriv-Demo candles · XAUUSD M5 · '+r.time.replace('T',' ').replace('Z',' UTC')+
+            ' · '+(r.decision==='pass'?'Setup accepted':'Setup filtered out')+'.',r);
+        }finally{clearTimeout(timer)}
+      }catch(err){
+        if(current())goldStatus(String(err.message||'Unable to verify this pair.').slice(0,175));
+      }finally{
+        if(current()){++goldRequest;goldEl('goldAttach').disabled=false;}
+      }
+    };
+
+    let multiReady;
+    goldEl('multiBtn').onclick=async()=>{
+      const dlg=goldEl('multiDialog');
+      if(!dlg.open)dlg.showModal();
+      goldEl('multiClose').onclick=()=>dlg.close();
+      try{
+        multiReady??=import('./multi-chart-review.mjs').then(api=>api.bindReview({
+          analyze:analyzeChartImage,ocr:extractOcrAxisData,openSingle:startPhoneImage,
+          busy:()=>scanning||goldEl('goldNote').textContent.includes('Checking candle file')
+        }));
+        await multiReady;
+      }catch{multiReady=null;goldEl('multiSummary').textContent='Review unavailable. Reload the app and try again.';}
+    };
     const fileInput = document.getElementById('fileInput');
     document.getElementById('uploadBtn').onclick = () => { primeSpeechEngine(); fileInput.click(); };
     fileInput.onchange = (e) => {
       const file = e.target.files[0];
-      if (!file) return;
+      fileInput.value = '';
+      if(file)startPhoneImage(file);
+    };
+    function startPhoneImage(file){
+      if(scanning)return;
+      const serial=++imageRequest;
+      lastScanState=null; resetGold();
+      goldEl('resultCard').classList.remove('visible');
       primeSpeechEngine();
       const img = new Image();
-      img.onload = () => { URL.revokeObjectURL(img.src); executeVisionScan(img); };
+      img.onload = () => { URL.revokeObjectURL(img.src); if(serial===imageRequest)executeVisionScan(img); };
       img.onerror = () => {
+        if(serial!==imageRequest){URL.revokeObjectURL(img.src);return}
         URL.revokeObjectURL(img.src);
         document.getElementById('sphereStatusText').textContent = 'Could not open image. Try an MT5 PNG or JPEG.';
         document.getElementById('resultCard').classList.remove('visible');
         lastScanState = null;
       };
       img.src = URL.createObjectURL(file);
-      fileInput.value = '';
-    };
+    }
 
     /* Sample SMC + OCR Test Button (Now inside Settings Drawer) */
     document.getElementById('sampleBtn').onclick = () => {
@@ -1786,6 +1850,8 @@
     async function executeVisionScan(img, isSample) {
       if (scanning) return;
       scanning = true;
+      ++imageRequest;lastScanState=null;resetGold();
+      goldEl('resultCard').classList.remove('visible');
       const status = document.getElementById('sphereStatusText');
       try {
         status.textContent = 'Scanning Axis + SMC...';
@@ -1804,13 +1870,18 @@
       lightPair('');
       const a = analyzeChartImage(sourceImage);
       const k = sourceImage.height / a.offCanvas.height;
-      // The live quote is only a readout, never the earlier candle's close.
-      const ocr = await extractOcrAxisData(sourceImage, (a.rightmostClosePx ?? a.lastClosePx) * k);
+      const ocr = await extractOcrAxisData(sourceImage, a.lastClosePx * k);
+      if (ocr && ocr.live && a.bars.length) {
+        const { minPx, maxPx } = a.bars[0];
+        a.lastClosePx = ocr.live.y / k;
+        a.lastClosePct = ((maxPx - a.lastClosePx) / Math.max(10, maxPx - minPx)) * 100;
+      }
       a.ocrData = ocr; lastScanState = a; showOverlay = true;
+      a.goldSource=sourceImage;a.goldSample=!!isSample;resetGold();
       document.getElementById('toggleOverlayBtn').textContent = 'Hide X-Ray';
       const sym = (ocr && ocr.detectedSymbol) || '';
       lightPair(sym);
-      document.getElementById('tfBadge').textContent = (ocr && ocr.detectedTf) || 'TF unread';
+      document.getElementById('tfBadge').textContent = (ocr && ocr.detectedTf) || 'SMC';
       applyRefinedLevels(a);
       updateResultsUI(a);
       document.getElementById('sphereStatusText').textContent = 'Scan Complete';
@@ -1819,7 +1890,7 @@
       document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
       triggerEdgeSummary(a, true);
       const cp = a.computedPrices;
-      if (!isSample && !a.photoReadIssue) saveHistory({
+      if (!isSample && a.bars.length >= 8) saveHistory({
         bias: a.bias, structure: `${sym || 'Unknown pair'} • ${a.structureLabel}`, confidence: a.confidence,
         date: new Date().toLocaleDateString([], { day: 'numeric', month: 'short' }),
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -1846,11 +1917,11 @@
       const lastClose = res.lastClosePct;
 
       let entry = lastClose;
-      let entryTag = 'Earlier Candle Close';
+      let entryTag = 'Market Close';
 
       if (activeEntryMode === 'market') {
         entry = lastClose;
-        entryTag = 'Earlier Candle Close';
+        entryTag = 'Market Execution';
       } else if (activeEntryMode === 'ob' && ob) {
         entry = ob.mid;
         entryTag = 'OB 50% Mean';
@@ -1858,7 +1929,7 @@
         entry = (fvg.top + fvg.bottom) / 2;
         entryTag = 'FVG 50% CE';
       } else {
-        entryTag = 'Earlier Candle Close';
+        entryTag = 'Live Price';
       }
 
       const win = res.bars.slice(-10);
@@ -2042,19 +2113,18 @@
 
     // Scores the scan and refreshes the badge + confidence readout. Idempotent: also restores heuristic mode when no chip is loaded.
     function evaluateBrainChip(a) {
-      a.chipEval = !a.photoReadIssue && activeBrainChip && !activeBrainChip.portable ? scoreScanWithBrainChip(a, activeBrainChip) : null;
+      a.chipEval = activeBrainChip && !activeBrainChip.portable ? scoreScanWithBrainChip(a, activeBrainChip) : null;
       const ce = a.chipEval;
       const badge = document.getElementById('chipGradeBadge');
       const txt = document.getElementById('confidenceText'), lbl = document.getElementById('confidenceLbl');
       if (ce) {
         badge.hidden = false; badge.textContent = ce.grade; badge.className = `grade-badge ${ce.gradeClass}`;
-        txt.textContent = `${ce.probPct}%`; txt.title = `Heuristic SMC points: ${a.confidence}/100`;
+        txt.textContent = `${ce.probPct}%`; txt.title = `Heuristic SMC score: ${a.confidence}%`;
         lbl.textContent = 'Chip Win Prob';
       } else {
         badge.hidden = true; badge.textContent = ''; badge.className = 'grade-badge';
-        txt.textContent = a.photoReadIssue ? '—' : `${a.confidence}/100`;
-        txt.title = 'Screenshot setup points, not chart accuracy or win probability.';
-        lbl.textContent = a.photoReadIssue ? 'Read incomplete' : 'SMC points';
+        txt.textContent = `${a.confidence}%`; txt.title = '';
+        lbl.textContent = goldSelected()?'Photo SMC':'SMC Score';
       }
     }
 
@@ -2066,7 +2136,7 @@
         : ce.approved ? `<strong>APPROVED</strong> (${ce.grade})` : '<strong>FILTERED (LOW EDGE)</strong>';
       return {
         title: `Brain Chip ML Filter (${escHtml(ce.chipId)})`,
-        desc: `Standardized the 5 chip inputs: Body Ratio <strong>${f.body_ratio.toFixed(2)}</strong>, Sweep <strong>${f.sweep_occurred ? 'Yes' : 'No'}</strong>, R:R <strong>${f.rr_ratio.toFixed(2)}</strong>, BOS Displacement <strong>${f.bos_displacement_atr.toFixed(2)}x ATR</strong>, Session <strong>${sess}</strong>. Predicted win probability <strong>${ce.probPct}%</strong> vs <strong>${ce.thresholdPct}%</strong> threshold: ${verdict}. Heuristic SMC points: ${a.confidence}/100.`
+        desc: `Standardized the 5 chip inputs: Body Ratio <strong>${f.body_ratio.toFixed(2)}</strong>, Sweep <strong>${f.sweep_occurred ? 'Yes' : 'No'}</strong>, R:R <strong>${f.rr_ratio.toFixed(2)}</strong>, BOS Displacement <strong>${f.bos_displacement_atr.toFixed(2)}x ATR</strong>, Session <strong>${sess}</strong>. Predicted win probability <strong>${ce.probPct}%</strong> vs <strong>${ce.thresholdPct}%</strong> threshold: ${verdict}. Heuristic SMC score: ${a.confidence}%.`
       };
     }
 
@@ -2078,6 +2148,7 @@
     }
 
     function renderChipUI() {
+      resetGold();
       const c = activeBrainChip;
       const $ = (id) => document.getElementById(id);
       const num = (v) => (v !== undefined && v !== null && Number.isFinite(Number(v)) ? Number(v) : null);
@@ -2087,10 +2158,7 @@
       $('chipQuickBar').classList.toggle('active', !!c);
       $('chipQuickLabel').textContent = c ? c.chip_id : 'No Brain Chip Connected';
       $('chipQuickLabel').title = c ? c.chip_id : '';
-      $('chipModeNote').textContent = portable
-        ? 'Your portable chip scores matching closed-candle setups here. Normal screenshot scans use built-in SMC, not this chip.'
-        : c ? 'This chip can score normal screenshot scans.' : 'Screenshot scans use Hero Vision’s built-in SMC score.';
-      $('chipQuickSub').textContent = portable ? `${c.research_only ? 'Research · ' : ''}Closed candles · ${scope}`
+      $('chipQuickSub').textContent = portable ? `${c.research_only ? 'Research only' : 'Closed-candle scoring'} · ${scope}`
         : c ? `${c.historical_files_trained} datasets · Screenshot scoring` : 'Tap here to import a .json Brain Chip';
       const dot = $('chipStatusDot');
       if (dot) {
@@ -2320,32 +2388,13 @@
         try {
           setup = JSON.parse((await readFileAsText(file)).replace(/^\uFEFF/, ''));
         } catch (_) {
-          throw new Error('Select a valid closed-candle setup JSON, not a Brain Chip file or screenshot.');
+          throw new Error('Select a valid closed-candle setup JSON exported by Hero Trading Bot.');
         }
         const { scoreSetup } = await import('./vision-chip.mjs');
         const result = scoreSetup(chip, setup);
         if (chip === activeBrainChip && request === setupRequest) {
           const use = chip.research_only ? 'Research only · ' : '';
           showSetupResult(`${use}${(result.score * 100).toFixed(2)}% · ${result.decision}`, result);
-        }
-      } catch (e) {
-        if (chip === activeBrainChip && request === setupRequest) showSetupResult(e.message);
-      }
-    }
-
-    async function runChipPractice() {
-      const chip = activeBrainChip;
-      if (!chip?.portable) return;
-      const request = ++setupRequest;
-      try {
-        const { scoreSetup } = await import('./vision-chip.mjs');
-        const { market, timeframe } = chip.supported_setups[0];
-        const setup = { strategy_id: chip.strategy_id, market, timeframe, inputs: {
-          body_ratio: 0.7, sweep_occurred: 1, rr_ratio: 2.0, bos_displacement_atr: 1.1, session_id: 1
-        }};
-        const result = scoreSetup(chip, setup);
-        if (chip === activeBrainChip && request === setupRequest) {
-          showSetupResult(`Practice only · ${market} ${timeframe} · ${(result.score * 100).toFixed(2)}% · ${result.decision}`, result);
         }
       } catch (e) {
         if (chip === activeBrainChip && request === setupRequest) showSetupResult(e.message);
@@ -2396,7 +2445,6 @@
       initScreenshotResearch();
       const setupInput = document.getElementById('chipSetupFile');
       document.getElementById('chipSetupImportBtn').onclick = () => setupInput.click();
-      document.getElementById('chipPracticeBtn').onclick = runChipPractice;
       setupInput.onchange = () => {
         const file = setupInput.files?.[0];
         setupInput.value = '';
@@ -2470,7 +2518,6 @@
     function renderScanSteps(a) {
       const list = document.getElementById('stepsList');
       if (!list || !a) return;
-      if (a.photoReadIssue) { list.textContent = a.photoReadIssue; return; }
       const o = a.ocrData || {};
       const m = o.axisModel;
       const sym = o.detectedSymbol;
@@ -2491,8 +2538,8 @@
       const s2 = `Mapped the visible dealing range and <strong>50% Equilibrium</strong> (${a.zoneLabel}), scanning swing highs/lows for liquidity: <strong>${a.sweepLabel}</strong>.`;
 
       const s3 = neutral
-        ? `Recent impulse displacement did not confirm a clean shift (<strong>${a.structureLabel}</strong>), so Hero Vision is holding a <strong>NEUTRAL</strong> bias (${a.confidence}/100 SMC points).`
-        : `Evaluated recent impulse displacement against ATR to confirm <strong>${a.structureLabel}</strong>, establishing a <strong>${a.direction}</strong> bias (${a.confidence}/100 SMC points).`;
+        ? `Recent impulse displacement did not confirm a clean shift (<strong>${a.structureLabel}</strong>), so Hero Vision is holding a <strong>NEUTRAL</strong> bias (${a.confidence}% SMC score).`
+        : `Evaluated recent impulse displacement against ATR to confirm <strong>${a.structureLabel}</strong>, establishing a <strong>${a.direction}</strong> bias (${a.confidence}% SMC score).`;
 
       const slDirNote = bull
         ? 'below the protected swing low + 0.35x ATR buffer'
@@ -2524,28 +2571,16 @@
       `).join('');
     }
 
-    function screenReadIssue(a) {
-      const o = a.ocrData;
-      if (a.bars.length < Math.max(8, 2 * Number(fractalRange.value) + 4)) return 'Not enough readable earlier candles. Try a wider MT5 chart screenshot.';
-      if (!o?.detectedSymbol || !o?.detectedTf) return 'Symbol or timeframe unreadable. Include the full MT5 chart header.';
-      const ax = o.axisModel;
-      if (!ax || !Number.isFinite(ax.slope) || ax.slope >= 0 || !Number.isFinite(ax.intercept)) {
-        return 'Price scale unreadable. Include clear price labels on the right.';
-      }
-      if (a.newestCandleConflict) return 'The rightmost candle changes the setup and may still be forming. Wait for it to close, then rescan.';
-      return '';
-    }
-
     function recalculateTicket() {
       const a = lastScanState; if (!a) return;
-      a.photoReadIssue = screenReadIssue(a);
+      evaluateBrainChip(a);
       const o = a.ocrData, m = o && o.axisModel;
       a.computedPrices = null;
-      if (!a.photoReadIssue && a.levels) {
+      if (m && a.levels && a.bars.length) {
         const k = o.origHeight / a.offCanvas.height, { minPx, maxPx } = a.bars[0], span = Math.max(10, maxPx - minPx);
         const digits = SYMBOL_SPECS[o.detectedSymbol] ? SYMBOL_SPECS[o.detectedSymbol].digits : m.digits;
         const px = (pct) => m.slope * (maxPx - (pct / 100) * span) * k + m.intercept;
-        const rawEntry = px(a.levels.entry);
+        const rawEntry = o.live && a.levels.entry === a.lastClosePct ? o.live.price : px(a.levels.entry);
         const values = [rawEntry, px(a.levels.sl), px(a.levels.tp)];
         if (values.every((v) => Number.isFinite(v) && v > 0)) {
           const [entry, sl, tp] = values.map((v) => v.toFixed(digits));
@@ -2555,17 +2590,14 @@
       }
 
       const cp = a.computedPrices;
-      if (!a.photoReadIssue && a.levels && !cp) a.photoReadIssue = 'The calculated price levels did not pass the chart check.';
-      updateResultsUI(a);
-      evaluateBrainChip(a);
-      const noSetup = !a.levels || !!a.photoReadIssue;
+      const noSetup = !a.levels;
       const rr = parseFloat(rrSelect.value).toFixed(1);
       const sym = (o && o.detectedSymbol) || 'SETUP';
       const tf = (o && o.detectedTf) || 'SMC';
-      const unavailable = '—';
+      const unavailable = noSetup ? '—' : 'Axis N/A';
 
       document.getElementById('ticketEntryVal').textContent = cp ? cp.entry : unavailable;
-      document.getElementById('ticketEntrySub').textContent = a.photoReadIssue ? 'Chart read incomplete' : a.entryTag || 'Auto POI';
+      document.getElementById('ticketEntrySub').textContent = a.entryTag || 'Auto POI';
 
       document.getElementById('ticketSlVal').textContent = cp ? cp.sl : unavailable;
       document.getElementById('ticketSlSub').textContent = noSetup
@@ -2579,7 +2611,11 @@
         ? { entry: cp.entry, sl: cp.sl, tp: cp.tp, all: `${sym} (${tf}) ${a.direction}\nEntry: ${cp.entry}\nSL: ${cp.sl}\nTP: ${cp.tp}` }
         : { entry: '', sl: '', tp: '', all: '' };
 
-      const note = a.photoReadIssue || 'Photo estimate. The rightmost detected candle is excluded because its close can’t be verified. Check levels in MT5.';
+      const note = a.bars.length < 8
+        ? 'Not enough candles found. Use a full MT5 chart screenshot showing the candles and right-hand price scale.'
+        : !m
+          ? 'Price scale unreadable. Use an uncropped screenshot with at least three clear price labels on the right.'
+          : a.levels && !cp ? 'Numeric levels could not be verified for this screenshot.' : '';
       document.getElementById('priceNote').textContent = note;
 
       if (typeof refreshLocalEdgeSummaryIfFallback === 'function') refreshLocalEdgeSummaryIfFallback(a);
@@ -2690,29 +2726,15 @@
         const avgPol = bPx > 0 ? polaritySum / bPx : 0;
         raw.push({
           xCenter: Math.round((cl.x1 + cl.x2) / 2),
-          midPx: (highPx + lowPx) / 2,
+          midPx: (highPx + lowPx) / 2, goldUnclear:!bRows.length||maxW<3,
           highPx, lowPx, bodyTopPx, bodyBotPx,
           bullish: avgPol > 15 ? true : avgPol < -15 ? false : null
         });
       }
 
-      return analyzePhotoCandles(offCanvas, roi, raw, edge === null);
-    }
-
-    function analyzePhotoCandles(offCanvas, roi, raw, useOutlierFilter) {
-      const filter = (items) => useOutlierFilter ? rejectVerticalOutliers(items, offCanvas.height) : items;
-      const newest = raw.at(-1);
-      // Exclude before filtering and normalizing so the newest candle cannot move the scale or the earlier-candle filter.
-      const earlier = evaluateSmc(offCanvas, roi, buildBars(filter(raw.slice(0, -1))));
-      if (!newest) return earlier;
-      earlier.rightmostClosePx = newest.bullish === false ? newest.bodyBotPx : newest.bodyTopPx;
-      const withNewest = evaluateSmc(offCanvas, roi, buildBars(filter(raw)));
-      const eventKey = (ev) => ev ? [ev.type, ev.tag, ev.bar.xCenter, ev.refBar?.xCenter].join('/') : '';
-      earlier.newestCandleConflict = earlier.direction !== withNewest.direction
-        || eventKey(earlier.structureEvent) !== eventKey(withNewest.structureEvent)
-        || eventKey(earlier.sweepEvent) !== eventKey(withNewest.sweepEvent);
-      // The gap/structure check is not proof that the picture matches broker candle data.
-      return earlier;
+      const filteredRaw = edge === null ? rejectVerticalOutliers(raw, targetH) : raw;
+      const bars = buildBars(filteredRaw);
+      return evaluateSmc(offCanvas, roi, bars);
     }
 
     function rejectVerticalOutliers(raw, targetH) {
@@ -2749,7 +2771,7 @@
           bull = (bh + bl) / 2 >= prevM;
         }
         const closePx = bull ? c.bodyTopPx : c.bodyBotPx;
-        return { index: idx, xCenter: c.xCenter, highPx: c.highPx, lowPx: c.lowPx, closePx, high, low, open: bull ? bl : bh, close: bull ? bh : bl, bullish: bull, minPx, maxPx };
+        return { index: idx, xCenter: c.xCenter, goldOpenPx:bull?c.bodyBotPx:c.bodyTopPx, goldUnclear:c.bullish===null||c.goldUnclear, highPx: c.highPx, lowPx: c.lowPx, closePx, high, low, open: bull ? bl : bh, close: bull ? bh : bl, bullish: bull, minPx, maxPx };
       });
     }
 
@@ -2932,17 +2954,8 @@
     }
 
     function updateResultsUI(res) {
-      const b = document.getElementById('biasBadge');
-      b.textContent = res.photoReadIssue ? 'WAIT / RESCAN' : res.bias;
-      b.className = `bias-badge ${res.photoReadIssue ? 'bias-neutral' : res.biasClass}`;
-      if (res.photoReadIssue) {
-        document.getElementById('structureSummary').textContent = res.photoReadIssue;
-        document.getElementById('candleCountLabel').textContent = `${res.bars.length} bars found`;
-        for (const id of ['metricStructure', 'metricSweeps', 'metricFvg', 'metricZone']) document.getElementById(id).textContent = '—';
-        document.getElementById('checklistContainer').textContent = 'Chart checks did not pass.';
-        return;
-      }
-      document.getElementById('confidenceText').textContent = `${res.confidence}/100`;
+      const b = document.getElementById('biasBadge'); b.textContent = res.bias; b.className = `bias-badge ${res.biasClass}`;
+      document.getElementById('confidenceText').textContent = `${res.confidence}%`;
       document.getElementById('structureSummary').textContent = `${res.sweepLabel} • ${res.structureLabel}`;
       document.getElementById('candleCountLabel').textContent = `${res.bars.length} bars • ${res.zoneLabel}`;
       document.getElementById('metricStructure').textContent = res.structureLabel;
@@ -2955,15 +2968,10 @@
     function renderOverlayCanvas(res, enabled) {
       const c = document.getElementById('overlayCanvas'); c.width = res.offCanvas.width; c.height = res.offCanvas.height;
       const ctx = c.getContext('2d'); ctx.drawImage(res.offCanvas, 0, 0);
-      if (!enabled || res.photoReadIssue || !res.bars.length) return;
+      if (!enabled || !res.bars.length) return;
       const minPx = res.bars[0].minPx, maxPx = res.bars[0].maxPx, span = Math.max(10, maxPx - minPx);
       const toPx = (pct) => maxPx - (pct / 100) * span;
 
-      const labels = [];
-      const tag = (x, y, text, bg, border, fg, ax, ay, rank = 2) =>
-        labels.push({ x, y: y - 4, text, bg, border, fg, ax, ay, rank, size: 11, height: 17 });
-      const swing = (x, y, text, ax, ay) =>
-        labels.push({ x, y: y - 4, text, fg: '#E4E4E7', ax, ay, rank: 4, size: 10, height: 13 });
       const yEq = toPx(res.eqPct);
       if (detailMode === 'all') {
         ctx.fillStyle = 'rgba(244, 63, 94, 0.055)';
@@ -2974,18 +2982,18 @@
 
       ctx.save(); ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(res.roi.left + 4, yEq); ctx.lineTo(res.roi.right - 4, yEq); ctx.stroke(); ctx.restore();
-      tag(res.roi.left + 6, yEq - 3, '50% EQ', '#18181B', '#A1A1AA', '#E4E4E7', res.roi.left + 4, yEq, 3);
+      drawPillTag(ctx, res.roi.left + 6, yEq - 3, '50% EQ', '#18181B', '#A1A1AA', '#E4E4E7');
 
       if (detailMode === 'all') {
         res.swingsHigh.slice(-4).forEach((s) => {
           const sy = toPx(s.high);
           ctx.fillStyle = '#E4E4E7'; ctx.beginPath(); ctx.arc(s.xCenter, sy - 3, 2, 0, Math.PI * 2); ctx.fill();
-          swing(s.xCenter - 7, sy - 6, s.label, s.xCenter, sy - 3);
+          drawMiniText(ctx, s.xCenter - 7, sy - 6, s.label, '#A1A1AA');
         });
         res.swingsLow.slice(-4).forEach((s) => {
           const sy = toPx(s.low);
           ctx.fillStyle = '#E4E4E7'; ctx.beginPath(); ctx.arc(s.xCenter, sy + 3, 2, 0, Math.PI * 2); ctx.fill();
-          swing(s.xCenter - 7, sy + 13, s.label, s.xCenter, sy + 3);
+          drawMiniText(ctx, s.xCenter - 7, sy + 13, s.label, '#A1A1AA');
         });
       }
 
@@ -2993,7 +3001,7 @@
         const yP = toPx(res.eqPool.price);
         ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.moveTo(res.eqPool.bar1.xCenter, yP); ctx.lineTo(res.eqPool.bar2.xCenter + 14, yP); ctx.stroke(); ctx.restore();
-        tag(res.eqPool.bar2.xCenter - 10, yP - 5, res.eqPool.type, '#18181B', '#FBBF24', '#FDE68A', res.eqPool.bar2.xCenter, yP);
+        drawPillTag(ctx, res.eqPool.bar2.xCenter - 10, yP - 5, res.eqPool.type, '#18181B', '#FBBF24', '#FDE68A');
       }
 
       if (detailMode === 'all' && res.orderBlock) {
@@ -3004,7 +3012,7 @@
         ctx.fillStyle = obGrad; ctx.fillRect(res.orderBlock.bar.xCenter, y1, res.roi.right - res.orderBlock.bar.xCenter, hBox);
         ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)'; ctx.lineWidth = 1;
         ctx.strokeRect(res.orderBlock.bar.xCenter, y1, res.roi.right - res.orderBlock.bar.xCenter, hBox);
-        tag(res.orderBlock.bar.xCenter + 4, y1 - 3, 'OB', '#18181B', '#FBBF24', '#FDE68A', res.orderBlock.bar.xCenter, y1);
+        drawPillTag(ctx, res.orderBlock.bar.xCenter + 4, y1 - 3, 'OB', '#18181B', '#FBBF24', '#FDE68A');
       }
 
       if (detailMode === 'all' && res.fvgZone) {
@@ -3013,7 +3021,7 @@
         const fvgGrad = ctx.createLinearGradient(res.fvgZone.startBar.xCenter, y1, res.roi.right, y1);
         fvgGrad.addColorStop(0, 'rgba(56, 189, 248, 0.26)'); fvgGrad.addColorStop(1, 'rgba(56, 189, 248, 0.06)');
         ctx.fillStyle = fvgGrad; ctx.fillRect(res.fvgZone.startBar.xCenter, y1, res.roi.right - res.fvgZone.startBar.xCenter, hFvg);
-        tag(res.fvgZone.startBar.xCenter + 4, y2 + 13, 'FVG', '#09090B', '#38BDF8', '#BAE6FD', res.fvgZone.startBar.xCenter, y2);
+        drawPillTag(ctx, res.fvgZone.startBar.xCenter + 4, y2 + 13, 'FVG', '#09090B', '#38BDF8', '#BAE6FD');
       }
 
       if (res.sweepEvent) {
@@ -3021,7 +3029,7 @@
         ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.7;
         ctx.beginPath(); ctx.moveTo(res.sweepEvent.refBar.xCenter, y); ctx.lineTo(res.sweepEvent.bar.xCenter + 14, y); ctx.stroke(); ctx.restore();
         ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(res.sweepEvent.bar.xCenter, y, 3, 0, Math.PI * 2); ctx.fill();
-        tag(res.sweepEvent.bar.xCenter - 16, y + (res.sweepEvent.type === 'BULLISH_SSL' ? 16 : -7), 'SWEEP', '#09090B', '#F59E0B', '#FDE68A', res.sweepEvent.bar.xCenter, y, 1);
+        drawPillTag(ctx, res.sweepEvent.bar.xCenter - 16, y + (res.sweepEvent.type === 'BULLISH_SSL' ? 16 : -7), 'SWEEP', '#09090B', '#F59E0B', '#FDE68A');
       }
 
       if (res.structureEvent) {
@@ -3029,7 +3037,7 @@
         ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.0;
         ctx.beginPath(); ctx.moveTo(res.structureEvent.refBar.xCenter, y); ctx.lineTo(res.structureEvent.bar.xCenter + 16, y); ctx.stroke();
         ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(res.structureEvent.bar.xCenter, y, 3.2, 0, Math.PI * 2); ctx.fill();
-        tag(res.structureEvent.bar.xCenter - 12, y - 6, res.structureEvent.kind, '#FFFFFF', '#09090B', '#09090B', res.structureEvent.bar.xCenter, y, 1);
+        drawPillTag(ctx, res.structureEvent.bar.xCenter - 12, y - 6, res.structureEvent.kind, '#FFFFFF', '#09090B', '#09090B');
       }
 
       if (res.levels) {
@@ -3056,77 +3064,48 @@
 
         ctx.strokeStyle = '#F43F5E'; ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.moveTo(res.roi.left, ySl); ctx.lineTo(x2, ySl); ctx.stroke();
-        const cp = res.computedPrices;
-        const cx = (res.roi.left + res.roi.right) / 2;
-        const levels = [['ENTRY', res.levels.entry, yEn, '#18181B'], ['SL', res.levels.sl, ySl, '#9F1239'], ['TP', res.levels.tp, yTp, '#065F46']];
-        for (const [name, pct, y, bg] of levels) {
-          const actual = toPx(pct);
-          const arrow = actual < res.roi.top ? ' ↑' : actual > res.roi.bottom ? ' ↓' : '';
-          labels.push({ x: cx, y, ax: cx, ay: y, center: true, text: `${name}${cp ? ' ' + cp[name.toLowerCase()] : ''}${arrow}`,
-            bg, border: '#fff', fg: '#fff', rank: 0, size: 14, height: 22 });
-        }
+        drawLevelLabels(ctx, res);
       }
-      drawOverlayLabels(ctx, res.roi, labels);
     }
 
-    // Move only label boxes, never the chart lines, candle anchors, or prices.
-    function layoutOverlayLabels(ctx, roi, labels) {
-      const left = Math.max(4, roi.left + 4), right = Math.min(ctx.canvas.width - 4, roi.right - 4);
-      const top = Math.max(4, roi.top + 4), bottom = Math.min(ctx.canvas.height - 4, roi.bottom - 4);
-      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-      const placed = [];
-      for (const label of labels.slice().sort((a, b) => a.rank - b.rank || a.y - b.y)) {
-        const font = `700 ${label.size}px -apple-system, sans-serif`;
-        ctx.font = font;
-        const width = Math.min(right - left, Math.ceil(ctx.measureText(label.text).width + (label.bg ? 14 : 4)));
-        const height = label.height;
-        if (width < 12 || bottom - top < height) continue;
-        const idealX = label.center ? label.x - width / 2 : label.x;
-        const idealY = label.y - height / 2;
-        const step = height + 4;
-        const tries = label.rank === 4 ? [0, -1, 1] : [0, -1, 1, -2, 2, -3, 3, -4, 4];
-        const xs = label.rank === 4 ? [idealX] : [idealX, label.ax - width - 9, label.ax + 9, left, right - width];
-        let best = null;
-        for (const x0 of xs) for (const offset of tries) {
-          const x = clamp(x0, left, right - width), y = clamp(idealY + offset * step, top, bottom - height);
-          if (placed.some(p => x < p.x + p.w + 3 && x + width + 3 > p.x && y < p.y + p.h + 3 && y + height + 3 > p.y)) continue;
-          const cost = Math.abs(y - idealY) + .8 * Math.abs(x - idealX);
-          if (!best || cost < best.cost) best = { ...label, x, y, w: width, h: height, font, cost };
-        }
-        if (best) placed.push(best);
-      }
-      return placed;
+    function drawLevelLabels(ctx, res) {
+      const minPx = res.bars[0].minPx, maxPx = res.bars[0].maxPx, span = Math.max(10, maxPx - minPx), cp = res.computedPrices;
+      const list = [['TP', res.levels.tp, '#065F46'], ['ENTRY', res.levels.entry, '#18181B'], ['SL', res.levels.sl, '#9F1239']].map(([k, pct, bg]) => {
+        const y = maxPx - (pct / 100) * span;
+        const off = y < res.roi.top ? ' ↑' : y > res.roi.bottom ? ' ↓' : '';
+        return { bg, y: Math.max(res.roi.top, Math.min(res.roi.bottom, y)), text: `${k} ${cp ? cp[k.toLowerCase()] : ''}`.trim() + off };
+      }).sort((p, q) => p.y - q.y);
+      list.forEach((l, i) => { if (i) l.y = Math.max(l.y, list[i - 1].y + 24); });
+      const over = list[2].y - (ctx.canvas.height - 14);
+      if (over > 0) list.forEach((l) => { l.y -= over; });
+      ctx.font = '700 14px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      list.forEach((l) => {
+        const w = ctx.measureText(l.text).width + 20, x = ctx.canvas.width / 2;
+        ctx.fillStyle = l.bg; ctx.fillRect(x - w / 2, l.y - 11, w, 22);
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(x - w / 2, l.y - 11, w, 22);
+        ctx.fillStyle = '#fff'; ctx.fillText(l.text, x, l.y + 1);
+      });
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     }
 
-    function drawOverlayLabels(ctx, roi, labels) {
-      ctx.save();
-      const placed = layoutOverlayLabels(ctx, roi, labels);
-      ctx.setLineDash([]);
-      for (const p of placed) {
-        if (!p.bg || !Number.isFinite(p.ax) || !Number.isFinite(p.ay)) continue;
-        const x = Math.max(p.x, Math.min(p.x + p.w, p.ax));
-        const y = Math.max(p.y, Math.min(p.y + p.h, p.ay));
-        if (Math.hypot(x - p.ax, y - p.ay) < 5) continue;
-        ctx.globalAlpha = .7; ctx.strokeStyle = p.border; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(p.ax, p.ay); ctx.lineTo(x, y); ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      for (const p of placed) {
-        if (p.bg) {
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(p.x, p.y, p.w, p.h, 4);
-          else ctx.rect(p.x, p.y, p.w, p.h);
-          ctx.fillStyle = p.bg; ctx.fill();
-          ctx.strokeStyle = p.border; ctx.lineWidth = 1; ctx.stroke();
-        } else {
-          ctx.font = p.font; ctx.lineWidth = 2; ctx.strokeStyle = '#09090B';
-          ctx.strokeText(p.text, p.x + p.w / 2, p.y + p.h / 2, p.w - 2);
-        }
-        ctx.font = p.font; ctx.fillStyle = p.fg;
-        ctx.fillText(p.text, p.x + p.w / 2, p.y + p.h / 2, p.w - (p.bg ? 8 : 2));
-      }
-      ctx.restore();
+    function drawMiniText(ctx, x, y, text, color) {
+      ctx.font = '700 9px -apple-system, sans-serif';
+      ctx.fillStyle = color;
+      ctx.fillText(text, Math.max(6, x), Math.max(12, y));
+    }
+
+    function drawPillTag(ctx, x, y, text, bg, border, fg) {
+      ctx.font = '700 10px -apple-system, sans-serif';
+      const w = ctx.measureText(text).width + 11;
+      const sx = Math.max(6, Math.min(ctx.canvas.width - w - 6, x));
+      const sy = Math.max(16, Math.min(ctx.canvas.height - 6, y));
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(sx, sy - 11, w, 14, 4);
+      else ctx.rect(sx, sy - 11, w, 14);
+      ctx.fill();
+      ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = fg; ctx.fillText(text, sx + 5.5, sy - 1);
     }
 
     /* ---------- v10: AI Edge Summary, Voice Readout, 3D Sphere Q&A & OCR Auto-Rescue ---------- */
@@ -3451,7 +3430,6 @@
 
     function refreshLocalEdgeSummaryIfFallback(a) {
       if (!a || !edgeSummaryText || !edgeModeBadge) return;
-      if (a.photoReadIssue) { showIncompletePhoto(a); return; }
       if (edgeModeBadge.classList.contains('fallback')) {
         edgeSummaryText.textContent = buildLocalEdgeSummary(a);
       }
@@ -3521,15 +3499,8 @@
       return null;
     }
 
-    function showIncompletePhoto(a) {
-      edgeSummaryText.textContent = a.photoReadIssue;
-      edgeModeBadge.textContent = 'READ INCOMPLETE';
-      edgeModeBadge.classList.add('fallback');
-    }
-
     async function triggerEdgeSummary(a, shouldSpeak) {
       if (!a || !edgeSummaryText || !edgeModeBadge) return;
-      if (a.photoReadIssue) { showIncompletePhoto(a); return; }
       const fallback = buildLocalEdgeSummary(a);
       edgeSummaryText.textContent = fallback;
       edgeModeBadge.textContent = 'LOCAL FALLBACK';
@@ -3541,7 +3512,6 @@
         const ctxJson = JSON.stringify(buildScanContextJson(a));
         const sys = 'You are Hero Vision, a concise trading setup analyst. Write a 2-sentence brief under 35 words explaining why the setup has or lacks edge using ONLY the provided JSON. Never invent prices.';
         const aiText = await fetchAiText(sys, `Setup JSON: ${ctxJson}`, 1500, 90);
-        if (a !== lastScanState || a.photoReadIssue) return;
         if (aiText) {
           finalSummary = aiText.replace(/\s+/g, ' ').trim();
           edgeSummaryText.textContent = finalSummary;
@@ -3647,8 +3617,8 @@
         voiceQaTranscript.classList.add('visible');
         voiceQaTranscript.innerHTML = `<strong>You:</strong> ${escHtml(q)}`;
       }
-      let reply = lastScanState?.photoReadIssue || answerVoiceQuestionLocally(q, lastScanState);
-      if (lastScanState && !lastScanState.photoReadIssue && (getGroqKey() || getGeminiKey())) {
+      let reply = answerVoiceQuestionLocally(q, lastScanState);
+      if (lastScanState && (getGroqKey() || getGeminiKey())) {
         const ctxJson = JSON.stringify(buildScanContextJson(lastScanState));
         const sys = 'Answer in under 30 words using ONLY the provided scan JSON. Never invent prices not present in the context. If asked for 1-to-1 break-even, compute entry +/- |entry - sl| in the trade direction.';
         const aiReply = await fetchAiText(sys, `Scan JSON: ${ctxJson}\nQuestion: ${q}`, 1500, 80);
