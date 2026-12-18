@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hero-vision-v18-smc-confirmation-voice-20261218';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png', './apple-touch-icon.png', './vision-chip.mjs', './screenshot-research.mjs', './gold-scan.mjs', './gold-contract.mjs', './gold-checks.mjs', './multi-chart-review.mjs'];
+const CACHE_NAME = 'hero-vision-v19-ict-gold-m5-20261218';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png', './apple-touch-icon.png', './vision-chip.mjs', './screenshot-research.mjs', './gold-scan.mjs', './gold-contract.mjs', './gold-checks.mjs', './multi-chart-review.mjs', './ict-panel.mjs', './ict-rules.mjs'];
 
 self.addEventListener('install', (e) => {
   // cache:'reload' bypasses the browser/GitHub Pages HTTP cache so a stale index.html is never re-stored

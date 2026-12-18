@@ -711,6 +711,11 @@
     </div>
 
     <div id="chipSection">
+      <div class="drawer-section-label">ICT Gold M5 Chip</div>
+      <input type="file" accept=".json,application/json" id="ictFile" hidden>
+      <button type="button" class="mini-btn" id="ictImport" disabled>Import ICT Gold M5 (.json)</button>
+      <button type="button" class="mini-btn" id="ictRemove" hidden>Remove ICT chip</button>
+      <p class="chip-status" id="ictStatus" role="status">Loading ICT reader…</p>
       <div class="drawer-section-label">SMC Confirmation Chip</div>
       <input type="file" accept=".json,application/json" id="confirmFile" hidden>
       <button type="button" class="mini-btn" id="confirmImport">Import SMC Confirmation (.json)</button>
@@ -883,6 +888,17 @@
         <button type="button" class="mini-btn" id="confirmReplay">Read reason aloud</button>
         <small>Screenshot rule check only. It does not change the SMC score, drawings, or another chip.</small>
       </section>
+      <section id="ictPanel" class="history-card" aria-label="ICT Gold M5" hidden>
+        <div class="h-head"><strong>ICT Gold M5</strong><small id="ictVerdict"></small></div>
+        <p>Evidence score: <strong id="ictScore"></strong></p>
+        <p id="ictReason" role="status"></p>
+        <details id="ictEvidence" hidden>
+          <summary>View ICT chart markings</summary>
+          <p><small>Amber: sweep level · Purple: structure break · Cyan: fair value gap</small></p>
+          <canvas id="ictCanvas" style="display:block;width:100%;height:auto" aria-label="Screenshot with ICT evidence marked"></canvas>
+        </details>
+        <small>Research only. The score measures rule evidence, not a win probability. Plain SMC is unchanged.</small>
+      </section>
       <section id="goldPanel" hidden aria-label="Gold Brain Chip" data-ran="no">
         <div class="gold-head"><span>Gold Brain Chip · M5</span><strong id="goldState">WAIT</strong></div>
         <div id="goldNote" role="status"></div>
@@ -1042,6 +1058,7 @@
   </dialog>
 
   <script>
+    document.addEventListener('hero-ict-ready',()=>{if(lastScanState)document.dispatchEvent(new CustomEvent('hero-ict-scan',{detail:lastScanState}));});
     if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 
     /* ---------- 6-Theme Engine + View Transitions ---------- */
@@ -1951,6 +1968,7 @@
       if (scanning) return;
       scanning = true;
       ++imageRequest;lastScanState=null;resetGold();
+      document.dispatchEvent(new CustomEvent("hero-ict-scan",{detail:null}));
       goldEl('resultCard').classList.remove('visible');
       const status = document.getElementById('sphereStatusText');
       try {
@@ -2719,6 +2737,7 @@
       const evidence = labels.length ? labels.join(' · ') : 'No clear FVG, IFVG or CHoCH to mark. This does not rule out a setup.';
       document.getElementById('chartBookEvidence').textContent = evidence;
       renderSmcConfirmation(a,book);
+      document.dispatchEvent(new CustomEvent("hero-ict-scan",{detail:a}));
       const closedSweep=findClosedSweep(a);
       document.getElementById('metricSweeps').textContent=closedSweep ? (closedSweep.type==='BULLISH_SSL'?'Low swept · closed':'High swept · closed') : 'No clear closed sweep';
       document.getElementById('metricFvg').textContent = [book.fvg && book.fvg.side+' FVG',book.inverse && book.inverse.side+' IFVG'].filter(Boolean).join(' · ') || 'No clear gap';
@@ -4202,5 +4221,6 @@ function reviewConfirmation(profile, direction, bars, roi, book, sweep, identity
       refresh();
     }
 </script>
+<script type="module" src="./ict-panel.mjs"></script>
 </body>
 </html>

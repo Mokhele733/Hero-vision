@@ -1,0 +1,20 @@
+HERO VISION | ICT GOLD M5 UPDATE
+
+1. Unzip the app update. If you publish Hero Vision with GitHub Pages,
+   place these files in the same publishing folder as your existing index.html.
+   Keep the .mjs files and sw.js beside index.html. Do not upload the ZIP itself.
+2. Open your usual Hero Vision link and reload after publishing.
+3. In Settings, tap Import ICT Gold M5 (.json), then select ICT-Gold-M5-v1.json.
+   Do not use Import Brain Chip or Import SMC Confirmation for this chip.
+4. Scan a clear MT5 XAUUSD M5 screenshot with the symbol, timeframe and candles
+   visible. The separate ICT card shows Buy setup, Sell setup or WAIT, plus
+   the evidence score and reason. Open View ICT chart markings for the overlay
+   when a sweep or later evidence was found.
+
+Plain SMC and the two other chip importers are untouched. This exact v1 chip
+uses rules for sweep/reclaim, displacement/structure shift, and an active FVG;
+it does not add automatic trading, predict win rates, or require candle JSON.
+A score measures rule evidence. The screenshot's newest candle is excluded.
+
+Verified with detector fixtures and a simulated app integration test. A live
+iPhone Safari run and profitability are not verified. No backtest was run.
