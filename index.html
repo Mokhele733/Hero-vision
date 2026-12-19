@@ -829,10 +829,10 @@
           <button type="button" class="mini-btn" id="testVoiceBtn">Test Voice</button>
         </div>
         <label class="control-row">
-          <div class="control-row-top"><span>Voice Speed</span><span id="voiceSpeedVal">0.98x</span></div>
-          <input type="range" id="voiceSpeedRange" min="0.75" max="1.45" step="0.05" value="0.98" />
+          <div class="control-row-top"><span>Voice Speed</span><span id="voiceSpeedVal">0.95x</span></div>
+          <input type="range" id="voiceSpeedRange" min="0.75" max="1.45" step="0.05" value="0.95" />
         </label>
-        <button type="button" class="mini-btn active" id="autoVoiceBtn" aria-pressed="true">Auto-Speak Summary: On</button>
+        <button type="button" class="mini-btn active" id="autoVoiceBtn" aria-pressed="true">Auto-Read Scan: On</button>
         <div class="edge-key-note">Keys stay in localStorage on this device only. Offline &amp; local fallback work with zero keys.</div>
       </div>
     </div>
@@ -846,7 +846,7 @@
         <div class="hud tl">Vision core<b id="sphereStatusText">Armed // Idle</b></div>
         <div class="hud tr">Engine<b id="engineModeHud">OCR + SMC</b></div>
         <div class="hud br">v7 Ultra</div>
-        <button id="multiBtn" type="button" aria-haspopup="dialog">Multi-Chart</button>
+        <button id="multiBtn" type="button" aria-haspopup="dialog">Top-Down SMC</button>
       </div>
       <input type="file" id="fileInput" accept="image/*" hidden />
       <div class="bay-footer">
@@ -888,17 +888,6 @@
         <button type="button" class="mini-btn" id="confirmReplay">Read reason aloud</button>
         <small>Screenshot rule check only. It does not change the SMC score, drawings, or another chip.</small>
       </section>
-      <section id="ictPanel" class="history-card" aria-label="ICT Gold M5" hidden>
-        <div class="h-head"><strong>ICT Gold M5</strong><small id="ictVerdict"></small></div>
-        <p>Evidence score: <strong id="ictScore"></strong></p>
-        <p id="ictReason" role="status"></p>
-        <details id="ictEvidence" hidden>
-          <summary>View ICT chart markings</summary>
-          <p><small>Amber: sweep level · Purple: structure break · Cyan: fair value gap</small></p>
-          <canvas id="ictCanvas" style="display:block;width:100%;height:auto" aria-label="Screenshot with ICT evidence marked"></canvas>
-        </details>
-        <small>Research only. The score measures rule evidence, not a win probability. Plain SMC is unchanged.</small>
-      </section>
       <section id="goldPanel" hidden aria-label="Gold Brain Chip" data-ran="no">
         <div class="gold-head"><span>Gold Brain Chip · M5</span><strong id="goldState">WAIT</strong></div>
         <div id="goldNote" role="status"></div>
@@ -912,14 +901,28 @@
         </details>
         <small>Research only. PASS accepts the setup. SKIP filters it out. Neither changes Photo SMC levels or authorizes a trade.</small>
       </section>
+      <p id="topDownContext" hidden style="font-size:.85rem;line-height:1.35;margin:.55rem 0"></p>
+      <div id="overlayLevelStrip" role="group" aria-label="Plain SMC chart levels" style="display:flex;flex-wrap:wrap;gap:.35rem .75rem;padding:.65rem 0;font-size:.85rem;font-weight:750"></div>
       <div class="canvas-wrapper"><canvas id="overlayCanvas"></canvas></div>
       <button class="mini-btn" type="button" id="chartZoomBtn" aria-haspopup="dialog">Zoom chart</button>
       <small id="priceNote"></small>
+      <section id="ictPanel" class="history-card" aria-label="ICT Gold M5" hidden>
+        <div class="h-head"><strong>ICT Gold M5</strong><small id="ictVerdict"></small></div>
+        <p>Evidence score: <strong id="ictScore"></strong></p>
+        <p id="ictReason" role="status"></p>
+        <details id="ictEvidence" hidden>
+          <summary>View ICT chart markings</summary>
+          <p><small>Amber: sweep level · Purple: structure break · Cyan: fair value gap</small></p>
+          <canvas id="ictCanvas" style="display:block;width:100%;height:auto" aria-label="Screenshot with ICT evidence marked"></canvas>
+        </details>
+        <small>Research only. The score measures rule evidence, not a win probability. Plain SMC is unchanged.</small>
+      </section>
+
 
       <div class="overlay-toolbar">
         <span id="candleCountLabel">0 bars</span>
         <div class="toolbar-btns">
-          <button class="mini-btn" id="toggleLayersBtn">Clean SMC</button>
+          <button class="mini-btn" id="toggleLayersBtn" aria-pressed="false">Show All Layers</button>
           <button class="mini-btn" id="toggleOverlayBtn">Hide X-Ray</button>
           <button class="mini-btn" id="shareBtn" aria-label="Share chart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10H6v11h12V10h-2M12 15V3M8 7l4-4 4 4"/></svg></button>
         </div>
@@ -1004,7 +1007,7 @@
         <p><strong>FVG:</strong> Three closed candles with a gap between the first and third wicks. A wick that fills it removes the ordinary box.</p>
         <p><strong>IFVG:</strong> A later candle closes beyond the far edge, flipping the original zone. A wick alone does not flip it.</p>
         <p><strong>CHoCH:</strong> A candle closes through the last confirmed swing against a sequence of higher highs and lows, or lower highs and lows.</p>
-        <p>The newest candle is excluded. Unclear candle runs are not marked. These are screenshot annotations, not trade signals or verified prices.</p>
+        <p>FVG, IFVG, sweep and structure marks use closed candles. Entry, SL and TP are Plain SMC estimates from this screenshot. An arrow marks a level beyond the visible chart.</p>
       </details>
       <div class="checklist" id="checklistContainer"></div>
     </section>
@@ -1017,27 +1020,7 @@
       <div id="historyList"></div>
       <button class="mini-btn" id="moreBtn" hidden>Show all</button>
     </section>
-    <details class="history-card" id="aboutHeroVision">
-      <summary><strong>About Hero Vision</strong></summary>
-      <div class="about-copy">
-        <p>Hero Vision reads MT5 screenshots and marks visible price structure, including fair value gaps, inverse gaps, and changes of character (CHoCH). If the candles aren't clear enough, it leaves those marks off.</p>
-        <p><strong>SMC score:</strong> How strongly the visible setup fits the scanner's rules. It isn't a win probability or a prediction.</p>
-        <p><strong>Multi-Chart:</strong> Compare H1 context and M15 setup, with optional M5 detail. <strong>Brain Chips:</strong> Import a compatible chip in Settings. Its result is separate from the standard screenshot scan.</p>
-      </div>
-      <details id="workflowGuide">
-        <summary><strong>More info: Our SMC workflow</strong></summary>
-        <div class="about-copy">
-          <p>A Pablo-inspired workflow, adapted for Hero Vision. The app marks what is visible; it does not run or execute the full strategy.</p>
-          <ol>
-            <li>On M15, mark the nearby confirmed swing high and swing low. Use H1 in Multi-Chart if you want broader context.</li>
-            <li>Watch for price to wick beyond a level and close back inside. A close that stays beyond the level is not that sweep.</li>
-            <li>Check M1 for the inverse gap: first find the original three-candle fair value gap, then wait for a later candle to close through its far edge. A wick alone does not flip the gap.</li>
-            <li>Check the sequence on the same market. If the swing, close, or gap is not readable, wait and rescan instead of guessing.</li>
-          </ol>
-          <p>For a clean MT5 screenshot, keep the market, timeframe, price scale, and wicks visible. Try cyan and magenta candles on a dark background, with your markings in amber or gray.</p>
-        </div>
-      </details>
-    </details>
+
   </main>
   <dialog id="zoomDialog" aria-labelledby="zoomTitle">
     <div class="zoom-panel">
@@ -1047,14 +1030,14 @@
     </div>
   </dialog>
   <dialog id="multiDialog" aria-labelledby="multiTitle">
-    <div class="gold-head"><strong id="multiTitle">Multi-Chart · Photo SMC</strong><button type="button" id="multiClose" class="mini-btn">Close</button></div>
-    <p>Compare screenshots of the same market taken close together. H1 shows context, M15 shows the setup, and M5 is optional detail. This view does not run a Brain Chip.</p>
+    <div class="gold-head"><strong id="multiTitle">Top-Down · Plain SMC</strong><button type="button" id="multiClose" class="mini-btn">Close</button></div>
+    <p>Use screenshots of the same market taken close together. H1 and M15 are required. M5 is optional. This review always uses Plain SMC.</p>
     <label>H1 · Context<input type="file" accept="image/*" id="multiH1"><small id="summaryH1">No image</small></label>
     <label>M15 · Setup<input type="file" accept="image/*" id="multiM15"><small id="summaryM15">No image</small></label>
     <label>M5 · Optional detail<input type="file" accept="image/*" id="multiM5"><small id="summaryM5">No image</small></label>
     <button type="button" id="multiRun" class="btn-primary">Review charts</button>
     <div id="multiSummary" role="status">Select H1 and M15 from the same market. M5 is optional.</div>
-    <button type="button" id="multiOpen" class="btn-secondary" hidden>Open M5 in normal scan</button>
+    <div id="multiChartLinks" style="display:flex;flex-wrap:wrap;gap:.45rem"></div>
   </dialog>
 
   <script>
@@ -1111,16 +1094,22 @@
       if (updateSceneTheme) updateSceneTheme(TH[k]);
     }
 
+    let themeRevision=0;
     function setTheme(k, el) {
+      if (!Object.prototype.hasOwnProperty.call(TH,k)) return;
+      const revision=++themeRevision;
       if (k === curTheme) return;
       if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return applyTheme(k);
       const b = (el || SW).getBoundingClientRect();
       const x = b.left + b.width / 2, y = b.top + b.height / 2;
       const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      document.startViewTransition(() => applyTheme(k)).ready.then(() => document.documentElement.animate(
+      let transition;
+      try { transition=document.startViewTransition(()=>{ if(revision===themeRevision)applyTheme(k); }); }
+      catch (_) { applyTheme(k);return; }
+      transition.ready.then(() => {if(revision!==themeRevision)return; return document.documentElement.animate(
         { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
         { duration: 650, easing: "cubic-bezier(.2,.7,.2,1)", pseudoElement: "::view-transition-new(root)" }
-      )).catch(() => {});
+      );}).catch(() => {});
     }
 
     SW.addEventListener("click", e => { const b = e.target.closest(".t"); if (b) setTheme(b.dataset.k, b); });
@@ -1345,10 +1334,17 @@
       new ResizeObserver(size).observe(el);
       size();
 
-      let onScreen = true;
-      new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; }).observe(el);
+      let onScreen = true, frame=0;
+      const syncSphere=()=>{
+        if(document.hidden||!onScreen){cancelAnimationFrame(frame);frame=0;return;}
+        if(!frame)frame=requestAnimationFrame(loop);
+      };
+      if(typeof IntersectionObserver==='function')new IntersectionObserver((e)=>{onScreen=e[0].isIntersecting;syncSphere();}).observe(el);
+      document.addEventListener('visibilitychange',syncSphere);
       const clk = new THREE.Clock(), hue = new THREE.Color();
-      (function loop() {
+      function loop() {
+        frame=0;
+        if(document.hidden||!onScreen)return;
         const dt = Math.min(clk.getDelta(), 0.05), t = clk.elapsedTime * K;
         const boost = sphereScanBoost > 0 ? 3.2 : 1.0;
         if (sphereScanBoost > 0) sphereScanBoost--;
@@ -1419,9 +1415,10 @@
         L1.position.set(Math.cos(t * 0.6) * 5, Math.sin(t * 0.4) * 3, 4);
         L2.position.set(-Math.cos(t * 0.5) * 5, -2, Math.sin(t * 0.7) * 5 + 2);
         L3.position.set(0, -4, 3);
-        if (onScreen) R.render(S, C);
-        requestAnimationFrame(loop);
-      })();
+        R.render(S, C);
+        syncSphere();
+      }
+      syncSphere();
     })();
 
     /* ---------- Controls, Drawer & Risk State ---------- */
@@ -1555,7 +1552,8 @@
     }
     document.getElementById('toggleLayersBtn').onclick = function () {
       detailMode = detailMode === 'all' ? 'clean' : 'all';
-      this.textContent = detailMode === 'all' ? 'All Layers' : 'Clean SMC';
+      this.textContent = detailMode === 'all' ? 'Show Fewer Layers' : 'Show All Layers';
+      this.setAttribute('aria-pressed',String(detailMode==='all'));
       this.classList.toggle('active', detailMode === 'all');
       if (lastScanState) renderOverlayCanvas(lastScanState, showOverlay);
     };
@@ -1575,12 +1573,19 @@
 
     const auraBtn = document.getElementById('auraBtn');
     let auraTimer;
+    function syncAura(){
+      clearInterval(auraTimer);auraTimer=null;
+      const root=document.documentElement.style;
+      if(autoCycle&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const paint=()=>root.setProperty('--glow','hsl('+((Date.now()/55)%360)+' 90% 62% / .5)');
+        paint();auraTimer=setInterval(paint,500);
+      }else root.removeProperty('--glow');
+    }
+    document.addEventListener('visibilitychange',syncAura);
     function setAura(on) {
-      autoCycle = on; clearInterval(auraTimer);
+      autoCycle = on;syncAura();
       auraBtn.textContent = `Auto-Cycle Aura: ${on ? 'On' : 'Off'}`; auraBtn.setAttribute('aria-pressed', on);
-      const root = document.documentElement.style;
-      if (on) auraTimer = setInterval(() => root.setProperty('--glow', `hsl(${(Date.now() / 55) % 360} 90% 62% / .5)`), 500);
-      else { root.removeProperty('--glow'); applyTheme(curTheme); }
+      if(!on)applyTheme(curTheme);
       try { localStorage.setItem('hv_autocolor', on); } catch (e) {}
     }
     auraBtn.onclick = () => setAura(!autoCycle);
@@ -1595,7 +1600,7 @@
     setFont(storedFont);
     if (storedAura) setAura(true);
     addEventListener('pointerdown', (e) => {
-      const b = e.target.closest('button'); if (!b) return;
+      const b = e.target.closest?.('button'); if (!b || b.disabled) return;
       b.classList.remove('glow'); void b.offsetWidth; b.classList.add('glow');
     });
 
@@ -1878,23 +1883,90 @@
       }
     };
 
-    let multiReady;
-    goldEl('multiBtn').onclick=async()=>{
-      const dlg=goldEl('multiDialog');
-      if(!dlg.open)dlg.showModal();
-      goldEl('multiClose').onclick=()=>dlg.close();
-      try{
-        multiReady??=import('./multi-chart-review.mjs').then(api=>api.bindReview({
-          analyze:analyzeChartImage,ocr:extractOcrAxisData,openSingle:startPhoneImage,
-          readEvidence:a=>{
-            const b=readChartBook(a.bars,a.roi,fractalRange.value);
-            return [b.choch&&b.choch.side+' CHoCH',b.fvg&&b.fvg.side+' FVG',b.inverse&&b.inverse.side+' IFVG'].filter(Boolean);
-          },
-          busy:()=>scanning||goldEl('goldNote').textContent.includes('Checking candle file')
-        }));
-        await multiReady;
-      }catch{multiReady=null;goldEl('multiSummary').textContent='Review unavailable. Reload the app and try again.';}
-    };
+    function topDownDecision(rows){
+      const h=rows.find(x=>x.tf==='H1'), m=rows.find(x=>x.tf==='M15');
+      const wait=reason=>({direction:'UNCLEAR',gate:null,reason});
+      if(!h||!m)return wait('Add both H1 and M15.');
+      if(!h.market||rows.some(x=>x.market!==h.market))return wait('Use screenshots from one market.');
+      const usable=x=>['BULLISH','BEARISH'].includes(x.bias)&&x.proof===true;
+      if(!usable(h)||!usable(m))return wait('H1 or M15 lacks clear closed-candle evidence.');
+      if(h.bias!==m.bias)return wait('H1 and M15 disagree: '+h.bias.toLowerCase()+' context, '+m.bias.toLowerCase()+' setup.');
+      const against=rows.find(x=>!['H1','M15'].includes(x.tf)&&(!usable(x)||x.bias!==h.bias));
+      if(against)return {direction:h.bias,gate:null,reason:against.tf+(usable(against)?' disagrees with H1 and M15.':' has unclear structure.')};
+      const entry=rows.find(x=>x.tf==='M5')||m;
+      if(!entry.priceScale)return {direction:h.bias,gate:null,reason:entry.tf+' price scale is unreadable.'};
+      return {direction:h.bias,gate:entry.tf,reason:'Closed structure aligns on '+rows.map(x=>x.tf).join(', ')+'.'};
+    }
+
+    {
+      const by=goldEl, dlg=by('multiDialog'), note=by('multiSummary'), links=by('multiChartLinks'), runBtn=by('multiRun');
+      const frames=['H1','M15','M5'], input=tf=>by('multi'+tf);
+      let revision=0, working=false;
+      const reset=()=>{
+        revision++; links.replaceChildren();
+        frames.forEach(tf=>{by('summary'+tf).textContent=input(tf).files.length?'Selected':'No image';});
+        note.textContent='Select H1 and M15 from the same market. M5 is optional.';
+      };
+      for(const tf of frames)input(tf).onchange=reset;
+      by('multiBtn').onclick=()=>{if(!dlg.open)dlg.showModal();};
+      by('multiClose').onclick=()=>dlg.close();
+      dlg.onclose=()=>{revision++;};
+      async function inspect(file,tf){
+        if(!file.type.startsWith('image/')||file.size>16*1024*1024)throw Error('Use an MT5 PNG or JPEG under 16 MiB for '+tf+'.');
+        const img=new Image(),url=URL.createObjectURL(file);
+        try{
+          img.src=url;await img.decode();
+          const c=document.createElement('canvas'),k=Math.min(1,2600/Math.max(img.width,img.height));
+          c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+          const a=analyzeChartImage(c), o=await extractOcrAxisData(c,a.lastClosePx*c.height/a.offCanvas.height);
+          if(!o?.detectedSymbol||o.detectedTf!==tf||a.bars.length<10)throw Error('Could not confirm '+tf+' and its market. Use a full screenshot with the correct header.');
+          const closed=evaluateSmc(a.offCanvas,a.roi,a.bars.slice(0,-1));
+          // BOS helper deliberately excludes the newest bar; pass the original full run.
+          const bos=hasVisibleClosedBOS({...closed,bars:a.bars});
+          const b=readChartBook(a.bars,a.roi,fractalRange.value);
+          const sw=findClosedSweep(a);
+          const features=[
+            [b.choch?.side,'CHoCH'],[bos?closed.structureEvent?.type:null,'BOS'],
+            [sw?.type==='BULLISH_SSL'?'Bullish':sw?.type==='BEARISH_BSL'?'Bearish':null,'sweep'],
+            [b.fvg?.side,'FVG'],[b.inverse?.side,'IFVG']
+          ].filter(x=>x[0]);
+          const bias=closed.direction;
+          const proof=features.some(([side,label])=>side.toUpperCase()===bias&&['BOS','CHoCH','sweep'].includes(label));
+          return {tf,file,market:o.detectedSymbol,bias,proof,priceScale:!!o.axisModel,evidence:features.map(([side,label])=>side.toLowerCase()+' '+label)};
+        }finally{URL.revokeObjectURL(url);}
+      }
+      runBtn.onclick=async()=>{
+        if(working||scanning)return;
+        reset();const key=revision;
+        if(!input('H1').files.length||!input('M15').files.length){note.textContent='WAIT · Add both H1 and M15.';return;}
+        working=true;runBtn.disabled=true;frames.forEach(tf=>{input(tf).disabled=true;});
+        try{
+          const rows=[];
+          for(const tf of frames){
+            const f=input(tf).files[0];if(!f)continue;
+            note.textContent='Reading '+tf+'…';
+            const row=await inspect(f,tf);
+            if(key!==revision)return;
+            rows.push(row);
+            by('summary'+tf).textContent=(row.proof?row.bias.toLowerCase():'unclear')+' · '+(row.evidence.join(' · ')||'No clear structure markings');
+          }
+          const result=topDownDecision(rows);
+          const prefix=result.gate ? result.direction+' · '+result.gate+' setup available' : 'WAIT'+(result.direction!=='UNCLEAR'?' · '+result.direction+' context':'');
+          note.textContent=prefix+' · '+result.reason+' Screenshot times are not verified.';
+          for(const row of rows){
+            const button=document.createElement('button');button.type='button';button.className='mini-btn';
+            button.textContent='View '+row.tf+' markings'+(result.gate===row.tf?' + levels':'');
+            button.onclick=()=>{
+              if(scanning)return;
+              const context={allow:result.gate===row.tf, reason:result.gate&&result.gate!==row.tf?'Context only. Setup levels are on '+result.gate+'.':result.reason, expectedBias:result.direction, tf:row.tf, market:row.market};
+              dlg.close();startPhoneImage(row.file,context);
+            };
+            links.append(button);
+          }
+        }catch(e){if(key===revision)note.textContent='WAIT · '+(e.message||'Could not read the charts.');}
+        finally{working=false;runBtn.disabled=false;frames.forEach(tf=>{input(tf).disabled=false;});}
+      };
+    }
     const fileInput = document.getElementById('fileInput');
     document.getElementById('uploadBtn').onclick = () => { primeSpeechEngine(); fileInput.click(); };
     fileInput.onchange = (e) => {
@@ -1902,14 +1974,14 @@
       fileInput.value = '';
       if(file)startPhoneImage(file);
     };
-    function startPhoneImage(file){
+    function startPhoneImage(file, topContext=null){
       if(scanning)return;
       const serial=++imageRequest;
       lastScanState=null; resetGold();
       goldEl('resultCard').classList.remove('visible');
       primeSpeechEngine();
       const img = new Image();
-      img.onload = () => { URL.revokeObjectURL(img.src); if(serial===imageRequest)executeVisionScan(img); };
+      img.onload = () => { URL.revokeObjectURL(img.src); if(serial===imageRequest)executeVisionScan(img,false,topContext); };
       img.onerror = () => {
         if(serial!==imageRequest){URL.revokeObjectURL(img.src);return}
         URL.revokeObjectURL(img.src);
@@ -1964,7 +2036,7 @@
     };
 
     let scanning = false;
-    async function executeVisionScan(img, isSample) {
+    async function executeVisionScan(img, isSample, topContext=null) {
       if (scanning) return;
       scanning = true;
       ++imageRequest;lastScanState=null;resetGold();
@@ -1978,12 +2050,12 @@
         c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-        await runScan(c, isSample);
+        await runScan(c, isSample, topContext);
       } catch (e) { console.error(e); status.textContent = 'Scan failed — try again'; }
       finally { scanning = false; }
     }
 
-    async function runScan(sourceImage, isSample) {
+    async function runScan(sourceImage, isSample, topContext=null) {
       sphereScanBoost = 85;
       const a = analyzeChartImage(sourceImage);
       const k = sourceImage.height / a.offCanvas.height;
@@ -1994,6 +2066,15 @@
         a.lastClosePct = ((maxPx - a.lastClosePx) / Math.max(10, maxPx - minPx)) * 100;
       }
       a.ocrData = ocr; lastScanState = a; showOverlay = true;
+      a.topContext=topContext;
+      const contextNote=document.getElementById('topDownContext');
+      if(topContext){
+        if(topContext.allow && (a.direction!==topContext.expectedBias||ocr?.detectedTf!==topContext.tf||ocr?.detectedSymbol!==topContext.market||!ocr.axisModel)){
+          a.topContext={...topContext,allow:false,reason:'The normal scan did not confirm the same direction and readable price scale. No setup levels shown.'};
+        }
+        contextNote.textContent='Top-Down SMC · '+a.topContext.reason;
+      }else contextNote.textContent='';
+      contextNote.hidden=!topContext;
       a.goldSource=sourceImage;a.goldSample=!!isSample;resetGold();
       document.getElementById('toggleOverlayBtn').textContent = 'Hide X-Ray';
       const sym = (ocr && ocr.detectedSymbol) || '';
@@ -2020,7 +2101,7 @@
 
     function applyRefinedLevels(res) {
       const dir = res.direction;
-      if (dir === 'NEUTRAL') { res.levels = null; res.entryTag = 'Wait'; return; }
+      if (dir === 'NEUTRAL' || res.topContext?.allow===false) { res.levels = null; res.entryTag = 'Wait'; return; }
 
       const tRR = parseFloat(rrSelect.value);
       const atr = res.atrPct;
@@ -2609,7 +2690,7 @@
 
     let ticketCopyStrings = { entry: '', sl: '', tp: '', all: '' };
 
-    function copyTextSync(text) {
+    async function copyText(text) {
       let ok = false;
       try {
         const ta = document.createElement('textarea');
@@ -2623,8 +2704,8 @@
         ok = document.execCommand('copy');
         document.body.removeChild(ta);
       } catch (_) {}
-      if (navigator.clipboard && window.isSecureContext) {
-        try { navigator.clipboard.writeText(text).catch(() => {}); ok = true; } catch (_) {}
+      if (!ok && navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {}
       }
       return ok;
     }
@@ -2641,16 +2722,17 @@
     }
 
     document.querySelectorAll('#ticketBox .copy-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const val = ticketCopyStrings[btn.dataset.copyKey];
         if (!val) return;
-        markCopied(btn, 'Copy', copyTextSync(val));
+        markCopied(btn, 'Copy', await copyText(val));
       });
     });
 
-    document.getElementById('copyAllBtn').addEventListener('click', (e) => {
+    document.getElementById('copyAllBtn').addEventListener('click', async (e) => {
       if (!ticketCopyStrings.all) return;
-      markCopied(e.currentTarget, 'Copy All', copyTextSync(ticketCopyStrings.all));
+      const btn=e.currentTarget;
+      markCopied(btn, 'Copy All', await copyText(ticketCopyStrings.all));
     });
 
     function renderScanSteps(a) {
@@ -2727,6 +2809,7 @@
         }
       }
 
+      renderSetupLevelStrip(a);
       const cp = a.computedPrices;
       const noSetup = !a.levels;
       const rr = parseFloat(rrSelect.value).toFixed(1);
@@ -2767,7 +2850,7 @@
       const closedSweep=findClosedSweep(a);
       document.getElementById('metricSweeps').textContent=closedSweep ? (closedSweep.type==='BULLISH_SSL'?'Low swept · closed':'High swept · closed') : 'No clear closed sweep';
       document.getElementById('metricFvg').textContent = [book.fvg && book.fvg.side+' FVG',book.inverse && book.inverse.side+' IFVG'].filter(Boolean).join(' · ') || 'No clear gap';
-      document.getElementById('metricStructure').textContent = book.choch ? book.choch.side+' CHoCH' : a.structureEvent?.kind === 'BOS' ? a.structureLabel : 'No clear CHoCH';
+      document.getElementById('metricStructure').textContent = book.choch ? book.choch.side+' CHoCH' : hasVisibleClosedBOS(a) ? a.structureLabel : 'No clear CHoCH';
       renderOverlayCanvas(a, showOverlay);
     }
 
@@ -3116,7 +3199,7 @@
 
     /* Plain SMC chart book: these rules annotate observed geometry, never a trade. */
     function readChartBook(bars, roi, depth) {
-      const empty = { fvg:null, inverse:null, choch:null };
+      const empty = { fvg:null, inverse:null, choch:null, gaps:[] };
       const closed = bars.slice(0, -1); // Screenshot can't prove the rightmost candle closed.
       if (closed.length < 8) return empty;
       const dx = closed.slice(1).map((b,i)=>b.xCenter-closed[i].xCenter).sort((a,b)=>a-b);
@@ -3148,7 +3231,10 @@
         }
         if(flip && !invalid && (!out.inverse || flip.index>=out.inverse.at.index))
           out.inverse={top,bottom,at:flip,side:bull?'Bearish':'Bullish'};
-        if(!flip&&!filled) out.fvg={top,bottom,at:c,side:bull?'Bullish':'Bearish'};
+        if(!flip&&!filled) {
+          out.fvg={top,bottom,at:c,side:bull?'Bullish':'Bearish'};
+          out.gaps.push(out.fvg);
+        }
       }
       const highs=[], lows=[];
       const n=Math.max(1,Math.min(5,Number(depth)||2));
@@ -3192,7 +3278,11 @@
           drawPillTag(ctx,x,yy,label,'#09090B',color,'#FFFFFF');break;
         }
       };
-      for(const [z,name,color,fill] of [[book.fvg,'FVG','#38BDF8','rgba(56,189,248,.15)'],[book.inverse,'IFVG','#C084FC','rgba(192,132,252,.18)']]){
+      const zones = detailMode==='all' ? (book.gaps||[]).slice(-3) : [book.fvg];
+      for(const [z,name,color,fill] of [
+        ...zones.map(gap=>[gap,'FVG','#38BDF8','rgba(56,189,248,.15)']),
+        [book.inverse,'IFVG','#C084FC','rgba(192,132,252,.18)']
+      ]){
         if(!z) continue;
         const x=z.at.xCenter, w=res.roi.right-x-1;
         if(w<=0) continue;
@@ -3271,7 +3361,7 @@
         drawPillTag(ctx,x+4,y+(sweep.type==='BULLISH_SSL'?16:-6),sweep.type==='BULLISH_SSL'?'LOW SWEEP':'HIGH SWEEP','#09090B','#F59E0B','#FDE68A');
       }
 
-      if (detailMode === 'all' && res.structureEvent && res.structureEvent.kind === 'BOS') {
+      if (hasVisibleClosedBOS(res)) {
         const y = toPx(res.structureEvent.price);
         ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.0;
         ctx.beginPath(); ctx.moveTo(res.structureEvent.refBar.xCenter, y); ctx.lineTo(res.structureEvent.bar.xCenter + 16, y); ctx.stroke();
@@ -3279,53 +3369,78 @@
         drawPillTag(ctx, res.structureEvent.bar.xCenter - 12, y - 6, res.structureEvent.kind, '#FFFFFF', '#09090B', '#09090B');
       }
 
-      if (detailMode === 'all' && res.levels) {
-        const x1 = res.bars[res.bars.length - 1].xCenter - 26;
-        const x2 = res.roi.right;
-        const boxW = Math.max(24, x2 - x1);
-
-        const yTp = Math.max(res.roi.top, Math.min(res.roi.bottom, toPx(res.levels.tp)));
-        const yEn = Math.max(res.roi.top, Math.min(res.roi.bottom, toPx(res.levels.entry)));
-        const ySl = Math.max(res.roi.top, Math.min(res.roi.bottom, toPx(res.levels.sl)));
-
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
-        ctx.fillRect(x1, Math.min(yEn, yTp), boxW, Math.abs(yTp - yEn));
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.18)';
-        ctx.fillRect(x1, Math.min(yEn, ySl), boxW, Math.abs(ySl - yEn));
-
-        ctx.strokeStyle = '#10B981'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(res.roi.left, yTp); ctx.lineTo(x2, yTp); ctx.stroke();
-
-        ctx.save(); ctx.setLineDash([5, 3]);
-        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(res.roi.left, yEn); ctx.lineTo(x2, yEn); ctx.stroke();
-        ctx.restore();
-
-        ctx.strokeStyle = '#F43F5E'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(res.roi.left, ySl); ctx.lineTo(x2, ySl); ctx.stroke();
-        drawLevelLabels(ctx, res);
-      }
       drawChartBook(ctx,res,book);
+      drawSetupLevels(ctx,res);
     }
 
-    function drawLevelLabels(ctx, res) {
-      const minPx = res.bars[0].minPx, maxPx = res.bars[0].maxPx, span = Math.max(10, maxPx - minPx), cp = res.computedPrices;
-      const list = [['TP', res.levels.tp, '#065F46'], ['ENTRY', res.levels.entry, '#18181B'], ['SL', res.levels.sl, '#9F1239']].map(([k, pct, bg]) => {
-        const y = maxPx - (pct / 100) * span;
-        const off = y < res.roi.top ? ' ↑' : y > res.roi.bottom ? ' ↓' : '';
-        return { bg, y: Math.max(res.roi.top, Math.min(res.roi.bottom, y)), text: `${k} ${cp ? cp[k.toLowerCase()] : ''}`.trim() + off };
-      }).sort((p, q) => p.y - q.y);
-      list.forEach((l, i) => { if (i) l.y = Math.max(l.y, list[i - 1].y + 24); });
-      const over = list[2].y - (ctx.canvas.height - 14);
-      if (over > 0) list.forEach((l) => { l.y -= over; });
-      ctx.font = '700 14px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      list.forEach((l) => {
-        const w = ctx.measureText(l.text).width + 20, x = ctx.canvas.width / 2;
-        ctx.fillStyle = l.bg; ctx.fillRect(x - w / 2, l.y - 11, w, 22);
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(x - w / 2, l.y - 11, w, 22);
-        ctx.fillStyle = '#fff'; ctx.fillText(l.text, x, l.y + 1);
+    function hasVisibleClosedBOS(res) {
+      const e=res.structureEvent, bar=e?.bar, ref=e?.refBar, roi=res.roi;
+      if(e?.kind!=='BOS'||!bar||!ref||bar.index>=res.bars.length-1||ref.index>=bar.index||
+        bar.goldUnclear||ref.goldUnclear||![bar.close,e.price,bar.xCenter,ref.xCenter].every(Number.isFinite)||
+        ![bar,ref].every(b=>b.highPx>roi.top&&b.lowPx<roi.bottom&&b.xCenter>roi.left&&b.xCenter<roi.right))return false;
+      return e.type==='BULLISH'?bar.close>e.price:e.type==='BEARISH'&&bar.close<e.price;
+    }
+
+    function setupOverlayLevels(res) {
+      if(!res.levels || !res.roi || !res.bars.length) return [];
+      const {entry,sl,tp}=res.levels, {minPx,maxPx}=res.bars[0];
+      if(![entry,sl,tp,minPx,maxPx].every(Number.isFinite)||maxPx<=minPx) return [];
+      const bull=res.direction==='BULLISH', bear=res.direction==='BEARISH';
+      if(!(bull&&sl<entry&&entry<tp || bear&&tp<entry&&entry<sl))return [];
+      const diff=entry-res.lastClosePct, tol=Math.max(0,Number.isFinite(res.atrPct)?res.atrPct*.1:0);
+      const entryName=Math.abs(diff)<=tol?'ENTRY':bull?(diff>0?'BUY STOP':'BUY LIMIT'):(diff<0?'SELL STOP':'SELL LIMIT');
+      const span=Math.max(10,maxPx-minPx);
+      return [['entry',entryName,entry,'#E4E4E7'],['sl','SL',sl,'#FB7185'],['tp','TP',tp,'#34D399']].map(([key,name,pct,color])=>{
+        const y=maxPx-pct/100*span, edge=y<res.roi.top?-1:y>res.roi.bottom?1:0;
+        return {key,name,pct,y,edge,color,value:res.computedPrices?.[key]||''};
       });
-      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    }
+
+    function renderSetupLevelStrip(res) {
+      const el=document.getElementById('overlayLevelStrip'), levels=setupOverlayLevels(res);
+      el.replaceChildren();
+      if(!levels.length){el.textContent='No entry, stop loss, or target for this scan.';return;}
+      for(const l of levels){
+        const chip=document.createElement('span');
+        chip.style.color=l.key==='entry'?'var(--fg)':l.key==='sl'?'#F87171':'#34D399';
+        chip.textContent=l.name+' '+(l.value||'—')+(l.edge<0?' ↑ off chart':l.edge>0?' ↓ off chart':'');
+        el.append(chip);
+      }
+      if(!res.computedPrices){
+        const hint=document.createElement('small');hint.textContent='Chart positions only. Exact prices unavailable.';el.append(hint);
+      }
+    }
+
+    function drawSetupLevels(ctx,res) {
+      const levels=setupOverlayLevels(res), roi=res.roi;
+      if(!levels.length||roi.right-roi.left<40||roi.bottom-roi.top<96)return;
+      const fs=Math.max(14,Math.min(26,Math.round(ctx.canvas.width*.03)));
+      const pad=fs+4, step=fs+10;
+      const min=roi.top+pad, max=roi.bottom-pad;
+      ctx.save();ctx.beginPath();ctx.rect(roi.left,roi.top,roi.right-roi.left,roi.bottom-roi.top);ctx.clip();
+      const rows=levels.map(l=>({...l,yLabel:Math.max(min,Math.min(max,l.y))})).sort((u,v)=>u.y-v.y);
+      for(let i=1;i<rows.length;i++)rows[i].yLabel=Math.max(rows[i].yLabel,rows[i-1].yLabel+step);
+      if(rows.at(-1).yLabel>max){
+        rows.at(-1).yLabel=max;
+        for(let i=rows.length-2;i>=0;i--)rows[i].yLabel=Math.min(rows[i].yLabel,rows[i+1].yLabel-step);
+      }
+      ctx.font='800 '+fs+'px -apple-system, sans-serif';ctx.textBaseline='middle';ctx.textAlign='left';
+      for(const l of rows){
+        const t=l.name+(l.value?' '+l.value:'')+(l.edge<0?' ↑':l.edge>0?' ↓':'');
+        const x=roi.left+6, w=ctx.measureText(t).width+18;
+        ctx.strokeStyle=l.color;ctx.lineWidth=2;
+        if(!l.edge){
+          if(l.key==='entry')ctx.setLineDash([7,5]);
+          ctx.beginPath();ctx.moveTo(x,l.y);ctx.lineTo(roi.right-2,l.y);ctx.stroke();ctx.setLineDash([]);
+          if(Math.abs(l.yLabel-l.y)>4){
+            ctx.beginPath();ctx.moveTo(x+w,l.yLabel);ctx.lineTo(x+w+11,l.y);ctx.stroke();
+          }
+        }
+        ctx.fillStyle='#09090B';ctx.fillRect(x,l.yLabel-fs*.64,w,fs*1.28);
+        ctx.lineWidth=1;ctx.strokeRect(x,l.yLabel-fs*.64,w,fs*1.28);
+        ctx.fillStyle=l.color;ctx.fillText(t,x+8,l.yLabel+1);
+      }
+      ctx.restore();
     }
 
     function drawMiniText(ctx, x, y, text, color) {
@@ -3359,13 +3474,13 @@
     function getGroqKey() { try { return (localStorage.getItem(LS_GROQ_KEY) || '').trim(); } catch (e) { return ''; } }
     function getGeminiKey() { try { return (localStorage.getItem(LS_GEMINI_KEY) || '').trim(); } catch (e) { return ''; } }
 
-    let autoVoiceEnabled = true;
+    let autoVoiceEnabled = false;
     let voiceMuted = false;
-    let voiceSpeed = 0.98;
+    let voiceSpeed = 0.95;
     let preferredVoiceName = 'auto';
     try {
-      const av = localStorage.getItem(LS_AUTO_VOICE);
-      if (av === 'false') autoVoiceEnabled = false;
+      const av = localStorage.getItem(LS_AUTO_VOICE+'_opt_in_v2');
+      autoVoiceEnabled = av === 'true';
       const vm = localStorage.getItem(LS_VOICE_MUTED);
       if (vm === 'true') voiceMuted = true;
       const vs = parseFloat(localStorage.getItem(LS_VOICE_SPEED));
@@ -3430,9 +3545,9 @@
       const english=voices.filter(v=>/^en(?:[-_]|$)/i.test(v.lang||''));
       const local=english.filter(v=>v.localService!==false);
       const list=local.length?local:english;
-      const quality=v=>/premium|enhanced|natural/i.test(v.name||'')?1:0;
+      const quality=v=>/premium|natural/i.test(v.name||'')?2:/enhanced/i.test(v.name||'')?1:0;
       const best=arr=>arr.slice().sort((a,b)=>quality(b)-quality(a)||Number(!!b.default)-Number(!!a.default)||(a.name||'').localeCompare(b.name||''))[0];
-      return best(list.filter(v=>/tessa/i.test(v.name))) || best(list.filter(v=>/samantha/i.test(v.name))) || best(list) || null;
+      return best(list.filter(v=>quality(v))) || best(list.filter(v=>/^en[-_]ZA$/i.test(v.lang||''))) || best(list) || null;
     }
     function showHeroVoice() {
       const v=pickHeroVoice();
@@ -3470,7 +3585,7 @@
 
     function syncVoiceButtons() {
       if (autoVoiceBtn) {
-        autoVoiceBtn.textContent = `Auto-Speak Summary: ${autoVoiceEnabled ? 'On' : 'Off'}`;
+        autoVoiceBtn.textContent = `Auto-Read Scan: ${autoVoiceEnabled ? 'On' : 'Off'}`;
         autoVoiceBtn.setAttribute('aria-pressed', String(autoVoiceEnabled));
         autoVoiceBtn.classList.toggle('active', autoVoiceEnabled);
       }
@@ -3485,7 +3600,7 @@
     if (autoVoiceBtn) {
       autoVoiceBtn.onclick = () => {
         autoVoiceEnabled = !autoVoiceEnabled;
-        try { localStorage.setItem(LS_AUTO_VOICE, String(autoVoiceEnabled)); } catch (e) {}
+        try { localStorage.setItem(LS_AUTO_VOICE+'_opt_in_v2', String(autoVoiceEnabled)); } catch (e) {}
         syncVoiceButtons();
       };
     }
@@ -3539,6 +3654,7 @@
       if (!voiceSessionActive) sphereVoiceLevel = 0;
     }
 
+    let utteranceRevision=0, utteranceTimer=null;
     function speakText(text, opts) {
       const force = opts && opts.force;
       const onDone = opts && opts.onDone;
@@ -3548,6 +3664,9 @@
         return;
       }
       try {
+        const revision=++utteranceRevision;
+        clearTimeout(utteranceTimer);
+        stopSpeechPulse();
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         const chosenVoice = pickHeroVoice();
@@ -3557,7 +3676,8 @@
         u.pitch = 1;
         let finished = false;
         const finish = () => {
-          if (finished) return;
+          if (finished || revision!==utteranceRevision) return;
+          clearTimeout(utteranceTimer);
           finished = true;
           stopSpeechPulse();
           if (!voiceSessionActive) {
@@ -3567,16 +3687,17 @@
           if (onDone) onDone();
         };
         u.onstart = () => {
+          if(revision!==utteranceRevision)return;
           startSpeechPulse();
           if (!voiceSessionActive) {
             const st = document.getElementById('sphereStatusText');
             if (st) st.textContent = 'Speaking // Edge';
           }
         };
-        u.onboundary = () => { speechBoundaryBump = 0.12; };
+        u.onboundary = () => { if(revision===utteranceRevision)speechBoundaryBump = 0.12; };
         u.onend = finish;
         u.onerror = finish;
-        setTimeout(finish, Math.max(4500, text.length * 95));
+        utteranceTimer=setTimeout(finish, Math.max(4500, text.length * 95));
         window.speechSynthesis.speak(u);
       } catch (e) {
         stopSpeechPulse();
@@ -3716,7 +3837,11 @@
         }
       }
       if (shouldSpeak && autoVoiceEnabled && !voiceMuted) {
-        if (a === lastScanState) speakText(finalSummary + spokenConfirmation());
+        if (a === lastScanState) {
+          const bias=a.direction==='BULLISH'?'Bullish':a.direction==='BEARISH'?'Bearish':'Unclear';
+          const market=a.ocrData?.detectedSymbol||'Chart';
+          speakText(market+'. '+bias+' structure.'+(a.topContext?.allow===false?' No setup levels in this view.':'')+spokenConfirmation());
+        }
       }
     }
 
@@ -3947,7 +4072,16 @@
       }
       let ang = 0;
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let visible=true, frame=0;
+      function syncMini(){
+        if(reduced||document.hidden||!visible){cancelAnimationFrame(frame);frame=0;return;}
+        if(!frame)frame=requestAnimationFrame(draw);
+      }
+      if(typeof IntersectionObserver==='function')new IntersectionObserver(e=>{visible=e[0].isIntersecting;syncMini();}).observe(cv);
+      document.addEventListener('visibilitychange',syncMini);
       function draw(ts) {
+        frame=0;
+        if(document.hidden||!visible)return;
         const t = (ts || 0) * 0.001;
         ang += activeBrainChip ? 0.016 : 0.008;
         ctx.clearRect(0, 0, W, H);
@@ -4000,7 +4134,7 @@
         ctx.fillRect(0, 0, W, H);
 
         ctx.restore();
-        if (!reduced) requestAnimationFrame(draw);
+        syncMini();
       }
       draw(0);
     })();
@@ -4275,7 +4409,10 @@ function render(a) {
  if(!chip){preview(null,{});return;}
  let out={verdict:'WAIT',reason:'Scan a clear MT5 XAUUSD M5 screenshot with the chart header visible.'};
  if(a?.goldSample)out.reason='The demo sample is not eligible for ICT scoring.';
- else if(a?.bars&&a?.ocrData&&!a.ocrData.ocrRescued){
+ else if(a?.ocrData?.detectedSymbol&&a?.ocrData?.detectedTf&&
+         (a.ocrData.detectedSymbol!=='XAUUSD'||a.ocrData.detectedTf!=='M5')){
+   out.reason='This is '+a.ocrData.detectedSymbol+' '+a.ocrData.detectedTf+'. The ICT chip only scores XAUUSD M5. Plain SMC above still reads this chart.';
+ }else if(a?.bars&&a?.ocrData&&!a.ocrData.ocrRescued){
    out=readICT(chip,{market:a.ocrData.detectedSymbol,timeframe:a.ocrData.detectedTf,bars:a.bars,roi:a.roi});
  }else if(a)out.reason='The chart header could not be read reliably. Show XAUUSD and M5 in the screenshot.';
  by('ictVerdict').textContent=out.verdict;
