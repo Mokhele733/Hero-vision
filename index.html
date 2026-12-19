@@ -625,6 +625,17 @@
     #multiClose{min-height:36px}
     #chartZoomBtn { margin: 8px 0 4px; min-height: 38px; }
     #zoomDialog { padding:0; box-sizing:border-box; width:min(96vw,820px); max-width:96vw; max-height:92vh; border:1px solid var(--line); border-radius:16px; background:#101013; color:#fafafa; overflow:hidden; }
+    #zoomDialog[open] { position:fixed; inset:0; margin:auto; }
+    .zoom-tools,.zoom-levels { flex:none; }
+    .zoom-levels { display:flex; flex-wrap:wrap; gap:3px 12px; align-items:center; padding:5px 10px; background:#101013; border-bottom:1px solid var(--line); font-size:.75rem; font-weight:700; }
+    .zoom-levels small { width:100%; color:#ddd; font-weight:500; }
+    .zoom-recover { display:none; }
+    @media (max-width:600px), (max-height:500px) {
+      #zoomDialog[open] { width:100%;max-width:none;height:100%;height:100dvh;max-height:none; border-radius:0; }
+      #zoomDialog .zoom-panel { height:100%; min-height:0; box-sizing:border-box; padding-top:max(8px,env(safe-area-inset-top)); padding-bottom:max(6px,env(safe-area-inset-bottom)); padding-inline-start:env(safe-area-inset-left);padding-inline-end:env(safe-area-inset-right); }
+      .zoom-recover { display:flex; flex:none; justify-content:flex-end; padding:3px 10px; background:#101013; }
+      .zoom-recover button { min-height:44px; min-width:90px; }
+    }
     #zoomDialog::backdrop { background:rgba(0,0,0,.82); }
     .zoom-panel { display:flex; flex-direction:column; height:86vh; height:86dvh; min-height:220px; }
     .zoom-tools { display:flex; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid var(--line); }
@@ -906,6 +917,7 @@
       <div class="canvas-wrapper"><canvas id="overlayCanvas"></canvas></div>
       <button class="mini-btn" type="button" id="chartZoomBtn" aria-haspopup="dialog">Zoom chart</button>
       <small id="priceNote"></small>
+      <small id="plainDrawingStatus" data-build="smc-draw-all" role="status" style="color:var(--mut);line-height:1.4"></small>
       <section id="ictPanel" class="history-card" aria-label="ICT Gold M5" hidden>
         <div class="h-head"><strong>ICT Gold M5</strong><small id="ictVerdict"></small></div>
         <p>Evidence score: <strong id="ictScore"></strong></p>
@@ -1026,7 +1038,9 @@
     <div class="zoom-panel">
       <div class="zoom-tools"><strong id="zoomTitle">Annotated chart</strong><button type="button" class="mini-btn" id="zoomClose">Close</button></div>
       <div class="zoom-tools"><button type="button" class="mini-btn" id="zoomOut" aria-label="Zoom out">−</button><button type="button" class="mini-btn" id="zoomFit">Fit</button><button type="button" class="mini-btn" id="zoomIn" aria-label="Zoom in">+</button><output id="zoomLevel" aria-live="polite">100%</output></div>
+      <div id="zoomLevels" class="zoom-levels" role="group" aria-label="Plain SMC entry, stop loss and take profit"></div>
       <div id="zoomViewport" tabindex="0" aria-label="Pan the annotated chart"><canvas id="zoomCanvas" aria-label="Enlarged chart with the scan drawings"></canvas></div>
+      <div class="zoom-recover"><button type="button" class="mini-btn" id="zoomDone">Done</button></div>
     </div>
   </dialog>
   <dialog id="multiDialog" aria-labelledby="multiTitle">
@@ -1532,12 +1546,13 @@
         if(!lastScanState||dlg.open)return;
         const src=by('overlayCanvas');
         canvas.width=src.width;canvas.height=src.height;canvas.getContext('2d').drawImage(src,0,0);
-        dlg.showModal();size(1);view.scrollTo(0,0);by('zoomClose').focus();
+        renderSetupLevelStrip(lastScanState,by('zoomLevels'));
+        dlg.showModal();size(1);view.scrollTo(0,0);by('zoomClose').focus({preventScroll:true});
       };
       by('zoomIn').onclick=()=>size(scale*1.5);
       by('zoomOut').onclick=()=>size(scale/1.5);
       by('zoomFit').onclick=()=>{size(1);view.scrollTo(0,0);};
-      by('zoomClose').onclick=()=>dlg.close();
+      by('zoomClose').onclick=by('zoomDone').onclick=()=>dlg.close();
       dlg.addEventListener('close',()=>{pinch=null;by('chartZoomBtn').focus({preventScroll:true});});
       const span=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
       view.addEventListener('touchstart',e=>{if(e.touches.length===2){if(e.cancelable)e.preventDefault();pinch={d:span(e.touches),s:scale};}},{passive:false});
@@ -1885,17 +1900,23 @@
 
     function topDownDecision(rows){
       const h=rows.find(x=>x.tf==='H1'), m=rows.find(x=>x.tf==='M15');
-      const wait=reason=>({direction:'UNCLEAR',gate:null,reason});
+      const wait=(reason,direction='UNCLEAR')=>({direction,gate:null,reason});
       if(!h||!m)return wait('Add both H1 and M15.');
-      if(!h.market||rows.some(x=>x.market!==h.market))return wait('Use screenshots from one market.');
+      const unread=rows.filter(x=>x.error);
+      if(unread.length)return wait(unread.map(x=>x.tf+': '+x.error).join(' '));
+      if(!h.market||rows.some(x=>x.market!==h.market))return wait('The charts do not all show the same market.');
       const usable=x=>['BULLISH','BEARISH'].includes(x.bias)&&x.proof===true;
-      if(!usable(h)||!usable(m))return wait('H1 or M15 lacks clear closed-candle evidence.');
+      const uncertain=[h,m].filter(x=>!usable(x));
+      if(uncertain.length)return wait(uncertain.map(x=>x.tf).join(' and ')+' lacks confirmed closed-candle structure.');
       if(h.bias!==m.bias)return wait('H1 and M15 disagree: '+h.bias.toLowerCase()+' context, '+m.bias.toLowerCase()+' setup.');
-      const against=rows.find(x=>!['H1','M15'].includes(x.tf)&&(!usable(x)||x.bias!==h.bias));
-      if(against)return {direction:h.bias,gate:null,reason:against.tf+(usable(against)?' disagrees with H1 and M15.':' has unclear structure.')};
-      const entry=rows.find(x=>x.tf==='M5')||m;
-      if(!entry.priceScale)return {direction:h.bias,gate:null,reason:entry.tf+' price scale is unreadable.'};
-      return {direction:h.bias,gate:entry.tf,reason:'Closed structure aligns on '+rows.map(x=>x.tf).join(', ')+'.'};
+      const lowest=rows.find(x=>x.tf==='M5')||m;
+      const prefix=lowest.tf==='M5'?'2 of 3 confirm. ':'2 of 2 confirm. ';
+      if(!usable(lowest))return wait(prefix+'M5 structure is unclear.',h.bias);
+      if(lowest.bias!==h.bias)return wait(prefix+'M5 disagrees with H1 and M15.',h.bias);
+      const agree=rows.length+' of '+rows.length+' confirm '+h.bias.toLowerCase()+' structure.';
+      if(!lowest.priceScale)return wait(agree+' '+lowest.tf+' price scale is unreadable.',h.bias);
+      if(lowest.levelsReady!==true)return wait(agree+' '+lowest.tf+' entry, stop and target could not all be verified.',h.bias);
+      return {direction:h.bias,gate:lowest.tf,reason:agree+' Levels use '+lowest.tf+' closed candles.'};
     }
 
     {
@@ -1922,17 +1943,21 @@
           if(!o?.detectedSymbol||o.detectedTf!==tf||a.bars.length<10)throw Error('Could not confirm '+tf+' and its market. Use a full screenshot with the correct header.');
           const closed=evaluateSmc(a.offCanvas,a.roi,a.bars.slice(0,-1));
           // BOS helper deliberately excludes the newest bar; pass the original full run.
-          const bos=hasVisibleClosedBOS({...closed,bars:a.bars});
+          const structure=visibleStructureMark({...closed,screenshotBars:a.bars});
           const b=readChartBook(a.bars,a.roi,fractalRange.value);
           const sw=findClosedSweep(a);
           const features=[
-            [b.choch?.side,'CHoCH'],[bos?closed.structureEvent?.type:null,'BOS'],
+            [b.choch?.side,'CHoCH'],[structure?.type,structure?.kind],
             [sw?.type==='BULLISH_SSL'?'Bullish':sw?.type==='BEARISH_BSL'?'Bearish':null,'sweep'],
             [b.fvg?.side,'FVG'],[b.inverse?.side,'IFVG']
           ].filter(x=>x[0]);
           const bias=closed.direction;
           const proof=features.some(([side,label])=>side.toUpperCase()===bias&&['BOS','CHoCH','sweep'].includes(label));
-          return {tf,file,market:o.detectedSymbol,bias,proof,priceScale:!!o.axisModel,evidence:features.map(([side,label])=>side.toLowerCase()+' '+label)};
+          // Use the same closed-candle state both for review and its annotated chart.
+          closed.ocrData=o;closed.screenshotBars=a.bars;
+          applyRefinedLevels(closed);
+          const levelsReady=!!computeSetupPrices(closed);
+          return {tf,market:o.detectedSymbol,bias,proof,priceScale:!!o.axisModel,levelsReady,source:c,analysis:closed,evidence:features.map(([side,label])=>side.toLowerCase()+' '+label)};
         }finally{URL.revokeObjectURL(url);}
       }
       runBtn.onclick=async()=>{
@@ -1945,21 +1970,26 @@
           for(const tf of frames){
             const f=input(tf).files[0];if(!f)continue;
             note.textContent='Reading '+tf+'…';
-            const row=await inspect(f,tf);
+            let row;
+            try{row=await inspect(f,tf);}catch(err){row={tf,error:err.message||'Screenshot could not be read.'};}
             if(key!==revision)return;
             rows.push(row);
-            by('summary'+tf).textContent=(row.proof?row.bias.toLowerCase():'unclear')+' · '+(row.evidence.join(' · ')||'No clear structure markings');
+            by('summary'+tf).textContent=row.error||((row.proof?row.bias.toLowerCase():'unclear')+' · '+(row.evidence.join(' · ')||'No clear structure markings'));
           }
           const result=topDownDecision(rows);
           const prefix=result.gate ? result.direction+' · '+result.gate+' setup available' : 'WAIT'+(result.direction!=='UNCLEAR'?' · '+result.direction+' context':'');
           note.textContent=prefix+' · '+result.reason+' Screenshot times are not verified.';
-          for(const row of rows){
+          for(const row of rows.filter(row=>row.analysis)){
             const button=document.createElement('button');button.type='button';button.className='mini-btn';
             button.textContent='View '+row.tf+' markings'+(result.gate===row.tf?' + levels':'');
             button.onclick=()=>{
               if(scanning)return;
               const context={allow:result.gate===row.tf, reason:result.gate&&result.gate!==row.tf?'Context only. Setup levels are on '+result.gate+'.':result.reason, expectedBias:result.direction, tf:row.tf, market:row.market};
-              dlg.close();startPhoneImage(row.file,context);
+              dlg.close();
+              runScan(row.source,false,context,row.analysis).catch(e=>{
+                console.error(e);
+                goldEl('sphereStatusText').textContent='Could not open reviewed chart. Run Top-Down SMC again.';
+              });
             };
             links.append(button);
           }
@@ -2055,13 +2085,14 @@
       finally { scanning = false; }
     }
 
-    async function runScan(sourceImage, isSample, topContext=null) {
+    async function runScan(sourceImage, isSample, topContext=null, reviewed=null) {
       sphereScanBoost = 85;
-      const a = analyzeChartImage(sourceImage);
+      const a = reviewed ? {...reviewed} : analyzeChartImage(sourceImage);
       const k = sourceImage.height / a.offCanvas.height;
-      const ocr = await extractOcrAxisData(sourceImage, a.lastClosePx * k);
-      if (ocr && ocr.live && a.bars.length) {
+      const ocr = reviewed ? reviewed.ocrData : await extractOcrAxisData(sourceImage, a.lastClosePx * k);
+      if (!reviewed && ocr && ocr.live && a.bars.length) {
         const { minPx, maxPx } = a.bars[0];
+        a.liveEntryPrice = ocr.live.price;
         a.lastClosePx = ocr.live.y / k;
         a.lastClosePct = ((maxPx - a.lastClosePx) / Math.max(10, maxPx - minPx)) * 100;
       }
@@ -2070,7 +2101,7 @@
       const contextNote=document.getElementById('topDownContext');
       if(topContext){
         if(topContext.allow && (a.direction!==topContext.expectedBias||ocr?.detectedTf!==topContext.tf||ocr?.detectedSymbol!==topContext.market||!ocr.axisModel)){
-          a.topContext={...topContext,allow:false,reason:'The normal scan did not confirm the same direction and readable price scale. No setup levels shown.'};
+          a.topContext={...topContext,allow:false,reason:'This chart could not confirm the reviewed direction and readable price scale.'};
         }
         contextNote.textContent='Top-Down SMC · '+a.topContext.reason;
       }else contextNote.textContent='';
@@ -2122,7 +2153,7 @@
         entry = (fvg.top + fvg.bottom) / 2;
         entryTag = 'FVG 50% CE';
       } else {
-        entryTag = 'Live Price';
+        entryTag = Number.isFinite(res.liveEntryPrice) ? 'Live Price' : 'Last read candle';
       }
 
       const win = res.bars.slice(-10);
@@ -2141,6 +2172,9 @@
       const risk = Math.max(atr * 0.65, Math.abs(entry - sl));
       const tp = dir === 'BULLISH' ? entry + risk * tRR : entry - risk * tRR;
 
+      if(![entry,sl,tp].every(Number.isFinite)||!(dir==='BULLISH'?sl<entry&&entry<tp:tp<entry&&entry<sl)){
+        res.levels=null;res.entryTag='Wait';return;
+      }
       res.levels = { entry, sl, tp };
       if (dir === 'BULLISH' && entry > lastClose + atr * 0.1) entryTag += ' · Buy Stop';
       if (dir === 'BEARISH' && entry < lastClose - atr * 0.1) entryTag += ' · Sell Stop';
@@ -2791,25 +2825,36 @@
       `).join('');
     }
 
-    function recalculateTicket() {
-      const a = lastScanState; if (!a) return;
-      evaluateBrainChip(a);
-      const o = a.ocrData, m = o && o.axisModel;
-      a.computedPrices = null;
+    function computeSetupPrices(a) {
+      const o = a.ocrData, m = o?.axisModel;
       if (m && a.levels && a.bars.length) {
         const k = o.origHeight / a.offCanvas.height, { minPx, maxPx } = a.bars[0], span = Math.max(10, maxPx - minPx);
         const digits = SYMBOL_SPECS[o.detectedSymbol] ? SYMBOL_SPECS[o.detectedSymbol].digits : m.digits;
         const px = (pct) => m.slope * (maxPx - (pct / 100) * span) * k + m.intercept;
-        const rawEntry = o.live && a.levels.entry === a.lastClosePct ? o.live.price : px(a.levels.entry);
+        const rawEntry = Number.isFinite(a.liveEntryPrice) && a.levels.entry === a.lastClosePct ? a.liveEntryPrice : px(a.levels.entry);
         const values = [rawEntry, px(a.levels.sl), px(a.levels.tp)];
         if (values.every((v) => Number.isFinite(v) && v > 0)) {
           const [entry, sl, tp] = values.map((v) => v.toFixed(digits));
           const ordered = a.direction === 'BULLISH' ? +sl < +entry && +entry < +tp : +tp < +entry && +entry < +sl;
-          if (ordered) a.computedPrices = { entry, sl, tp };
+          if (ordered) return { entry, sl, tp };
         }
       }
+      return null;
+    }
 
+    function recalculateTicket() {
+      const a=lastScanState; if(!a)return;
+      const o=a.ocrData,m=o?.axisModel;
+      a.computedPrices=computeSetupPrices(a);
+      if(a.topContext?.allow && !a.computedPrices){
+        a.topContext={...a.topContext,allow:false,reason:'Entry, SL and TP could not all be verified at the current settings.'};
+        a.levels=null;
+        goldEl('topDownContext').textContent='Top-Down SMC · '+a.topContext.reason;
+      }
       renderSetupLevelStrip(a);
+      // Commit the core drawings before calling any optional chip or summary.
+      renderOverlayCanvas(a, showOverlay);
+      try{evaluateBrainChip(a);}catch(err){console.warn('Optional chip could not score this chart.',err);}
       const cp = a.computedPrices;
       const noSetup = !a.levels;
       const rr = parseFloat(rrSelect.value).toFixed(1);
@@ -2841,17 +2886,18 @@
 
       if (typeof refreshLocalEdgeSummaryIfFallback === 'function') refreshLocalEdgeSummaryIfFallback(a);
       renderScanSteps(a);
-      const book = a.roi && a.bars ? readChartBook(a.bars,a.roi,fractalRange.value) : {};
+      const book = a.roi && a.bars ? readChartBook(a.screenshotBars||a.bars,a.roi,fractalRange.value) : {};
       const labels = [book.fvg && book.fvg.side+' FVG',book.inverse && book.inverse.side+' IFVG',book.choch && book.choch.side+' CHoCH'].filter(Boolean);
       const evidence = labels.length ? labels.join(' · ') : 'No clear FVG, IFVG or CHoCH to mark. This does not rule out a setup.';
       document.getElementById('chartBookEvidence').textContent = evidence;
       renderSmcConfirmation(a,book);
       document.dispatchEvent(new CustomEvent("hero-ict-scan",{detail:a}));
-      const closedSweep=findClosedSweep(a);
+      const closedSweep=findClosedSweep(a.screenshotBars?{...a,bars:a.screenshotBars}:a);
       document.getElementById('metricSweeps').textContent=closedSweep ? (closedSweep.type==='BULLISH_SSL'?'Low swept · closed':'High swept · closed') : 'No clear closed sweep';
       document.getElementById('metricFvg').textContent = [book.fvg && book.fvg.side+' FVG',book.inverse && book.inverse.side+' IFVG'].filter(Boolean).join(' · ') || 'No clear gap';
-      document.getElementById('metricStructure').textContent = book.choch ? book.choch.side+' CHoCH' : hasVisibleClosedBOS(a) ? a.structureLabel : 'No clear CHoCH';
-      renderOverlayCanvas(a, showOverlay);
+      const eventMark=visibleStructureMark(a);
+      document.getElementById('metricStructure').textContent = eventMark ? a.structureLabel : book.choch ? book.choch.side+' CHoCH' : 'No clear confirmed break';
+      if(a.structureEvent&&!eventMark)goldEl('structureSummary').textContent=a.sweepLabel+' • Structure break not confirmed for drawing';
     }
 
     /* ---------- Chart Segmentation & SMC Math Engine ---------- */
@@ -3299,14 +3345,62 @@
       ctx.restore();
     }
 
+    function contextRangeMarks(res) {
+      const visible=(res.screenshotBars||res.bars).slice(0,-1).slice(-24).filter(b=>isDrawableBar(b,res.roi));
+      if(visible.length<2)return [];
+      const high=visible.reduce((a,b)=>b.highPx<a.highPx?b:a);
+      const low=visible.reduce((a,b)=>b.lowPx>a.lowPx?b:a);
+      return [{label:'Recent high',y:high.highPx,bar:high},{label:'Recent low',y:low.lowPx,bar:low}];
+    }
+
+    function isDrawableBar(b,roi){
+      return !!(roi&&b&&!b.goldUnclear&&[b.xCenter,b.highPx,b.lowPx,b.closePx].every(Number.isFinite)
+        &&b.xCenter>roi.left&&b.xCenter<roi.right&&b.highPx>roi.top&&b.lowPx<roi.bottom
+        &&b.highPx<=b.closePx&&b.closePx<=b.lowPx&&b.highPx<b.lowPx);
+    }
+
+    function drawRangeContext(ctx,res,marks){
+      if(!marks.length)return;
+      const q=res.roi;
+      const fs=Math.max(13,Math.round(ctx.canvas.width*.023));
+      ctx.save();
+      ctx.beginPath();ctx.rect(q.left,q.top,q.right-q.left,q.bottom-q.top);ctx.clip();
+      ctx.font='700 '+fs+'px sans-serif';ctx.textBaseline='alphabetic';
+      for(const [i,m] of marks.entries()){
+        const label=m.label, w=ctx.measureText(label).width+16;
+        const right=q.right-5, x=Math.max(q.left+4,right-w), y=Math.max(q.top+fs+6,Math.min(q.bottom-4,m.y+(i===0?-5:fs+7)));
+        ctx.strokeStyle='#CBD5E1';ctx.lineWidth=1.6;
+        ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(Math.min(m.bar.xCenter,right-10),m.y);ctx.lineTo(right,m.y);ctx.stroke();ctx.setLineDash([]);
+        ctx.beginPath();ctx.arc(m.bar.xCenter,m.y,3,0,Math.PI*2);ctx.fillStyle='#CBD5E1';ctx.fill();
+        ctx.fillStyle='#111827';ctx.fillRect(x,y-fs,w,fs+5);ctx.fillStyle='#F1F5F9';ctx.fillText(label,x+8,y);
+      }
+      ctx.restore();
+    }
+
+    function drawUnreadableNotice(ctx,res){
+      const c=ctx.canvas, fs=Math.max(14,Math.round(c.width*.035));
+      const x=Math.max(8,Math.round(c.width*.025)),y=Math.max(fs+8,Math.min(c.height-fs-10,(res.roi?.top||0)+fs*2));
+      ctx.save();ctx.font='700 '+fs+'px sans-serif';ctx.textBaseline='middle';
+      ctx.fillStyle='#111827';ctx.fillRect(x,y-fs,c.width-2*x,fs*2);
+      ctx.fillStyle='#f8fafc';ctx.fillText('Chart unclear • show candle wicks',x+8,y,c.width-2*x-16);ctx.restore();
+    }
+
     function renderOverlayCanvas(res, enabled) {
       const c = document.getElementById('overlayCanvas'); c.width = res.offCanvas.width; c.height = res.offCanvas.height;
       const ctx = c.getContext('2d'); ctx.drawImage(res.offCanvas, 0, 0);
-      if (!enabled || !res.bars.length) return;
+      const status=document.getElementById('plainDrawingStatus');
+      if (!enabled){if(status)status.textContent='Plain SMC drawings are hidden. Tap Show X-Ray to show them.';return;}
+      const range=contextRangeMarks(res);
+      if(!range.length){
+        drawUnreadableNotice(ctx,res);
+        if(status)status.textContent='Not enough readable closed-candle wicks to place chart markings. Include the full chart and clear candles.';
+        return;
+      }
+      if(status)status.textContent='Plain SMC marked the recent high and low. Context lines are not entries or targets.';
       const minPx = res.bars[0].minPx, maxPx = res.bars[0].maxPx, span = Math.max(10, maxPx - minPx);
       const toPx = (pct) => maxPx - (pct / 100) * span;
 
-      const book = readChartBook(res.bars,res.roi,fractalRange.value);
+      const book = readChartBook(res.screenshotBars||res.bars,res.roi,fractalRange.value);
       const yEq = toPx(res.eqPct);
       if (detailMode === 'all') {
         ctx.fillStyle = 'rgba(244, 63, 94, 0.055)';
@@ -3352,7 +3446,8 @@
         drawPillTag(ctx, res.orderBlock.bar.xCenter + 4, y1 - 3, 'OB', '#18181B', '#FBBF24', '#FDE68A');
       }
 
-      const sweep=findClosedSweep(res);
+      drawRangeContext(ctx,res,range);
+      const sweep=findClosedSweep(res.screenshotBars?{...res,bars:res.screenshotBars}:res);
       if(sweep){
         const y=sweep.y,x=sweep.bar.xCenter;
         ctx.save();ctx.strokeStyle='#F59E0B';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
@@ -3361,25 +3456,30 @@
         drawPillTag(ctx,x+4,y+(sweep.type==='BULLISH_SSL'?16:-6),sweep.type==='BULLISH_SSL'?'LOW SWEEP':'HIGH SWEEP','#09090B','#F59E0B','#FDE68A');
       }
 
-      if (hasVisibleClosedBOS(res)) {
-        const y = toPx(res.structureEvent.price);
-        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.0;
-        ctx.beginPath(); ctx.moveTo(res.structureEvent.refBar.xCenter, y); ctx.lineTo(res.structureEvent.bar.xCenter + 16, y); ctx.stroke();
-        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(res.structureEvent.bar.xCenter, y, 3.2, 0, Math.PI * 2); ctx.fill();
-        drawPillTag(ctx, res.structureEvent.bar.xCenter - 12, y - 6, res.structureEvent.kind, '#FFFFFF', '#09090B', '#09090B');
+      const event=visibleStructureMark(res);
+      if(event && (event.kind==='BOS'||!book.choch||book.choch.at.index!==event.bar.index)){
+        const {y,bar,refBar,kind,type}=event;
+        ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=2.4;
+        ctx.beginPath();ctx.moveTo(refBar.xCenter,y);ctx.lineTo(Math.min(res.roi.right-2,bar.xCenter+12),y);ctx.stroke();
+        ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bar.xCenter,y,3.4,0,Math.PI*2);ctx.fill();ctx.restore();
+        drawPillTag(ctx,bar.xCenter-12,y-6,(type==='BULLISH'?'Bull ':'Bear ')+kind,'#FFFFFF','#09090B','#09090B');
       }
 
       drawChartBook(ctx,res,book);
       drawSetupLevels(ctx,res);
     }
 
-    function hasVisibleClosedBOS(res) {
+    function visibleStructureMark(res) {
       const e=res.structureEvent, bar=e?.bar, ref=e?.refBar, roi=res.roi;
-      if(e?.kind!=='BOS'||!bar||!ref||bar.index>=res.bars.length-1||ref.index>=bar.index||
-        bar.goldUnclear||ref.goldUnclear||![bar.close,e.price,bar.xCenter,ref.xCenter].every(Number.isFinite)||
-        ![bar,ref].every(b=>b.highPx>roi.top&&b.lowPx<roi.bottom&&b.xCenter>roi.left&&b.xCenter<roi.right))return false;
-      return e.type==='BULLISH'?bar.close>e.price:e.type==='BEARISH'&&bar.close<e.price;
+      if(!e||!['BOS','CHoCH'].includes(e.kind)||!isDrawableBar(bar,roi)||!isDrawableBar(ref,roi)||
+          ![bar.index,ref.index,ref.xCenter,bar.xCenter].every(Number.isFinite)||
+          bar.index>=(res.screenshotBars||res.bars).length-1||ref.index>=bar.index||ref.xCenter>=bar.xCenter)return null;
+      const bull=e.type==='BULLISH', y=bull?ref.highPx:ref.lowPx;
+      if(!bull&&e.type!=='BEARISH')return null;
+      return (bull?bar.closePx<y-1:bar.closePx>y+1)?{...e,y}:null;
     }
+
+    function hasVisibleClosedBOS(res){return visibleStructureMark(res)?.kind==='BOS';}
 
     function setupOverlayLevels(res) {
       if(!res.levels || !res.roi || !res.bars.length) return [];
@@ -3396,10 +3496,14 @@
       });
     }
 
-    function renderSetupLevelStrip(res) {
-      const el=document.getElementById('overlayLevelStrip'), levels=setupOverlayLevels(res);
+    function renderSetupLevelStrip(res, el=document.getElementById('overlayLevelStrip')) {
+      const levels=setupOverlayLevels(res);
       el.replaceChildren();
-      if(!levels.length){el.textContent='No entry, stop loss, or target for this scan.';return;}
+      if(!levels.length){
+        el.textContent='Entry / SL / TP not shown: '+(res.topContext?.allow===false?res.topContext.reason:
+          res.bars.length<8?'not enough readable candles.':res.direction==='NEUTRAL'?'Plain SMC found no directional setup.':'could not calculate three ordered levels.');
+        return;
+      }
       for(const l of levels){
         const chip=document.createElement('span');
         chip.style.color=l.key==='entry'?'var(--fg)':l.key==='sl'?'#F87171':'#34D399';
@@ -4405,8 +4509,10 @@ function preview(a,out) {
 function render(a) {
  if(last!==a)by('ictEvidence').open=false;
  last=a;
- panel.hidden=!chip;
- if(!chip){preview(null,{});return;}
+ const market=a?.ocrData?.detectedSymbol, timeframe=a?.ocrData?.detectedTf;
+ const unsupported=!!(market&&timeframe&&(market!=='XAUUSD'||timeframe!=='M5'));
+ panel.hidden=!chip||!a||unsupported;
+ if(panel.hidden){preview(null,{});return;}
  let out={verdict:'WAIT',reason:'Scan a clear MT5 XAUUSD M5 screenshot with the chart header visible.'};
  if(a?.goldSample)out.reason='The demo sample is not eligible for ICT scoring.';
  else if(a?.ocrData?.detectedSymbol&&a?.ocrData?.detectedTf&&
